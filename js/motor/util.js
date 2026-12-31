@@ -98,7 +98,7 @@ export const matriz = (px = 0, py = 0, pz = 0, rx = 0, ry = 0, rz = 0, sx = 1, s
 
 export function instancias(geo, mat, n, f, { sombra = true, recibe = true } = {}) {
   const im = new THREE.InstancedMesh(geo, mat, n); im.castShadow = sombra; im.receiveShadow = recibe; const m = new THREE.Matrix4(), c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const r = f(i, m, c); im.setMatrixAt(i, r ?? m); if (r === false) im.setMatrixAt(i, matriz(0, -999, 0)); }
+  for (let i = 0; i < n; i++) { const r = f(i, m, c); im.setMatrixAt(i, r === false ? matriz(0, -999, 0) : r ?? m); }
   return im;
 }
 export function colorear(im, f) { const c = new THREE.Color(); for (let i = 0; i < im.count; i++) { f(i, c); im.setColorAt(i, c); } im.instanceColor.needsUpdate = true; return im; }

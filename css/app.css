@@ -246,7 +246,8 @@ input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border: 0; bo
 
 .sin-paneles .leccion, .sin-paneles .controles, .sin-paneles .volver-leccion, .sin-paneles .pestanas, .sin-paneles .segunda { display: none !important; }
 .esperando .leccion, .esperando .controles, .esperando .pestanas, .esperando .segunda { visibility: hidden; }
-.esperando .rotulos { display: none; }
+.esperando .rotulos, .esperando .sin3d { display: none; }
+.sin-3d .pestanas button:nth-child(2) { display: none; }
 
 .carga, .velo { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
 .carga { inset: 0; z-index: 8; gap: 10px; background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, var(--mat) 20%, #12130f), #12130f 75%); transition: opacity .55s; color: var(--suave); }

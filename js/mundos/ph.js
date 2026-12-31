@@ -138,13 +138,13 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     controles: [{ id: 'acido', t: 'o', n: 'Ácido en el matraz', op: [['fuerte', 'Fuerte (HCl)'], ['debil', 'Débil (vinagre)']] }, { id: 'indicador', t: 'o', n: 'Indicador', op: [['azul', 'Azul de bromotimol'], ['fenolftaleina', 'Fenolftaleína'], ['repollo', 'Repollo morado']] }, { id: 'caudal', t: 'r', n: 'Caudal de la bureta', min: 0, max: 1, paso: .01, u: 'mL/s', d: 2 }, { id: 'abrir', t: 's', n: 'Abrir la llave' }, { id: 'reiniciar', t: 'b', n: 'Reiniciar' }],
     poner(k, v) {
       if (k === 'reiniciar') { vaciar(); audio.efecto('burbuja'); return true; }
-      if (k === 'acido') { if (v === val.acido) return; val.acido = v; vaciar(); avisar('Matraz nuevo: 25 mL de ácido 0,1 mol/L.', 3); return true; }
+      if (k === 'acido') { if (v === val.acido) return; val.acido = v; vaciar(); avisar('Matraz nuevo: 25 mL de ácido 0.1 mol/L.', 3); return true; }
       if (k === 'indicador') { val.indicador = v; tinte(); sucio = true; audio.efecto('gota'); return true; }
       if (k === 'caudal') { val.caudal = lim(+v, 0, 1); return; }
       if (k === 'abrir') { abrir(!!v); return true; }
     },
     estado: () => ({ ...val, Vb, pH: ph, equivalencia: Math.abs(Vb - 25) <= .3, pasado: Vb > 25.3 }),
-    lecturas: () => [['NaOH añadido (0,1 mol/L)', `${fmt(Vb, 2)} mL = ${fmt(Vb * .1, 3)} mmol`], ['pH', fmt(ph, 2)], ['En el matraz', `25 mL de ${val.acido === 'debil' ? 'CH₃COOH' : 'HCl'} 0,1 mol/L`], ['Volumen total', fmt(25 + Vb, 1) + ' mL'], ['Situación', Math.abs(Vb - 25) <= .3 ? 'punto de equivalencia' : Vb > 25 ? 'sobra base' : val.acido === 'debil' && Vb > 2 ? 'zona amortiguadora' : 'sobra ácido']],
+    lecturas: () => [['NaOH añadido (0.1 mol/L)', `${fmt(Vb, 2)} mL = ${fmt(Vb * .1, 3)} mmol`], ['pH', fmt(ph, 2)], ['En el matraz', `25 mL de ${val.acido === 'debil' ? 'CH₃COOH' : 'HCl'} 0,1 mol/L`], ['Volumen total', fmt(25 + Vb, 1) + ' mL'], ['Situación', Math.abs(Vb - 25) <= .3 ? 'punto de equivalencia' : Vb > 25 ? 'sobra base' : val.acido === 'debil' && Vb > 2 ? 'zona amortiguadora' : 'sobra ácido']],
     grafica: {
       titulo: 'Curva de titulación: pH según mL de NaOH', leyenda: [['pH', '#7de3ff'], ['Equivalencia (25 mL)', '#ffd24a']],
       dibujar(g, w, h) {

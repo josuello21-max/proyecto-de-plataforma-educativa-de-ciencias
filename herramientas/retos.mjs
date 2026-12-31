@@ -15,7 +15,7 @@ const SOL = { // acciones que resuelven cada reto, en orden: [control, valor] o 
   'esclusas-primaria-1': [['auto', true], 160], 'esclusas-primaria-2': [['carga', 55], 1], 'esclusas-media-0': [['carga', 60], 1], 'esclusas-media-1': [['auto', true], 160],
   'solar-primaria-0': [['ir', 'jupiter']], 'solar-primaria-2': 'dias', 'solar-premedia-1': [['incl', 0], 1], 'solar-premedia-2': [['dia', 355], 1],
   'istmo-primaria-0': [['ma', 0], 3], 'istmo-primaria-2': [['sismo'], 2], 'istmo-premedia-1': [['ma', -1], 3],
-  'futbol-primaria-1': 'gol', 'futbol-primaria-2': [['h', .7], ['patear'], 5], 'futbol-media-1': 'curvo', 'futbol-media-2': 'sinaire' };
+  'futbol-primaria-1': [['F', 800], ['az', -8], ['el', 20], ['patear'], 5], 'futbol-primaria-2': [['h', .7], ['patear'], 5], 'futbol-media-1': [['F', 1000], ['h', .7], ['az', 7.5], ['el', 19], ['patear'], 5], 'futbol-media-2': [['aire', false], ['F', 700], ['az', -8], ['el', 24], ['patear'], 5] };
 const pedidos = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let mal = 0;
 for (const M of MUNDOS.filter(m => !pedidos.length || pedidos.includes(m.id))) {
   const p = await b.newPage({ viewport: { width: 320, height: 200 } }), err = []; p.on('pageerror', e => err.push(e.message)); p.on('console', q => q.type() === 'error' && err.push(q.text().slice(0, 300)));
@@ -32,7 +32,7 @@ for (const M of MUNDOS.filter(m => !pedidos.length || pedidos.includes(m.id))) {
       if (s === null) { out.push('(manual) ' + k); continue; } const antes = ok();
       if (Array.isArray(s)) await hacer(s);
       else if (s === 'dias') for (let d = 1; d < 40 && !ok(); d++) await hacer([['dia', d], .1]);
-      else { const base = { aire: s !== 'sinaire' }; f: for (const F of [900, 1000, 1100, 800]) for (const h of s === 'curvo' ? [.5, .7, .9] : [0]) for (const az of s === 'curvo' ? [6, 9, 12, 15] : [-6, -4, 5, 7]) for (const el of [12, 15, 18, 21, 24]) { await hacer([['aire', base.aire], ['F', F], ['h', h], ['k', 0], ['az', az], ['el', el], ['patear'], 4]); if (ok()) { out.push(`(solución ${k}: F${F} h${h} az${az} el${el})`); break f; } } }
+      
       const fin = ok(); if (antes) out.push('(ya cumplido al entrar) ' + k); if (!fin) out.push('NO LOGRADO ' + k + ' ' + JSON.stringify(mundo.estado()).slice(0, 260));
     } return out; }, [M.id, SOL]);
   for (const x of [...r, ...err]) if (!x.startsWith('(')) mal++; console.log(M.id, [...r, ...err].join('\n   ') || 'bien'); await p.close();

@@ -228,9 +228,9 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     puntos: [{ id: 'subduccion', n: 'Zona de subducción', p: [-5.2, -7, Z1 + .2], cam: 'placas' }, { id: 'volcan', n: 'Volcán', p: () => [vx, VOL.y + 1.1, Z1 - .2], cam: 'volcan' }, { id: 'corrientes', n: 'Corrientes marinas', p: [-7.5, .5, -2.6], cam: 'costa' }, { id: 'puente', n: 'Puente de tierra', p: () => [cx(-3.9), Math.max(altura(cx(-3.9), -3.9), 0) + .9, -3.9], cam: 'costa' }],
     controles: [{ id: 'ma', t: 'r', n: 'Viaje en el tiempo', min: -20, max: 0, paso: .1, u: 'millones de años', d: 1 }, { id: 'nivel', t: 's', n: 'Mostrar corrientes' }, { id: 'corte', t: 's', n: 'Ver el corte por dentro' }, { id: 'sismo', t: 'b', n: 'Provocar un sismo' }, { id: 'erupcion', t: 'b', n: 'Erupción volcánica' }],
     poner(k, v) {
-      if (k === 'sismo') { sismos++; tSismo = ahora; audio.efecto('temblor'); avisar('Primero llegan las ondas P (azules) y después las S (rojas), unas 1,7 veces más lentas.', 7); return true; }
+      if (k === 'sismo') { sismos++; tSismo = ahora; audio.efecto('temblor'); avisar('Primero llegan las ondas P (azules) y después las S (rojas), unas 1.7 veces más lentas.', 7); return true; }
       if (k === 'erupcion') { erupciones++; tErup = ahora; audio.efecto('explosion'); avisar('El magma sube porque es menos denso que la roca que lo rodea.', 6); return true; }
-      if (k === 'ma') { const antes = cerrado(); val.ma = lim(+v, -20, 0); if (!antes && cerrado()) { audio.efecto('toque'); if (!avisado) { avisado = true; avisar('¡Se cerró el paso! Aquí usamos la fecha de unos 2,8 millones de años; algunos geólogos proponen que empezó a cerrarse antes.', 9); } } return; }
+      if (k === 'ma') { const antes = cerrado(); val.ma = lim(+v, -20, 0); if (!antes && cerrado()) { audio.efecto('toque'); if (!avisado) { avisado = true; avisar('¡Se cerró el paso! Aquí usamos la fecha de unos 2.8 millones de años; algunos geólogos proponen que empezó a cerrarse antes.', 9); } } return; }
       val[k] = !!v; if (k === 'corte') { uC.corte.value = v ? 1 : 0; carteles.forEach(s => s.visible = !!v); empuje.visible = !!v; } if (k === 'nivel') corr.visible = !!v;
     },
     estado: () => ({ ...val, cerrado: cerrado(), sismos, erupciones }),

@@ -210,6 +210,10 @@ export function vistaMundo(ctx, M) {
     m3.visto?.(id);
     if (p.cam) esc.ir(m3.camaras?.[p.cam]);
     audio.efecto('toque');
+    // el reto puede cumplirse justo al tocar el punto: se revisa antes de abrir la ficha
+    const antes = lec.logrado;
+    lec.revisarReto();
+    if (!antes && lec.logrado) avisar('¡Reto logrado!');
     if (empezado) lec.ficha(id, p.n);
   }
 

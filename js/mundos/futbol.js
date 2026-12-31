@@ -135,7 +135,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   function posarTirador(fase, t) {
     const j = tirador, u = lim(fase, 0, 1), post = fase > 1 ? fase - 1 : 0;
     // Con rotation.x positiva el pie avanza hacia la portería (−z).
-    const ini = V(-1.5, 0, 1.9), golpe = V(-.31, 0, .43); j.raiz.position.lerpVectors(ini, golpe, suave(0, 1, u)); if (post) j.raiz.position.add(V(.08, 0, -.3).multiplyScalar(suave(0, .5, post)));
+    const ini = V(-1.2, 0, 1.15), golpe = V(-.31, 0, .43); j.raiz.position.lerpVectors(ini, golpe, suave(0, 1, u)); if (post) j.raiz.position.add(V(.08, 0, -.3).multiplyScalar(suave(0, .5, post)));
     j.raiz.rotation.y = mez(-.63, -.28, u); j.cadera.position.y = .96; j.tronco.rotation.set(0, 0, 0); j.bi.h.rotation.z = -.2; j.bd.h.rotation.z = .2; j.bi.c.rotation.x = j.bd.c.rotation.x = .35;
     if (fase <= 0) { lerpPose(j, .05, -.05, -.04, -.05, .05 + Math.sin(t * 1.4) * .03, .02); j.cadera.position.y = .955 + Math.sin(t * 1.8) * .006; return; }
     if (u < .7 && !post) { const c = u / .7 * Math.PI * 3, s = Math.sin(c); lerpPose(j, s * .75, -Math.max(0, -Math.cos(c)) * 1.3, -s * .75, -Math.max(0, Math.cos(c)) * 1.3, -s * .8, s * .8); j.tronco.rotation.x = -.14; j.cadera.position.y = .94 + Math.abs(Math.cos(c)) * .05; return; }
@@ -145,7 +145,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     j.tronco.rotation.x = mez(-.05, .08, sw) * (1 - ba) - sig * .15 * (1 - ba); j.tronco.rotation.z = .12 * (1 - ba); j.cadera.position.y = .92 + ba * .04;
   }
   function posarPortero(o, t) {
-    const j = portero, s = o.s, dx = o.hx - o.x, dy = o.hy - o.y, L = Math.hypot(dx, dy) || 1;
+    const j = portero, s = o.s, dx = o.hx - o.x, dy = o.hy - o.y;
     const ang = lim(Math.atan2(dx, dy), -1.5, 1.5) * s * lim(Math.abs(dx) * 1.3, 0, 1);
     j.raiz.position.set(o.x, o.y - 1, KZ); j.raiz.rotation.set(0, Math.PI, 0);
     // Giro del cuerpo alrededor de la cadera para volar hacia el balón
@@ -156,7 +156,6 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     j.pi.h.rotation.set(mez(.5, .1, s), 0, -.2 - s * .1); j.pd.h.rotation.set(mez(.5, .25, s), 0, .2 + s * .1); j.pi.c.rotation.x = mez(-.85, -.2, s); j.pd.c.rotation.x = mez(-.85, -.6, s); j.tronco.rotation.x = mez(-.28, 0, s);
     j.cadera.position.y = .96 - (1 - s) * .12 + bal; j.cadera.position.x = 0;
     if (Math.abs(ang) > .9) j.raiz.position.y = Math.max(j.raiz.position.y, -.68);
-    void L; void dy;
   }
 
   // ——— Balón de 32 paneles (icosaedro truncado exacto) ———
@@ -232,16 +231,16 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     if (resultado === 'gol' || resultado === r) return; if (resultado && r !== 'gol') return;
     resultado = r; desvio = sim.desvio; anunciar(...FINAL[r]);
     if (r === 'gol') { goles++; golCurvo = val.aire && sim.desvio >= 1; golSinAire = !val.aire; audio.efecto('publico'); euforia = 1; celebrar(); if (golCurvo) avisar(`¡Golazo con efecto! El balón se desvió ${fmt(sim.desvio)} m gracias a la fuerza de Magnus.`, 6); else if (golSinAire) avisar('¡Gol sin aire! Solo actuó el peso: la trayectoria es una parábola perfecta, sin curva lateral.', 6); }
-    else if (r === 'atajada') avisar('El portero tardó 0,28 s en reaccionar y aun así llegó. Busca más velocidad, una esquina o más efecto.', 5);
+    else if (r === 'atajada') avisar('El portero tardó 0.28 s en reaccionar y aun así llegó. Busca más velocidad, una esquina o más efecto.', 5);
     else if (r === 'barrera') avisar('Chocó con la barrera. Pasa por encima (más elevación) o rodéala con efecto (mueve h y el ángulo lateral).', 5);
     refrescar();
   }
   ajustar();
 
-  const camaras = { inicio: { pos: [2.3, 2.2, 5.9], mira: [-.25, 1.05, -9], fov: 40, ampMax: 1.7 }, balon: { pos: [.3, .42, .92], mira: [-.02, .15, -.1], fov: 34 }, porteria: { pos: [2.6, 2.1, -15.2], mira: [-.4, 1.1, -23], fov: 44 }, lateral: { pos: [17, 14.5, 1.5], mira: [-.6, 0, -12.2], fov: 40, ampMax: 2.4 } };
+  const camaras = { inicio: { pos: [1.7, 2.2, 6.3], mira: [-.45, 1.0, -9], fov: 40, ampMax: 1.7 }, balon: { pos: [.3, .42, .92], mira: [-.02, .15, -.1], fov: 34 }, porteria: { pos: [2.6, 2.1, -15.2], mira: [-.4, 1.1, -23], fov: 44 }, lateral: { pos: [17, 14.5, 1.5], mira: [-.6, 0, -12.2], fov: 40, ampMax: 2.4 } };
   return {
     ambiente: 'estadio', valores: val, camaras,
-    puntos: [{ id: 'balon', n: 'Balón', p: () => [aplasta.position.x, aplasta.position.y + .28, aplasta.position.z], cam: 'balon' }, { id: 'barrera', n: 'Barrera (9,15 m)', p: [-.7, 2.2, BZ], cam: 'inicio' }, { id: 'porteria', n: 'Portería', p: [0, 2.9, GZ], cam: 'porteria' }],
+    puntos: [{ id: 'balon', n: 'Balón', p: () => [aplasta.position.x, aplasta.position.y + .28, aplasta.position.z], cam: 'balon' }, { id: 'barrera', n: 'Barrera (9.15 m)', p: [-.7, 2.2, BZ], cam: 'inicio' }, { id: 'porteria', n: 'Portería', p: [0, 2.9, GZ], cam: 'porteria' }],
     controles: [{ id: 'F', t: 'r', n: 'Fuerza del golpe', min: 400, max: 1600, paso: 10, u: 'N', d: 0 }, { id: 'h', t: 'r', n: 'Impacto lateral (+ derecha)', min: -1, max: 1, paso: .05, d: 2 }, { id: 'k', t: 'r', n: 'Impacto vertical (+ arriba)', min: -1, max: 1, paso: .05, d: 2 }, { id: 'az', t: 'r', n: 'Ángulo lateral', min: -20, max: 20, paso: .5, u: '°', d: 1 }, { id: 'el', t: 'r', n: 'Elevación', min: 5, max: 40, paso: .5, u: '°', d: 1 }, { id: 'aire', t: 's', n: 'Con aire' }, { id: 'camara', t: 'o', n: 'Cámara', op: [['tirador', 'Tirador'], ['lateral', 'Lateral'], ['balon', 'Balón']] }, { id: 'patear', t: 'b', n: 'Patear', pri: 1 }],
     poner(id, v) {
       if (id === 'patear') return void patear();
@@ -268,7 +267,6 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     mover(ray) { if (modo !== 'listo') return; const c = V(0, R0, 0), n = V(0, 0, 1); const p = ray.ray.intersectPlane(new THREE.Plane(n, -R0 * .7), tmp); if (!p) return; val.h = Math.round(lim((p.x - c.x) / R0, -1, 1) * 20) / 20; val.k = Math.round(lim((p.y - c.y) / R0, -1, 1) * 20) / 20; ajustar(); refrescar(); },
     soltar() { },
     tocar(ray) { const h = ray.intersectObjects([balon, ...munecos.map(m => m.g.children[0])])[0]; if (h) return h.object === balon ? 'balon' : 'barrera'; },
-    alIr(c) { if (modo === 'fin' && c === 'inicio') reiniciar(); },
     tick(dt, t) {
       mot.userData.u.t.value = t; pu.t.value = t; pu.h.value = esc.h * Math.min(devicePixelRatio || 1, 2) * esc.escala * 1.1; euforia = Math.max(0, euforia - dt * .25); pu.e.value = euforia;
       let pose = 0, po = null;

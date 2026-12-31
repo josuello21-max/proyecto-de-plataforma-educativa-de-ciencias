@@ -49,7 +49,7 @@ export class Escenario {
     this.rt.setSize(W, H); this.rt2.setSize(W, H); this.bloom.setSize(W, H); this.dof.uniforms.uPx.value.set(H / 900 / W, H / 900 / H); this.fin.uniforms.uRes.value.set(W, H); this.camara.aspect = w / h; this.desplazar();
   }
   /** Desplaza el centro óptico para que los paneles no tapen el sujeto. */
-  desplazar(x = this.margen[0], y = this.margen[1]) { this.margen = [x, y]; this.camara.setViewOffset(this.w, this.h, x, y, this.w, this.h); this.camara.updateProjectionMatrix(); }
+  desplazar(x = this.margen[0], y = this.margen[1]) { this.margen = [x, y]; if (this.obj && this.toma) { const a = this.alejar(this.toma), k = a / this.amp; if (Math.abs(k - 1) > .01) { this.amp = a; this.obj.d *= k; this.dObj *= k; } } this.camara.setViewOffset(this.w, this.h, x, y, this.w, this.h); this.camara.updateProjectionMatrix(); }
   entorno({ arriba = 0x8fb7e8, abajo = 0x403830, luces = [], fuerza = 1 }) {
     const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: { a: { value: new THREE.Color(arriba) }, b: { value: new THREE.Color(abajo) }, f: { value: fuerza } }, vertexShader: 'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 p;uniform vec3 a,b;uniform float f;void main(){gl_FragColor=vec4(mix(b,a,smoothstep(-.35,.5,p.y))*f,1.);}' })));
     for (const [x, y, z, w, h, c, i] of luces) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); }
@@ -63,10 +63,12 @@ export class Escenario {
   desmontar() {
     if (!this.escena) return; this.mundo?.destruir?.();
     this.escena.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } o.dispose?.(); });
-    this.basura?.forEach(t => t.dispose()); this.escena = this.mundo = null;
+    this.basura?.forEach(t => t.dispose()); this.escena = this.mundo = this.toma = null;
   }
+  /** Cuánto retroceder para que la toma quepa en el espacio libre entre paneles. */
+  alejar(c) { const v = this.w / this.h; return v < 1 ? lim(1.05 / v, 1, c.ampMax ?? 1.75) : lim(1.05 * this.h / Math.max(1, this.w - 2 * Math.abs(this.margen[0])), 1, 1.3); }
   ir(c, ya = false) {
-    if (!c) return; for (const k in this.mundo?.camaras) if (this.mundo.camaras[k] === c) this.mundo.alIr?.(k); const m = new THREE.Vector3(...c.mira), p = new THREE.Vector3(...c.pos).sub(m), d = p.length(), vert = this.w / this.h; const amp = vert < 1 ? lim(1.05 / vert, 1, c.ampMax ?? 1.75) : 1;
+    if (!c) return; for (const k in this.mundo?.camaras) if (this.mundo.camaras[k] === c) this.mundo.alIr?.(k); const m = new THREE.Vector3(...c.mira), p = new THREE.Vector3(...c.pos).sub(m), d = p.length(); this.toma = c; const amp = this.amp = this.alejar(c);
     let th = Math.atan2(p.x, p.z); if (!ya) th += Math.round((this.orb.th - th) / (2 * Math.PI)) * 2 * Math.PI;
     this.desde = { th: this.orb.th, ph: this.orb.ph, d: this.orb.d, m: this.orb.m.clone(), fov: this.camara.fov };
     this.obj = { th, ph: Math.acos(lim(p.y / d, -1, 1)), d: d * amp, m, fov: c.fov ?? 45 }; this.vuelo = ya || this.quieto ? 1 : 0; if (this.vuelo === 1) { Object.assign(this.orb, { th, ph: this.obj.ph, d: this.obj.d }); this.orb.m.copy(m); this.camara.fov = this.obj.fov; } this.dObj = this.obj.d;

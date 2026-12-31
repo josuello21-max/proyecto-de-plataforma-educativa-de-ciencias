@@ -52,12 +52,13 @@ export function crearLeccion(ctx, M, api) {
   const paso = () => N.pasos[i];
   function armar(cabeza, cuerpo, pie) {
     raiz.hidden = false; libre.hidden = true;
+    raiz.classList.remove('en-prueba');
     raiz.replaceChildren(h('header', null, cabeza), h('div', { class: 'desplaza' }, cuerpo), pie ? h('footer', null, pie) : '');
     api.alCambiar();
   }
 
-  function ir(k, { mover = true, voz = true } = {}) {
-    modo = 'paso'; i = Math.max(0, Math.min(N.pasos.length - 1, k)); tocado = false;
+  function ir(k, { mover = true, voz = true, seguir = false } = {}) {
+    modo = 'paso'; i = Math.max(0, Math.min(N.pasos.length - 1, k)); tocado = seguir;
     const P = paso();
     A.paso = i; A.visto = Math.max(A.visto, i + 1); guardar();
     if (mover) api.aplicar(P);
@@ -109,7 +110,7 @@ export function crearLeccion(ctx, M, api) {
     if (modo !== 'ficha') previo = modo;
     modo = 'ficha'; retoEl = null;
     const p = parrafo(F.voz);
-    const volver = () => previo === 'libre' ? explorar() : previo === 'prueba' ? prueba() : previo === 'final' ? final() : ir(i, { mover: false, voz: false });
+    const volver = () => previo === 'libre' ? explorar() : previo === 'prueba' ? prueba() : previo === 'final' ? final() : ir(i, { mover: false, voz: false, seguir: true });
     armar([h('div', { class: 'cuenta' }, h('span', null, nombre ?? 'Ficha')), h('h2', null, F.t)], [p],
       [boton('Repetir', () => narrar(`${M.id}-f-${id}`, F.voz, p), {}, 'repetir'), boton(previo === 'libre' ? 'Cerrar' : 'Volver a la lección', () => { audio.callar(); volver(); }, { class: 'pri', 'data-k': 'sig' })]);
     narrar(`${M.id}-f-${id}`, F.voz, p);
@@ -145,6 +146,8 @@ export function crearLeccion(ctx, M, api) {
       };
       armar([h('div', { class: 'cuenta' }, h('span', null, `Prueba · pregunta ${k + 1} de ${Q.length}`)), h('h2', { class: 'pregunta', tabindex: '-1' }, q.p)], [h('div', { class: 'opciones-prueba' }, ops)],
         [boton('Repasar la lección', () => ir(0), {}, 'atras'), sig]);
+      raiz.classList.add('en-prueba');
+      api.alCambiar();
       raiz.querySelector('h2').focus({ preventScroll: true });
     };
     const terminar = () => {
@@ -152,7 +155,6 @@ export function crearLeccion(ctx, M, api) {
       final(aciertos);
     };
     pregunta();
-    raiz.classList.add('en-prueba');
   }
 
   function final(aciertos) {
@@ -175,7 +177,7 @@ export function crearLeccion(ctx, M, api) {
   return {
     raiz, libre, anuncio,
     nivel(n) { N = n; A = avance(M.id, n.id); i = Math.min(A.fin ? 0 : A.paso, n.pasos.length - 1); },
-    empezar(voz = true) { raiz.classList.remove('en-prueba'); ir(i, { voz }); },
+    empezar(voz = true) { ir(i, { voz }); },
     ficha, explorar, cuadro, revisarReto,
     tocar() { tocado = true; },
     get modo() { return modo; },

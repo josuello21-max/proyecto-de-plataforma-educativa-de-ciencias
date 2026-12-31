@@ -15,9 +15,9 @@ export function pasoBalon(e, dt, o) {
   e.p = e.p.map((c, i) => c + dt / 6 * (a1[i] + 2 * a2[i] + 2 * a3[i] + a4[i])); e.v = e.v.map((c, i) => c + dt / 6 * (b1[i] + 2 * b2[i] + 2 * b3[i] + b4[i]));
   if (o?.aire !== false) e.w = e.w.map(c => c * Math.exp(-dt * .12)); return e;
 }
-/** Patada: impulso J = F·Δt aplicado fuera del centro → velocidad y giro (esfera hueca, I = ⅔ m r²). h y k van de −1 a 1 (en radios). */
+/** Patada (solo ~21 % del impulso tangencial máximo se vuelve giro, por el deslizamiento; da hasta ~1000 rpm): impulso J = F·Δt aplicado fuera del centro → velocidad y giro (esfera hueca, I = ⅔ m r²). h y k van de −1 a 1 (en radios). */
 export function patada({ F, dt = .01, h = 0, k = 0, az = 0, el = .3 }) {
-  const J = F * dt, { m, r } = BALON, off = Math.min(1, Math.hypot(h, k)), v = J / m * (1 - .35 * off * off), w = J * r * .42 / (2 / 3 * m * r * r);
+  const J = F * dt, { m, r } = BALON, off = Math.min(1, Math.hypot(h, k)), v = J / m * (1 - .35 * off * off), w = J * r * .21 / (2 / 3 * m * r * r);
   return { v: [v * Math.cos(el) * Math.sin(az), v * Math.sin(el), -v * Math.cos(el) * Math.cos(az)], w: [-k * w, h * w, 0], J, rapidez: v };
 }
 

@@ -48,7 +48,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const r = esc.r, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), MODOS = { libre: 0, dos: 1, rendijas: 2, pared: 3 };
 
   // ——— Simulación ———
-  const opciones = { type: THREE.FloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, stencilBuffer: false };
+  const opciones = { type: r.extensions.has('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false, stencilBuffer: false };
   let A = new THREE.WebGLRenderTarget(NX, NZ, opciones), B = A.clone();
   const paso = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tE: { value: null }, uFase: { value: 0 }, uAmp: { value: 0 }, uAlfa: { value: DT / 1.2 }, uGota: { value: V() }, uModo: { value: 1 }, uSep: { value: val.sep } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: FS_PASO });
   const sEsc = new THREE.Scene(), sCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), paso); quad.frustumCulled = false; sEsc.add(quad);
@@ -175,7 +175,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
 
   return {
     ambiente: 'agua', valores: val,
-    camaras: { inicio: { pos: [.3, 7.1, 8.4], mira: [.25, .1, .45], fov: 41, ampMax: 1.8 }, cenital: { pos: [.4, 11.6, .06], mira: [.4, .2, 0], fov: 37, ampMax: 1.8 }, ras: { pos: [-2.2, 2.15, 5.5], mira: [.3, .6, -.2], fov: 40 }, fuente: { pos: [-3.2, 3.2, 3.6], mira: [-1.3, .7, 0], fov: 40 }, pantalla: { pos: [3, 5.4, 4.4], mira: [3.1, .7, 0], fov: 40 } },
+    camaras: { inicio: { pos: [.3, 7.1, 8.4], mira: [.25, .1, .45], fov: 41, ampMax: 1.8 }, cenital: { pos: [.4, 11.6, .06], mira: [.4, .2, 0], fov: 37, ampMax: 1.8 }, ras: { pos: [-1.7, 2.85, 4.9], mira: [.1, .5, -.4], fov: 42 }, fuente: { pos: [-3.2, 3.2, 3.6], mira: [-1.3, .7, 0], fov: 40 }, pantalla: { pos: [3, 5.4, 4.4], mira: [3.1, .7, 0], fov: 40 } },
     get puntos() { const P = posFuentes()[0]; return [{ id: 'fuente', n: val.modo === 'rendijas' ? 'Regleta vibradora' : 'Fuente', p: [P[0] / 10, 1.95, P[1] / 10], cam: 'fuente' }, ...(val.modo === 'rendijas' ? [{ id: 'rendijas', n: 'Dos rendijas', p: [XB / 10, 1.15, -val.sep / 20], cam: 'cenital' }] : []), { id: 'pantalla', n: 'Pantalla', p: [W / 2 + .9, 1.3, -L / 2 + .4], cam: 'pantalla' }]; },
     controles: [{ id: 'modo', t: 'o', n: 'Experimento', op: [['libre', 'Una fuente'], ['dos', 'Dos fuentes'], ['rendijas', 'Rendijas'], ['pared', 'Pared']] }, { id: 'f', t: 'r', n: 'Frecuencia', min: 1, max: 6, paso: .1, u: 'Hz', d: 1 }, { id: 'amp', t: 'r', n: 'Amplitud', min: 0, max: 1, paso: .05, d: 2 }, { id: 'sep', t: 'r', n: 'Separación', min: 4, max: 20, paso: .5, u: 'cm', d: 1 }, { id: 'sonido', t: 's', n: 'Escuchar la frecuencia' }, { id: 'limpiar', t: 'b', n: 'Calmar el agua' }],
     poner(id, v) {
