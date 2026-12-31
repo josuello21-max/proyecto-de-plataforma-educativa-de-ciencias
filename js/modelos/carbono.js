@@ -19,7 +19,7 @@ const TEB = {
   alcohol: [null, 64.7, 78.4, 97.2, 117.7, 138, 157, 176, 195, 213, 231],
   acido: [null, 100.8, 118, 141, 163.5, 186, 205, 223, 239, 254, 269]
 };
-const TEB_EXTRA = { 'prop-2-en-1-ol': 97, 'but-3-en-1-ol': 113, 'ácido prop-2-enoico': 141 };
+const TEB_EXTRA = { 'prop-2-en-1-ol': 97, 'but-3-en-1-ol': 113, 'ácido prop-2-enoico': 141, 'prop-2-in-1-ol': 114, 'ácido prop-2-inoico': 144 };
 
 /** ¿Se puede armar esta cadena? Devuelve '' o la razón por la que no. */
 export function motivo(n, enlace, grupo) {

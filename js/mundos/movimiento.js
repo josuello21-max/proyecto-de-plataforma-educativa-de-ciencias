@@ -22,7 +22,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const tiza = lienzo(1024, 768, (g, w, h) => {
     g.fillStyle = '#16302b'; g.fillRect(0, 0, w, h); const r = azar(8);
     for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(220,235,225,${r() * .022})`; g.beginPath(); g.ellipse(r() * w, r() * h, 20 + r() * 90, 4 + r() * 16, r() * .5 - .25, 0, 7); g.fill(); }
-    g.translate(0, 105); g.strokeStyle = g.fillStyle = 'rgba(230,240,232,.3)'; g.lineWidth = 4; g.lineCap = 'round'; g.font = '600 32px Figtree, sans-serif';
+    g.translate(0, 45); g.strokeStyle = g.fillStyle = 'rgba(230,240,232,.3)'; g.lineWidth = 4; g.lineCap = 'round'; g.font = '600 32px Figtree, sans-serif';
     const trazo = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); };
     trazo([680, 140], [950, 140]); trazo([680, 142], [657, 178], [703, 178], [680, 142]); trazo([740, 140], [740, 70]); trazo([727, 90], [740, 70], [753, 90]); trazo([940, 140], [940, 215]); trazo([927, 195], [940, 215], [953, 195]);
     g.fillText('apoyo', 640, 215); g.fillText('fuerza', 760, 85); g.fillText('carga', 850, 250); g.fillText('palanca de 3.er género', 655, 310);
@@ -269,8 +269,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
 
   // ——— Estado ———
   const s = crearBrazo(), val = { angulo: s.angulo, carga: s.carga, insercion: s.insercion, animal: 'humano' };
-  let vis = 90, visIns = 4, visCarga = 5, firma = '', enCamara = 'inicio', fase = 0, deslizando = 0, dicho = {}, repAntes = 0, tocando = false;
-  const M = matriz(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V(1, 0, 0), tmp = V(), tmp2 = V(), uno = V(1, 1, 1);
+  let vis = 90, visIns = 4, visCarga = 5, firma = '', enCamara = 'inicio', fase = 0, deslizando = 0, dicho = {}, repAntes = 0;
+  const M = matriz(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), X = V(1, 0, 0), tmp = V(), tmp2 = V();
 
   const M_SARC = () => sarcomero(vis, visIns);
   function ponerSarcomeros(t, contrae) {
@@ -327,7 +327,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const P_M = [{ id: 'biceps', n: 'Bíceps', p: [.95, 5.35, .1], cam: 'hombro' }, { id: 'triceps', n: 'Tríceps', p: [-.85, 5.0, .1], cam: 'hombro' }, { id: 'humero', n: 'Húmero', p: [-.05, 5.75, .35], cam: 'huesos' }, { id: 'codo', n: 'Codo', p: [-.5, 3.65, .35], cam: 'codo' }, { id: 'fibra', n: 'Fibra muscular', p: [.55, 4.75, .45], cam: 'musculo' }];
   const P_L = [{ id: 'humero', n: 'Ver el brazo entero', p: [-44.6, -.05, .2], cam: 'inicio' }];
   const P_F = [{ id: 'fibra', n: 'Miosina y actina', p: [40, 4.95, .6], cam: 'musculo' }, { id: 'biceps', n: 'Volver al bíceps', p: [35.2, .2, .6], cam: 'hombro' }];
-  const camaras = { inicio: { pos: [5.0, 5.0, 10.6], mira: [.45, 3.75, 0], fov: 37 }, codo: { pos: [3.3, 4.8, 7.4], mira: [.55, 3.9, 0], fov: 38 }, hombro: { pos: [3.4, 6.2, 6.6], mira: [0, 5.4, 0], fov: 38 }, musculo: { pos: [42.4, 3.9, 11.4], mira: [40, 2.35, 0], fov: 40 }, huesos: { pos: [-40, 3.9, 12.6], mira: [-40, 3.55, -.2], fov: 40, ampMax: 2.3 } };
+  const camaras = { inicio: { pos: [5.2, 5.0, 10.7], mira: [.65, 3.75, 0], fov: 37 }, codo: { pos: [3.3, 4.8, 7.4], mira: [.55, 3.9, 0], fov: 38 }, hombro: { pos: [3.4, 6.2, 6.6], mira: [0, 5.4, 0], fov: 38 }, musculo: { pos: [42.4, 3.9, 11.4], mira: [40, 2.35, 0], fov: 40 }, huesos: { pos: [-40, 3.9, 12.6], mira: [-40, 3.55, -.2], fov: 40, ampMax: 2.3 } };
 
   return {
     ambiente: 'laboratorio', valores: val, camaras,
@@ -365,12 +365,12 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
       if (ray.ray.origin.x < -20) return ray.intersectObject(tabla).length ? 'humero' : undefined;
       const h = ray.intersectObjects([biL.malla, biC.malla, tri.malla, tri2.malla, humero, escapula, radio, cubito], false)[0]; if (!h) return; audio.efecto('toque'); return h.object.userData.id || (h.object === radio || h.object === cubito ? 'codo' : 'humero');
     },
-    presionar(ray) { if (Math.abs(ray.ray.origin.x) > 20) return false; const h = ray.intersectObjects([mango, ...discos, radio, cubito], true)[0]; if (!h) return false; tocando = true; return true; },
+    presionar(ray) { if (Math.abs(ray.ray.origin.x) > 20) return false; return ray.intersectObjects([mango, ...discos, radio, cubito], true).length > 0; },
     mover(ray) { // arrastrar la mano o la mancuerna cambia el ángulo
       const t = -ray.ray.origin.z / ray.ray.direction.z, x = ray.ray.origin.x + ray.ray.direction.x * t, y = ray.ray.origin.y + ray.ray.direction.y * t;
       let a = Math.atan2(x, -(y - EY)) * 180 / Math.PI; if (a < 0) a = x < 0 && y > EY ? 140 : 10; s.anim = null; moverBrazo(s, Math.round(lim(a, 10, 140))); sync(); refrescar();
     },
-    soltar() { tocando = false; },
+    soltar() {},
     sobre(ray) { return Math.abs(ray.ray.origin.x) < 20 && ray.intersectObjects([mango, ...discos, biL.malla, tri.malla, humero], true).length > 0; },
     foco: () => esc.orb.d,
     tick(dt, t) {

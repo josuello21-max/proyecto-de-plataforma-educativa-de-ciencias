@@ -43,7 +43,7 @@ export function pasoRespiracion(s, dt, act, altitud) {
       s.tAguante += h;
       // el pecho termina de inspirar y se queda quieto; el O₂ se gasta y el CO₂ se acumula
       s.llenado += (1 - s.llenado) * (1 - Math.exp(-h * 4)); s.fase = 'pausa';
-      const gasto = 1 + 3 * act;
+      const gasto = 1 + .5 * act;
       s.pO2 = Math.max(20, s.pO2 - .9 * gasto * h); s.co2 = Math.min(75, s.co2 + .3 * gasto * h);
       if (s.tAguante >= PAR.soltarA - 1e-9) { soltarAire(s); s.soltado = true; }
     } else {

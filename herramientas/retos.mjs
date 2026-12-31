@@ -3,6 +3,14 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'arbol-primaria-1': null, 'arbol-media-0': [['tiempo', -3000], 1], 'arbol-media-1': null, 'arbol-media-2': null,
+  'clima-premedia-1': [['co2', 560], 10], 'clima-premedia-2': [['anio', 2100], 2], 'clima-media-0': [['co2', 560], 2], 'clima-media-1': [['albedo', .22], 2], 'clima-media-2': [['escenario', 'bajo'], 2],
+  'compuestos-media-0': [['armar'], 1], 'compuestos-media-1': [['x', 2], ['y', 3], 1], 'compuestos-media-2': ['Na', 'K', 'Al', 'Ca', 'Mg', 'Fe3'].flatMap(c => [['cation', c], ['anion', 'O'], ['x', { Na: 2, K: 2, Al: 2, Fe3: 2 }[c] ?? 1], ['y', { Al: 3, Fe3: 3 }[c] ?? 1], ['armar']]), 'compuestos-premedia-1': [1], 'compuestos-premedia-2': [['molecula', 'CH4'], 1],
+  'carbono-media-0': [['agregarC'], ['agregarC'], ['agregarC'], 1], 'carbono-media-1': [['enlace', 3], 1], 'carbono-media-2': [['grupo', 'OH'], 1],
+  'respirar-primaria-2': [['act', .8], 3], 'respirar-media-1': [['altitud', 5000], 25], 'respirar-media-2': [15, ['aguantar', true], 25],
+  'rinon-primaria-1': [25, ['vaciar'], 1], 'rinon-primaria-2': [['agua', 4], 2], 'rinon-media-1': [['agua', .5], 2], 'rinon-media-2': [['agua', .5], ['calor', .5], 2],
+  'origen-premedia-1': [['tiempo', 45], 1], 'origen-premedia-2': [['tiempo', 60], 1], 'origen-media-1': [['masa', 1.5], 1], 'origen-media-2': [['choque'], 5],
+  'giro-media-0': [['empujar'], 1], 'giro-media-1': [['empujar'], ['empujar'], 2, ['brazos', 0], 3], 'giro-media-2': [['rampa'], 5],
   'seleccion-primaria-0': null, 'seleccion-primaria-2': Array(6).fill(['generacion']), 'seleccion-media-0': Array(18).fill(['generacion']), 'seleccion-media-2': [['presion', 0], ...Array(6).fill(['generacion'])],
   'flor-primaria-1': [['polinizar'], 4], 'flor-primaria-2': [['dia', 120], 2], 'flor-premedia-0': [['esqueje'], ['esqueje'], 1], 'flor-premedia-1': [['polinizar'], 4], 'flor-premedia-2': [['dia', 75], 2],
   'disolucion-primaria-0': [['agregar'], ['agitar', true], 12], 'disolucion-primaria-1': [['agregar'], ['agitar', true], 4], 'disolucion-primaria-2': [['T', 80], ['agregar'], ['agitar', true], 12], 'disolucion-media-0': [['agregar'], 8], 'disolucion-media-1': [...Array(5).fill(['agregar']), 25], 'disolucion-media-2': [['soluto', 'azucar'], ['agregar'], 10],

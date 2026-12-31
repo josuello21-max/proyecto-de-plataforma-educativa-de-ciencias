@@ -266,7 +266,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const cam = (p, d = 4.6, fov = 36) => ({ pos: [p.x, p.y + .25, p.z + d], mira: [p.x, p.y, p.z], fov });
   const medio = (a, b) => a.clone().lerp(b, .5);
   const camaras = {
-    inicio: { pos: [0, 4.9, 18.4], mira: [0, 4.55, 0], fov: 40 }, raiz: { pos: [0, 2.2, 6.6], mira: [0, 1.3, 0], fov: 38 },
+    inicio: { pos: [0, 4.9, 18.4], mira: [0, 4.55, 0], get fov() { return esc.w < esc.h ? 68 : 40; } }, raiz: { pos: [0, 2.2, 6.6], mira: [0, 1.3, 0], fov: 38 },
     bacterias: cam(medio(de('bacterias'), de('bacterias', 1)), 7.6), arqueas: cam(de('arqueas'), 4.2), protistas: cam(de('protistas'), 4.2),
     plantas: cam(medio(de('plantas'), de('plantas', 1)), 6), hongos: cam(de('hongos'), 4.6), animales: { pos: [6, 4.7, 13.2], mira: [6, 4.2, 0], fov: 40 }
   };

@@ -14,4 +14,5 @@ test('los escenarios se separan', () => {
 });
 test('inercia: en 2020 falta calentamiento por llegar', () => { const o = objetivo(base); assert.ok(o.Teq - o.T > .2); const f = flujos(o.T, o.Teq, .3, .5); assert.ok(f.entra > f.sale); });
 test('sin histórico se llega al equilibrio', () => { const o = objetivo({ ...base, historico: false, co2: 560 }); cerca(o.T, 16.7, 1e-9); const f = flujos(o.T, o.Teq, .3, .5); cerca(f.entra, f.sale, 1e-9); cerca(f.entra, 238.2, .1); });
+test('el nivel del mar tiene tope', () => { assert.equal(objetivo({ ...base, albedo: .6 }).mar, -120); assert.ok(objetivo({ ...base, albedo: .1 }).mar <= 200); });
 test('el hielo retrocede al calentar', () => { assert.ok(latitudHielo(17) > latitudHielo(13.7)); assert.ok(latitudHielo(-20) < 10); });

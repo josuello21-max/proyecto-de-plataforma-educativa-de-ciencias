@@ -36,7 +36,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   reglaT.userData.shift = -.25;
 
   // ——— Masa (superficie de revolución que se reconstruye al subir) ———
-  const masaM = detallar(std({ color: 0xf3dfb4, roughness: .72, sheen: .6, sheenColor: new THREE.Color(0xfff0cf), sheenRoughness: .5 }), { escala: 2.6, relieve: .075, color2: 0xe3c58e, contraste: 1.6, extra: 'float hr=smoothstep(.62,.8,fbm(vObj*vec3(5.,3.,5.)+4.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.95,.9),hr*.7);' });
+  const masaM = detallar(std({ color: 0xf3dfb4, roughness: .72, sheen: .6, sheenColor: new THREE.Color(0xfff0cf), sheenRoughness: .5 }), { escala: 1.6, relieve: .035, color2: 0xe8cf9c, contraste: 1.2, extra: 'float hr=smoothstep(.62,.8,fbm(vObj*vec3(5.,3.,5.)+4.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.98,.95,.9),hr*.7);' });
   let masaMesh = new THREE.Mesh(new THREE.BufferGeometry(), masaM); masaMesh.castShadow = masaMesh.receiveShadow = true; bol.add(masaMesh); masaMesh.frustumCulled = false;
   const dome = { ys: .5, a: 1.3, b: .3, T: .72 };
   function perfilMasa(v) {
@@ -160,16 +160,16 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       const rad = r * 1.18, pos = p1;
       if (!vis) { [mGlu, mO2].forEach(mm => mm.setMatrixAt(j * (mm === mGlu ? 1 : 6), ZERO)); }
       // glucosa
-      if (vis && u < .45) { const k = suave(0, .42, u); pos.copy(P.d).multiplyScalar(rad + (1 - k) * 4.2).add(g.position); const e = u > .36 ? 1 - suave(.36, .45, u) : 1; q1.setFromEuler(E1.set(t * .5 + j, t * .4, j)); mGlu.setMatrixAt(j, m4.compose(pos, q1, p3.setScalar(1.35 * e))); if (!fg || j === 4) fg = posGlu.copy(pos); } else mGlu.setMatrixAt(j, ZERO);
+      if (vis && u < .45) { const k = suave(0, .42, u); pos.copy(P.d).multiplyScalar(rad + (1 - k) * 4.2).add(g.position); const e = u > .36 ? 1 - suave(.36, .45, u) : 1; q1.setFromEuler(E1.set(t * .5 + j, t * .4, j)); mGlu.setMatrixAt(j, m4.compose(pos, q1, p3.setScalar(.62 * (1.35 * e)))); if (!fg || j === 4) fg = posGlu.copy(pos); } else mGlu.setMatrixAt(j, ZERO);
       for (let k = 0; k < 6; k++) {
         const iC = j * 6 + k;
         // CO₂
-        if (vis && u > .5 && k < nCO) { const s = suave(.5, .62, u), w = (u - .5) / .5; pos.copy(P.dr[k]).multiplyScalar(rad * (.6 + s * .4) + w * 4 + (k % 3) * .3).add(g.position); pos.y += w * w * 1.6; q1.setFromEuler(E1.set(t + k, t * .7 + j, 0)); mCO2.setMatrixAt(iC, m4.compose(pos, q1, p3.setScalar(1.25 * s * (1 - suave(.9, 1, u))))); if (j === 3 && k === 0) posCO2.copy(pos); } else mCO2.setMatrixAt(iC, ZERO);
+        if (vis && u > .5 && k < nCO) { const s = suave(.5, .62, u), w = (u - .5) / .5; pos.copy(P.dr[k]).multiplyScalar(rad * (.6 + s * .4) + w * 4 + (k % 3) * .3).add(g.position); pos.y += w * w * 1.6; q1.setFromEuler(E1.set(t + k, t * .7 + j, 0)); mCO2.setMatrixAt(iC, m4.compose(pos, q1, p3.setScalar(.62 * (1.25 * s * (1 - suave(.9, 1, u)))))); if (j === 3 && k === 0) posCO2.copy(pos); } else mCO2.setMatrixAt(iC, ZERO);
         // etanol (solo fermentación)
-        if (!resp && vis && u > .5 && k < 2) { const s = suave(.5, .62, u), w = (u - .5) / .5; pos.copy(P.dr[k + 2]).multiplyScalar(rad * (.6 + s * .4) + w * 3.2).add(g.position); pos.x -= w * 1.2; q1.setFromEuler(E1.set(t * .6 + k, t * .5 + j, 1)); mEt.setMatrixAt(j * 2 + k, m4.compose(pos, q1, p3.setScalar(1.3 * s * (1 - suave(.9, 1, u))))); if (j === 5 && k === 0) posEt.copy(pos); } else if (k < 2) mEt.setMatrixAt(j * 2 + k, ZERO);
+        if (!resp && vis && u > .5 && k < 2) { const s = suave(.5, .62, u), w = (u - .5) / .5; pos.copy(P.dr[k + 2]).multiplyScalar(rad * (.6 + s * .4) + w * 3.2).add(g.position); pos.x -= w * 1.2; q1.setFromEuler(E1.set(t * .6 + k, t * .5 + j, 1)); mEt.setMatrixAt(j * 2 + k, m4.compose(pos, q1, p3.setScalar(.62 * (1.3 * s * (1 - suave(.9, 1, u)))))); if (j === 5 && k === 0) posEt.copy(pos); } else if (k < 2) mEt.setMatrixAt(j * 2 + k, ZERO);
         // respiración: O₂ entra y sale agua
-        if (resp && vis && u < .5) { const s = suave(0, .45, u); pos.copy(P.dr[k]).multiplyScalar(rad + (1 - s) * 3.4 + .25 + k * .1).add(g.position); pos.y *= 1; q1.setFromEuler(E1.set(t + k, t * .4, j)); mO2.setMatrixAt(iC, m4.compose(pos, q1, p3.setScalar(1.3 * (1 - suave(.4, .5, u))))); if (j === 2 && k === 0) posEt.copy(pos); } else mO2.setMatrixAt(iC, ZERO);
-        if (resp && vis && u > .55) { const s = suave(.55, .66, u), w = (u - .55) / .45; pos.copy(P.dr[(k + 3) % 6]).multiplyScalar(rad * (.6 + s * .4) + w * 3 + .2).add(g.position); pos.z += w * 1.2; q1.setFromEuler(E1.set(t * .3 + k, t * .5, j)); mH2O.setMatrixAt(iC, m4.compose(pos, q1, p3.setScalar(1.2 * s * (1 - suave(.9, 1, u))))); } else mH2O.setMatrixAt(iC, ZERO);
+        if (resp && vis && u < .5) { const s = suave(0, .45, u); pos.copy(P.dr[k]).multiplyScalar(rad + (1 - s) * 3.4 + .25 + k * .1).add(g.position); pos.y *= 1; q1.setFromEuler(E1.set(t + k, t * .4, j)); mO2.setMatrixAt(iC, m4.compose(pos, q1, p3.setScalar(.62 * (1.3 * (1 - suave(.4, .5, u)))))); if (j === 2 && k === 0) posEt.copy(pos); } else mO2.setMatrixAt(iC, ZERO);
+        if (resp && vis && u > .55) { const s = suave(.55, .66, u), w = (u - .55) / .45; pos.copy(P.dr[(k + 3) % 6]).multiplyScalar(rad * (.6 + s * .4) + w * 3 + .2).add(g.position); pos.z += w * 1.2; q1.setFromEuler(E1.set(t * .3 + k, t * .5, j)); mH2O.setMatrixAt(iC, m4.compose(pos, q1, p3.setScalar(.62 * (1.2 * s * (1 - suave(.9, 1, u)))))); } else mH2O.setMatrixAt(iC, ZERO);
       }
     }
     for (const mm of [mGlu, mCO2, mEt, mO2, mH2O]) { mm.instanceMatrix.needsUpdate = true; mm.boundingSphere = null; }
@@ -192,6 +192,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     levadura: { pos: [XM, .4, 9.4], mira: [XM, .1, 0], fov: 45, ampMax: 1.45 },
     frasco: { pos: [FX - .6, 2.9, 6.6], mira: [FX, 2.0, .5], fov: 44 }
   };
+  const zMasa = oculto(3.6, 2.4, 3.6, 0, 1.1, 0, 'masa', bol), zonas = [];
+  escena.traverse(o => { if (o.userData.id && o.material?.visible === false) zonas.push(o); });
   const pi = (normal, micro) => () => vistaMic ? (micro ? micro() : [XM, -999, 0]) : normal();
   return {
     ambiente: 'laboratorio', valores: val, camaras,
@@ -254,7 +256,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       for (let i = 0; i < NB; i++) { const b = am[i]; if (i >= nB) { ampollas.setMatrixAt(i, ZERO); continue; } const r = b.r * (dome.a - .15), y = domeY(r); const ph = (t * b.v * (.15 + .6 * act) + b.f) % 1, s = b.s * (.6 + .6 * Math.sin(Math.min(ph, .85) / .85 * Math.PI)) * (ph > .85 ? Math.max(0, 1 - (ph - .85) / .08) : 1); ampollas.setMatrixAt(i, y < 0 || s < .01 ? ZERO : matriz(Math.cos(b.a) * r, y + .005, Math.sin(b.a) * r, 0, 0, 0, s, s * .5, s)); }
       ampollas.instanceMatrix.needsUpdate = true; ampollas.boundingSphere = null;
       // frasco
-      const rit = hay ? act : 0, nE = Math.round(Math.min(150, (hay || disp.co2 > 20 ? 60 + disp.co2 / 40 : 8) * (m.viva ? 1 : .15))), liqCol = m.viva ? [.91, .81, .6] : [.55, .45, .36];
+      const rit = hay ? act : 0, nE = Math.round(Math.min(150, (6 + disp.co2 / 18) * (m.viva ? 1 : .15))), liqCol = m.viva ? [.91, .81, .6] : [.55, .45, .36];
       liqM.color.setRGB(liqCol[0], liqCol[1], liqCol[2]); liqM.emissiveIntensity = .1 + rit * .08; sed.material.color.setRGB(m.viva ? .8 : .52, m.viva ? .7 : .45, m.viva ? .48 : .38);
       for (let i = 0; i < 150; i++) { const e = ep[i]; if (i >= nE) { espuma.setMatrixAt(i, ZERO); continue; } const r = e.r * (rF(HL) - .07); espuma.setMatrixAt(i, matriz(Math.cos(e.a) * r, HL + .02 + Math.sin(t * 2 + e.f) * .01 * rit + (1 - e.r) * .05 * rit, Math.sin(e.a) * r, 0, 0, 0, e.s * (.8 + .4 * rit), e.s * .8, e.s * (.8 + .4 * rit))); }
       espuma.instanceMatrix.needsUpdate = true; espuma.boundingSphere = null;
@@ -263,8 +265,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       burb.instanceMatrix.needsUpdate = true; burb.boundingSphere = null;
       // globo: de bolsa flácida a esfera
       const rr = .3 + .95 * Math.cbrt(Math.min(1, disp.co2 / 2800)), flac = 1 - suave(30, 260, disp.co2);
-      globo.scale.set(rr * (1 - .5 * flac), rr * (1 + .6 * flac * 0) * (1 - .18 * flac), rr * (1 - .5 * flac)); globo.position.y = 2.3 + rr * .25; globo.rotation.z = flac * .55 * Math.sin(t * .6) * .3 + flac * .45; globo.rotation.x = Math.sin(t * .7) * .015 * (1 - flac);
-      gb.position.y = rr * .98 - .05 + 0; cuello.scale.setScalar(1 / Math.max(.5, rr) * .62); cuello.position.y = -.0; gb.position.y = .5 + rr * .55 * 0; gb.position.y = .46;
+      globo.scale.set(rr * (1 - .5 * flac), rr * (1 + .6 * flac * 0) * (1 - .18 * flac), rr * (1 - .5 * flac)); globo.position.y = 2.3; globo.rotation.z = flac * .55 * Math.sin(t * .6) * .3 + flac * .45; globo.rotation.x = Math.sin(t * .7) * .015 * (1 - flac);
+      gb.position.y = .95; cuello.scale.setScalar(.5 / Math.max(.3, rr));
       // terrones
       const n = lim(Math.ceil(disp.queda / 1.5 - .05), 0, NC); if (n !== nTerr) poblarTerr(n);
       // reloj y pantallita
@@ -274,5 +276,4 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       const vv = suave(40, 58, val.T); vapor.visible = vv > .01; if (vapor.visible) for (const q of vp) { q.u = (q.u + dt * .2) % 1; const bolo = q.x > 0; q.s.position.set((bolo ? BX : FX) + q.x * 2.2, (bolo ? 2.3 : 2.4) + q.u * 2, (bolo ? .2 : .5) + q.z * 1.4); q.s.scale.setScalar(.4 + q.u * 1.2); q.s.material.opacity = vv * .13 * Math.sin(q.u * Math.PI); }
     }
   };
-  var zonas;
 }

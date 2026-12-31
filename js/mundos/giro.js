@@ -137,12 +137,13 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   };
   pon(mallaSDF(fCab, [-.12, -.12, -.12], [.12, .13, .13], .0042), piel, 0, 0, 0, cabeza);
   for (const s of [-1, 1]) {
-    pon(new THREE.SphereGeometry(.0125, 20, 14), fis(0xf4efe8, { roughness: .2 }), s * .033, .005, .0805, cabeza, false);
-    pon(new THREE.SphereGeometry(.0062, 16, 12), fis(0x2a170c, { roughness: .08, clearcoat: 1 }), s * .032, .005, .0905, cabeza, false);
+    pon(new THREE.SphereGeometry(.0125, 20, 14), fis(0xf4efe8, { roughness: .2 }), s * .033, .004, .0775, cabeza, false);
+    pon(new THREE.SphereGeometry(.0062, 16, 12), fis(0x2a170c, { roughness: .08, clearcoat: 1 }), s * .032, .004, .0878, cabeza, false);
+    pon(new THREE.SphereGeometry(.0132, 20, 8, 0, PI * 2, 0, PI * .36).rotateX(.42), piel, s * .033, .0043, .0778, cabeza, false);
     pon(new THREE.TorusGeometry(.0135, .0022, 6, 20, PI * .9).rotateZ(PI * .05), pelo, s * .033, .0065, .09, cabeza, false);
     pon(new THREE.TorusGeometry(.028, .0036, 6, 24, PI * .5).rotateZ(PI * .25), pelo, s * .035, .002, .092, cabeza, false);
   }
-  const boca = pon(new THREE.TorusGeometry(.028, .0038, 8, 32, PI * .56).rotateZ(PI * 1.22), labio, 0, -.028, .089, cabeza, false);
+  const boca = pon(new THREE.TorusGeometry(.028, .0038, 8, 32, PI * .56).rotateZ(PI * 1.22), labio, 0, -.028, .0932, cabeza, false);
   const fPelo = (x, y, z) => {
     let d = elip(x, y, z, 0, .026, -.014, .103, .11, .111);
     d = smin(d, elip(x, y, z, .022, .098, .03, .07, .036, .062), .03);
@@ -181,7 +182,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     for (const br of brazos) {
       const s = br.s, S = V(s * .178, 1.1, -.015), e = suave(0, 1, b) * .25 + b * .75;
       // trayectoria del puño: del pecho hasta los brazos extendidos
-      const T = V(s * mez(.155, .73, e), mez(.93, 1.095, e) - Math.sin(PI * e) * .03, mez(.215, .02, e) + Math.sin(PI * e) * .13);
+      const T = V(s * mez(.17, .735, e), mez(.93, 1.095, e) - Math.sin(PI * e) * .03, mez(.185, .02, e) + Math.sin(PI * e) * .13);
       const d = T.clone().sub(S); let l = d.length(); const u = d.clone().normalize(); l = lim(l, .08, LA + LB - .002); const H = S.clone().addScaledVector(u, l);
       const x = (LA * LA - LB * LB + l * l) / (2 * l), h = Math.sqrt(Math.max(0, LA * LA - x * x)), polo = V(s * .7, -1, -.25); polo.addScaledVector(u, -polo.dot(u)).normalize();
       const C = S.clone().addScaledVector(u, x).addScaledVector(polo, h);
@@ -190,9 +191,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
       const av = H.clone().sub(C).normalize(), muneca = H.clone().addScaledVector(av, -.03);
       orientar(br.ante, C, muneca);
       br.mano.position.copy(H);
-      // el mango queda casi horizontal y atravesado respecto al antebrazo
-      const z = V(-av.z, 0, av.x).multiplyScalar(s); if (z.lengthSq() < .01) z.set(0, 0, 1); z.normalize(); const y = av.clone().multiplyScalar(-s * 0).add(V(0, 1, 0)).addScaledVector(z, -z.y).normalize(), xx = y.clone().cross(z);
-      br.mano.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, y, z));
+      // el mango apunta siempre hacia adelante: así las pesas no chocan al juntarse
+      br.mano.quaternion.identity();
       br.pos.copy(H); br.r = Math.hypot(H.x, H.z);
     }
   }
@@ -204,7 +204,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   // ——— Estelas de las pesas y flecha del momento angular ———
   const NE = 70, estP = new Float32Array(NE * 6), estA = new Float32Array(NE * 2), geoE = new THREE.BufferGeometry(); geoE.setAttribute('position', new THREE.BufferAttribute(estP, 3)); geoE.setAttribute('a', new THREE.BufferAttribute(estA, 1));
   const uE = { k: { value: 1 } };
-  const estela = new THREE.Points(geoE, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: uE, vertexShader: 'attribute float a;uniform float k;varying float v;void main(){v=a;vec4 q=modelViewMatrix*vec4(position,1.);gl_PointSize=k*(.3+.7*a)*44./-q.z;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying float v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.3,.72,.2,v*v*.5*smoothstep(.5,.1,d));}' })); estela.frustumCulled = false; estela.renderOrder = 3; escena.add(estela);
+  const estela = new THREE.Points(geoE, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: uE, vertexShader: 'attribute float a;uniform float k;varying float v;void main(){v=a;vec4 q=modelViewMatrix*vec4(position,1.);gl_PointSize=k*(.3+.7*a)*44./-q.z;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying float v;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.3,.72,.2,v*v*.28*smoothstep(.5,.1,d));}' })); estela.frustumCulled = false; estela.renderOrder = 3; escena.add(estela);
   // trayectoria circular que describen las pesas
   const circulo = new THREE.Mesh(new THREE.TorusGeometry(1, .0035, 6, 160).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, .85, .3), transparent: true, opacity: .35, depthWrite: false })); escena.add(circulo);
   const radioL = flecha(0xffd46a, .004); escena.add(radioL);
@@ -239,7 +239,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   pon(new THREE.PlaneGeometry(.06, .78).rotateX(-PI / 2), std(0xffffff, { map: meta }), .0, .0015, 0, tabla, false);
   pon(caja(.05, .09, .84, .01), goma, .15, .03, 0, tabla);
   const compuerta = grupo(-2.0, .28, 0, tabla);
-  pon(new THREE.CylinderGeometry(.013, .013, .86, 12).rotateX(PI / 2), laton, 0, 0, 0, compuerta); const listones = pon(new THREE.BoxGeometry(.016, .26, .76), fis(0xb8432c, { clearcoat: .6 }), .0, -.14, 0, compuerta);
+  pon(new THREE.CylinderGeometry(.013, .013, .86, 12).rotateX(PI / 2), laton, 0, 0, 0, compuerta); pon(new THREE.CylinderGeometry(.009, .009, .78, 12).rotateX(PI / 2), fis(0xd9532f, { clearcoat: .6 }), 0, -.19, 0, compuerta); for (const z of [-.36, .36]) pon(new THREE.BoxGeometry(.012, .2, .012), hierro, 0, -.095, z, compuerta);
   for (const z of [-.43, .43]) pon(new THREE.BoxGeometry(.03, .34, .016), hierro, -2.0, .14, z, tabla);
   const sosten = pon(new THREE.CylinderGeometry(.02, .02, 1, 16), acero, 0, 0, 0), collar = pon(new THREE.CylinderGeometry(.035, .035, .07, 16), laton, 0, 0, 0);
   pon(new THREE.CylinderGeometry(.025, .025, .86, 16).rotateX(PI / 2), acero, XF, YF - .045, ZR);
@@ -256,10 +256,10 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     return { id, nombre, g, rueda, z, s: 0, t: null, css };
   });
   // marcador de tiempos
-  const tablero = lienzo(1024, 560, () => { }), tg = grupo(XF - .95, 1.93, -.75);
+  const tablero = lienzo(1024, 560, () => { }), tg = grupo(XF - .95, 1.74, -.75);
   pon(caja(1.34, .76, .06, .015), hierro, 0, 0, -.036, tg);
   pon(new THREE.PlaneGeometry(1.28, .7), std(0x222222, { map: tablero, roughness: .6, emissive: 0xffffff, emissiveMap: tablero, emissiveIntensity: .55 }), 0, 0, .004, tg, false);
-  for (const x of [-.6, .6]) barra(V(XF - .95 + x, mesaY, -.62), V(XF - .95 + x, 1.6, -.8), .018, acero);
+  for (const x of [-.6, .6]) barra(V(XF - .95 + x, mesaY, -.62), V(XF - .95 + x, 1.42, -.8), .018, acero);
   function pintarTablero() {
     const { g } = tablero.userData; g.fillStyle = '#10161a'; g.fillRect(0, 0, 1024, 560); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#e8f1f4'; g.font = '800 62px Figtree,sans-serif'; g.fillText(`Carrera  ·  θ = ${fmt(val.angulo, 0)}°`, 40, 62); g.fillStyle = '#31434c'; g.fillRect(40, 112, 944, 4);
     cuerpos.forEach((c, i) => { const y = 195 + i * 118; g.fillStyle = c.css; g.beginPath(); g.arc(84, y, 34, 0, 7); g.fill(); if (c.id === 'aro') { g.fillStyle = '#10161a'; g.beginPath(); g.arc(84, y, 21, 0, 7); g.fill(); }
@@ -272,8 +272,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   // ——— Estado ———
   const val = { modo: 'plataforma', brazos: 1, masa: 2, angulo: 15 };
   let L = 0, empujes = 0, ang = .35, bVis = 1, mVis = 2, aVis = 15, carrera = -1, t = 0, ganador = '', empujando = 9, avisoE = false, avisoM = false, avisoMasa = false, wAntes = 0, fase = 0;
-  const camaras = { inicio: {}, plataforma: { pos: [.02, 4.1, 2.05], mira: [0, .72, .02], fov: 40 }, manos: { pos: [1.55, 1.55, 1.5], mira: [.34, 1.02, .08], fov: 36 }, rampa: { pos: [XF - .5, 1.95, 3.05], mira: [XF - .92, 1.13, -.15], fov: 40, ampMax: 1.55 } };
-  function vistas() { Object.assign(camaras.inicio, val.modo === 'rampa' ? { pos: [XF - 1.7, 2.1, 3.6], mira: [XF - 1.0, 1.05, -.2], fov: 40, ampMax: 1.6 } : { pos: [.55, 1.72, 3.25], mira: [0, .9, 0], fov: 40, ampMax: 1.75 }); }
+  const camaras = { inicio: {}, plataforma: { pos: [.02, 3.25, 1.65], mira: [0, .72, .02], fov: 40 }, manos: { pos: [1.55, 1.55, 1.5], mira: [.34, 1.02, .08], fov: 36 }, rampa: { pos: [XF - .35, 2.45, 2.75], mira: [XF - .95, 1.12, -.2], fov: 40, ampMax: 1.55 } };
+  function vistas() { Object.assign(camaras.inicio, val.modo === 'rampa' ? { pos: [XF - 1.7, 2.1, 3.6], mira: [XF - 1.0, 1.05, -.2], fov: 40, ampMax: 1.6 } : { pos: [.5, 1.66, 2.95], mira: [0, .9, 0], fov: 40, ampMax: 1.75 }); }
   vistas();
   const I = () => P.inercia(val.brazos, val.masa), w = () => L / I();
 
@@ -322,7 +322,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     // estelas
     gira.updateMatrixWorld(true);
     estP.copyWithin(6, 0, (NE - 1) * 6); estA.copyWithin(2, 0, (NE - 1) * 2);
-    brazos.forEach((br, i) => { br.mano.getWorldPosition(hit); estP[i * 3] = hit.x; estP[i * 3 + 1] = hit.y; estP[i * 3 + 2] = hit.z; estA[i] = om > .15 && val.masa > 0 ? lim(om / 3, 0, 1) : 0; });
+    brazos.forEach((br, i) => { br.mano.getWorldPosition(hit); estP[i * 3] = hit.x; estP[i * 3 + 1] = hit.y; estP[i * 3 + 2] = hit.z; estA[i] = om > .15 && val.masa > 0 ? lim(om / 3, 0, 1) * suave(.2, .7, br.r) : 0; });
     for (let i = 2; i < NE * 2; i++) estA[i] *= Math.exp(-dt * 3.2);
     geoE.attributes.position.needsUpdate = geoE.attributes.a.needsUpdate = true; uE.k.value = esc.r.getPixelRatio() * esc.h / 80;
     // radio, círculo y flechas

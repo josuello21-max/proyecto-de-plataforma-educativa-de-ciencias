@@ -179,11 +179,9 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
       let d = 9;
       for (let i = 0; i < n; i++) { const p = P[i], far = Math.hypot(x - p.c[0], y - p.c[1], z - p.c[2]) - p.r; if (far > d + p.k) continue; d = smin(d, p.f(x, y, z), p.k); }
       for (const [hx, hy, hz, hr] of huecos) if (Math.abs(x - hx) < .3 && Math.abs(y - hy) < .3) d = smax(d, -(Math.hypot(x - hx, y - hy, z - hz) - hr), .08);
-      for (const o of huecos.length && OREJA ? [] : []) d = o;
       if (OREJA) { const az = Math.abs(z), ox = x - OREJA.c[0], oy = y - OREJA.c[1], oz = az - OREJA.c[2], r = OREJA.r; if (Math.abs(ox) < r * 2 && Math.abs(oy) < r * 2 && Math.abs(oz) < r * 2) { d = smin(d, elip(ox, oy, oz, 0, 0, 0, r * .7, r, r * .42), .04); d = smax(d, -elip(ox, oy, oz, r * .1, -r * .05, r * .42, r * .36, r * .55, r * .3), .03); d = smin(d, elip(ox, oy, oz, r * .2, -r * .2, r * .14, r * .17, r * .2, r * .2), .02); } }
       return d;
     };
-    for (const e of claros) if (e.c === 'ceja') { /* párpado: pliegue oscuro */ }
     const piel = C(k <= 7 ? 0xe89484 : k <= 12 ? 0xec9c88 : k <= 24 ? 0xeaa68e : 0xecb096), sombraC = C(0xa84a40), rosa = C(k <= 12 ? 0xd4605c : 0xdc7a6c), tinte = C(0);
     const color = (x, y, z, nx, ny) => {
       tinte.copy(piel).lerp(rosa, lim(fbm(x * 2.2, y * 2.2, z * 2.2, 3) * 1.3, 0, .55));
@@ -192,7 +190,9 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
       return tinte;
     };
     const paso = k <= 7 ? .038 : .036;
-    const malla = new THREE.Mesh(mallaSDF(f, [-1.55, -1.95, -1.05], [1.55, 2.2, 1.05], paso, color), pielM); malla.castShadow = malla.receiveShadow = true; malla.userData.id = 'liquido'; g.add(malla);
+    // lejos de la superficie basta el valor de una rejilla gruesa: construye varias veces más rápido
+    const lejos = new Map(), rapido = (x, y, z) => { const i = Math.round(x / .15), j = Math.round(y / .15), k2 = Math.round(z / .15), c = (i + 64) * 16384 + (j + 64) * 128 + k2 + 64; let v = lejos.get(c); if (v === undefined) lejos.set(c, v = f(i * .15, j * .15, k2 * .15)); return Math.abs(v) > .22 ? v : f(x, y, z); };
+    const malla = new THREE.Mesh(mallaSDF(rapido, [-1.55, -1.95, -1.05], [1.55, 2.2, 1.05], paso, color), pielM); malla.castShadow = malla.receiveShadow = true; malla.userData.id = 'liquido'; g.add(malla);
     for (const o of ojos) { const e = new THREE.Mesh(new THREE.SphereGeometry(rOjo, 24, 18).scale(1, 1, .55), ojoM); e.position.set(o[0], o[1], o[2]); g.add(e); const a = new THREE.Mesh(new THREE.TorusGeometry(rOjo * 1.15, rOjo * .26, 8, 28), organico(0xc46a60, { borde: 0xffc0b0, fb: .5 })); a.position.set(o[0], o[1], o[2] * .99); g.add(a); }
     g.userData = { corazon, ombligo }; g.visible = false; gira.add(g); return hecho[k] = g;
   }
@@ -228,7 +228,9 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   function formarCordon(a, b, grosor) {
     const clave = `${a.x.toFixed(2)},${a.y.toFixed(2)},${a.z.toFixed(2)},${b.x.toFixed(2)},${grosor.toFixed(3)}`; if (clave === firmaCordon) return; firmaCordon = clave;
     for (const m of cordon.children) m.geometry.dispose(); cordon.clear();
-    const d = b.x - a.x, curva = new THREE.CatmullRomCurve3([a, V(a.x + d * .28, a.y - .55, a.z + .75), V(a.x + d * .55, Math.min(a.y, -.7) - 1.0, .85), V(a.x + d * .86, Math.min(a.y, b.y) - .65, .35), b]);
+    const d = b.x - a.x, curva = new THREE.CatmullRomCurve3(a.y > .1 // cabeza abajo: el cordón pasa por arriba y no tapa la cara
+      ? [a, V(a.x + d * .3, a.y + .5, a.z + .75), V(a.x + d * .62, a.y + .25, .9), V(a.x + d * .86, b.y + .55, .35), b]
+      : [a, V(a.x + d * .28, a.y - .55, a.z + .75), V(a.x + d * .55, Math.min(a.y, -.7) - 1.0, .85), V(a.x + d * .86, Math.min(a.y, b.y) - .65, .35), b]);
     const marcos = curva.computeFrenetFrames(80, false);
     for (const [fase, mat, r] of [[0, venaM, grosor * .5], [2.3, artM, grosor * .34], [4.1, artM, grosor * .34]]) { const m = new THREE.Mesh(new THREE.TubeGeometry(new Helice(curva, marcos, grosor * .55, fase, 7), 220, r, 8), mat); m.castShadow = true; m.userData.id = 'cordon'; cordon.add(m); }
     const f = new THREE.Mesh(new THREE.TubeGeometry(curva, 100, grosor * 1.3, 14), fundaC); f.userData.id = 'cordon'; f.renderOrder = 4; cordon.add(f);
@@ -242,16 +244,16 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const barra = [new THREE.Mesh(new THREE.BoxGeometry(1, .025, .01), barraM), new THREE.Mesh(new THREE.BoxGeometry(.025, .18, .01), barraM), new THREE.Mesh(new THREE.BoxGeometry(.025, .18, .01), barraM)]; for (const b of barra) { b.renderOrder = 10; escalaG.add(b); }
   const lienzoE = lienzo(512, 128, () => { }), rotE = new THREE.Sprite(new THREE.SpriteMaterial({ map: lienzoE, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })); rotE.scale.set(2.4, .6, 1); rotE.renderOrder = 10; escalaG.add(rotE);
   let textoE = '';
-  function ponerEscala(unidadesPorCm, x, y) {
+  function ponerEscala(unidadesPorCm) {
     const opciones = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20]; let cm = opciones[0]; for (const o of opciones) if (o * unidadesPorCm <= 1.7) cm = o;
-    const l = cm * unidadesPorCm; barra[0].scale.x = l; barra[1].position.x = -l / 2; barra[2].position.x = l / 2; escalaG.position.set(x, y, 1); rotE.position.y = -.28;
+    const l = cm * unidadesPorCm; barra[0].scale.x = l; barra[1].position.x = -l / 2; barra[2].position.x = l / 2; rotE.position.y = -.28;
     const txt = cm < .1 ? `${fmt(cm * 10, cm < .01 ? 2 : 1)} mm reales` : cm < 1 ? `${fmt(cm * 10, 0)} mm reales` : `${fmt(cm, 0)} cm reales`;
     if (txt !== textoE) { textoE = txt; const { g, c } = lienzoE.userData; g.clearRect(0, 0, c.width, c.height); g.font = '700 52px Figtree, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.shadowColor = '#000'; g.shadowBlur = 10; g.fillText(txt, 256, 64); lienzoE.needsUpdate = true; }
   }
 
   // ═════ Estado y animación ═════
   const s = crearEmbarazo(), val = { semana: 0 };
-  let enCamara = 'inicio', fec = 1, diaVis = 0, semVis = 0, nAntes = 1, giro = 0, fasePulso = 0, dicho = {}, vistaRef = null, sonados = 0, dibujado = '';
+  let enCamara = 'inicio', fec = 1, semVis = 0, nAntes = 1, giro = 0, fasePulso = 0, dicho = {}, vistaRef = null, sonados = 0;
   const AVISOS = {
     blastocisto: 'Blastocisto: una esfera hueca. Las células moradas de adentro formarán el cuerpo; las de afuera, parte de la placenta.',
     'embrión': 'Los colores y la transparencia son ilustrativos, y el tamaño en pantalla se ajusta. Fíjate en la barra de escala.',
@@ -283,7 +285,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     blastomeros.forEach((b, i) => { b.visible = usa && i < n; if (!b.visible) return; tmp.copy(PACK[n][i]).multiplyScalar(n <= 4 ? 1.55 : 1.62); b.position.lerp(tmp, sv); b.scale.lerp(tmp2.setScalar(radio), sv); b.children[1].position.set(0, 0, n <= 4 ? .9 : .86); b.rotation.set(Math.sin(i * 7.1) * .4, Math.sin(i * 3.3) * .5, 0); });
     blasto.visible = esBlasto; const crece = 1 + suave(4.5, 7, d) * .12; blasto.scale.setScalar(crece);
     // implantación: el blastocisto se hunde en el endometrio
-    const imp = suave(6, 13, d); endo.visible = d >= 5; endo.position.y = mez(-.9, 0, suave(5, 6.2, d)); ovo.position.y = mez(0, -1.55, imp); ovo.rotation.z = Math.sin(t * .23) * .04 * (1 - imp); ovo.position.x = Math.sin(t * .31) * .05 * (1 - imp);
+    const imp = suave(5.5, 11, d); endo.visible = d >= 5; endo.position.y = mez(-.9, 0, suave(5, 6.2, d)); ovo.position.y = mez(0, -2.15, imp); ovo.rotation.z = Math.sin(t * .23) * .04 * (1 - imp); ovo.position.x = Math.sin(t * .31) * .05 * (1 - imp);
     // espermatozoides
     esperma.visible = d < .5; if (esperma.visible) {
       const lejos = v.fec ? suave(.35, 1, k) : 0;
@@ -300,7 +302,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
       esperma.instanceMatrix.needsUpdate = true;
     }
     destello.position.copy(elegido).multiplyScalar(1.9); const fl = v.fec && !v.ref ? Math.exp(-((k - .5) ** 2) / .012) : 0; destello.material.opacity = fl * .8; destello.scale.setScalar(.6 + fl * 2);
-    ponerEscala(d >= 4.5 ? 3.6 * crece / .016 : 3.5 / .012, 2.9, -2.55); escalaG.visible = true;
+    ponerEscala(d >= 4.5 ? 3.6 * crece / .016 : 3.5 / .012); escalaG.visible = true;
   }
 
   function ponerSaco(v, dt, t) {
@@ -318,14 +320,15 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     tmp3.set(0, domo(0) * tp + .08, 0).applyQuaternion(placenta.quaternion).add(placenta.position);
     formarCordon(tmp2.clone().divideScalar(1).set(Math.round(tmp2.x * 25) / 25, Math.round(tmp2.y * 25) / 25, Math.round(tmp2.z * 25) / 25), tmp3.clone(), mez(.035, .13, suave(5, 20, w)));
     // saco vitelino: grande al inicio, desaparece hacia la semana 12
-    const vr = mez(.52, .16, suave(5, 11, w)) * (1 - suave(10.5, 13, w)); vitelo.visible = tallo.visible = vr > .02; vitelo.position.set(-.9 + Math.sin(t * .6) * .03, mez(-1.05, -1.6, suave(4, 8, w)), .55); vit.scale.setScalar(vr);
+    const vr = mez(.52, .16, suave(5, 11, w)) * (1 - suave(9, 10.6, w)); vitelo.visible = vr > .02; tallo.visible = vitelo.visible && w < 9.5; vitelo.position.set(-.9 + Math.sin(t * .6) * .03, mez(-1.05, -1.6, suave(4, 8, w)), .55); vit.scale.setScalar(vr);
     if (w < 5) { vitelo.position.set(-.35, -.35, .1); vit.scale.setScalar(.6); }
     if (tallo.visible) { const clave = tmp2.y.toFixed(1) + vitelo.position.y.toFixed(1); if (tallo.userData.clave !== clave) { tallo.userData.clave = clave; tallo.geometry.dispose(); tallo.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(tmp2.clone(), V(tmp2.x - .2, tmp2.y - .7, .35), vitelo.position.clone()), 24, .035, 8); } }
     // disco embrionario antes de que haya forma (semanas 4 y 5)
     disco.visible = w < 5; disco.rotation.y = t * .2;
     // corazón
     const late = s.fecundado && w >= 6; latido.visible = late && !!g; if (latido.visible) { fasePulso = (fasePulso + dt * 2.4) % 1; const p = Math.exp(-((fasePulso - .15) ** 2) / .004) + .6 * Math.exp(-((fasePulso - .42) ** 2) / .006); latido.position.set(...g.userData.corazon); latido.position.z = 0; latido.scale.setScalar((w < 10 ? 1.0 : .8) * (1 + p * .35)); latido.material.opacity = (w < 10 ? .4 : w < 20 ? .24 : .13) * (.5 + p); }
-    const L = medidas(w).largo, alto = (w < 14 ? 3.0 : 4.0) * tam; if (L > 0) ponerEscala(alto / L, -3.1 * (rSaco / 2.85), -2.55);
+    const L = medidas(w).largo, alto = (w < 14 ? 3.2 : 5.4) * tam; // hasta 13 semanas se mide coronilla–rabadilla; después, con las piernas estiradas
+    if (L > 0) ponerEscala(alto / L);
     escalaG.visible = !v.ref;
   }
   const disco = new THREE.Mesh(rugosa(new THREE.SphereGeometry(.55, 48, 32).scale(1, .28, .7), 3, .05), organico(0xb070c0, { borde: 0xf0d0ff, fb: .7, brillo: .1 })); disco.position.set(-.3, .15, 0); disco.rotation.z = .25; saco.add(disco);
@@ -334,10 +337,12 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     uT.value = t; const v = vista();
     fec = Math.min(1, fec + dt / 4);
     semVis += (v.w - semVis) * (dt > 0 ? 1 - Math.exp(-dt * 6) : 1); if (Math.abs(v.w - semVis) < .06) semVis = v.w; if (v.micro) semVis = v.w;
-    diaVis = v.d ?? 0;
     micro.visible = v.micro; saco.visible = !v.micro;
     if (v.micro) ponerMicro(v, dt, t); else ponerSaco(v, dt, t);
     motas.userData.u.t.value = t;
+    // la barra va abajo al centro del encuadre, a la profundidad del sujeto para que la medida valga
+    const medio = esc.orb.d * Math.tan(camara.fov * Math.PI / 360);
+    escalaG.quaternion.copy(camara.quaternion); escalaG.position.set(0, -medio * .8, -esc.orb.d).applyQuaternion(camara.quaternion).add(camara.position);
   }
 
   const puntosMicro = () => { const d = vista().d; return [{ id: 'ovulo', n: d < .05 && !s.fecundado ? 'Óvulo' : d < 3 ? 'Cigoto y sus células' : d < 4.5 ? 'Mórula' : 'Blastocisto', p: [.9, 1.0, 1.35], cam: d >= 4.5 ? 'blastocisto' : 'ovulo' }, ...(d < .5 ? [{ id: 'espermatozoide', n: 'Espermatozoide', p: [-2.75, -.6, .9], cam: 'ovulo' }] : [])]; };

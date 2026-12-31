@@ -14,7 +14,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = azar(21);
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .5, ...o });
   const fis = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .3, clearcoat: .7, ...o });
-  const cobre = std(0xc4561a, { metalness: 1, roughness: .26, envMapIntensity: 1.25 }), laton = std(0xd1a957, { metalness: 1, roughness: .26 }), acero = std(0xc4c9d0, { metalness: 1, roughness: .28 }), hierro = fis(0x50545c, { metalness: .9, roughness: .42, clearcoat: .2 }), negro = fis(0x15161a, { roughness: .4 }), rojoG = fis(0xb21f14), azulG = fis(0x1b3f86), blanco = fis(0xe9e5da, { roughness: .45 });
+  const cobre = std(0xc4561a, { metalness: 1, roughness: .26, envMapIntensity: 1.25 }), laton = std(0xd1a957, { metalness: 1, roughness: .26 }), acero = std(0xc4c9d0, { metalness: 1, roughness: .28 }), hierro = fis(0x9298a2, { metalness: .9, roughness: .4, clearcoat: .2 }), negro = fis(0x15161a, { roughness: .4 }), rojoG = fis(0xb21f14), azulG = fis(0x1b3f86), blanco = fis(0xe9e5da, { roughness: .45 });
   const madera = detallar(std(0x8a5a2e, { roughness: .42 }), { escala: 2, estirar: [.6, 3, 4], color2: 0x4e2c12, contraste: 1.6, relieve: .02 });
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   const pon = (geo, mat, x = 0, y = 0, z = 0, padre = escena) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; padre.add(m); return m; };
@@ -155,10 +155,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       const c = cl[i], meta = i < n ? 1 : 0, antes = c.t; c.t = lim(c.t + (meta ? 1 : -1) * dt * (meta ? 2.6 : 2) * (.7 + (i % 5) * .15), 0, 1); if (antes < 1 && c.t === 1) subio++; if (antes > 0 && c.t === 0) cayo++;
       const nivel = Math.floor(i / 15), a = i * 2.39996, r = .34 * Math.sqrt(((i % 15) + .5) / 15) + nivel * .04;
       // cada clavo cuelga de la cara del polo siguiendo el campo y un poco vencido por su peso
-      dir.set(-.75, -.65 - nivel * .4 + Math.sin(a) * .5, Math.cos(a) * .55).normalize();
-      pp.set(cara - nivel * .24, YE - .06 + Math.sin(a) * r - nivel * .2, Math.cos(a) * r).addScaledVector(dir, .27);
+      dir.set(-.65, -.85 - nivel * .4 + Math.sin(a) * .45, Math.cos(a) * .55).normalize();
+      pp.set(cara - nivel * .24, YE - .06 + Math.sin(a) * r - nivel * .2, Math.cos(a) * r).addScaledVector(dir, .34);
       const k = suave(0, 1, c.t); qq.setFromUnitVectors(ARR, dir.negate()); qq.slerp(c.q, 1 - k); pp.lerp(c.p, 1 - k); pp.y += Math.sin(Math.PI * k) * .35;
-      clav.setMatrixAt(i, mm.compose(pp, qq, uno.set(1.35, 1.12, 1.35)));
+      clav.setMatrixAt(i, mm.compose(pp, qq, uno.set(1.7, 1.4, 1.7)));
     }
     clav.instanceMatrix.needsUpdate = true; if (subio) audio.efecto('clic'); if (cayo > 2) audio.efecto('toque');
   }
@@ -259,12 +259,12 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const cual = ray => { const h = ray.intersectObjects(visibles(), true).find(h => h.object.visible); if (!h) return; let o = h.object; for (; o; o = o.parent) { if (o === caja) return 'brujula'; if (o === imanFijo || o === movil) return 'iman'; if (o === bobina) return 'bobina'; if (o === gen || o === turb) return 'generador'; if (o === clav || o === fuente) return 'bobina'; } return h.object === zCarta ? 'carta' : undefined; };
 
   const camB = { pos: [0, 0, 0], mira: [0, 0, 0], fov: 40 };
-  const seguirBrujula = () => { const x = xBru(), y = val.modo === 'iman' ? .2 : YE; camB.pos.splice(0, 3, x + .2, y + 3.9, 3.5); camB.mira.splice(0, 3, x - .45, y, 0); };
+  const seguirBrujula = () => { const x = xBru(), y = val.modo === 'iman' ? .2 : YE; camB.pos.splice(0, 3, x + 1.1, y + 4.6, 4.6); camB.mira.splice(0, 3, x - .7, y - .1, 0); };
   seguirBrujula(); montar();
 
   return {
     ambiente: 'electrico', valores: val,
-    camaras: { inicio: { pos: [-.7, 5.7, 7.6], mira: [-.95, .55, 0], fov: 42, ampMax: 1.8 }, brujula: camB, bobina: { pos: [CX - 1.2, 3.7, 5.4], mira: [CX - .45, 1.15, 0], fov: 42 }, generador: { pos: [CX - .3, 4.6, 8.3], mira: [CX - .15, 1.15, -.3], fov: 43, ampMax: 1.9 } },
+    camaras: { inicio: { pos: [-.7, 5.7, 7.6], mira: [-.95, .55, 0], fov: 42, ampMax: 2.15 }, brujula: camB, bobina: { pos: [CX - 1.2, 3.7, 5.4], mira: [CX - .45, 1.15, 0], fov: 42 }, generador: { pos: [CX - .3, 4.6, 8.3], mira: [CX - .15, 1.15, -.3], fov: 43, ampMax: 2.15 } },
     puntos: [
       { id: 'iman', n: 'Imán', p: () => val.modo === 'iman' ? [CX - H * .5, .75, 0] : val.modo === 'electroiman' ? [CX - H - .5, YE + .55, 0] : val.fuente === 'manual' ? [movil.position.x - H, YE + .6, 0] : [CX - 1.1, YE + 1, 1.1], cam: 'inicio' },
       { id: 'brujula', n: 'Brújula', p: () => [xBru(), yBru + .7, 0], cam: 'brujula' },

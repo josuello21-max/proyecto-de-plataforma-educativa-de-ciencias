@@ -1,7 +1,7 @@
 // Rotación: momento de inercia, momento angular y cuerpos que ruedan sin resbalar.
 export const G = 9.81;
 export const I0 = 1.5;          // kg·m²: persona sentada, banco y plataforma (incluye los brazos, simplificado)
-export const R_MIN = .2, R_MAX = .82; // m: distancia de cada pesa al eje con los brazos cerrados y abiertos
+export const R_MIN = .25, R_MAX = .75; // m: distancia de cada pesa al eje con los brazos cerrados y abiertos
 export const EMPUJE = 6;        // kg·m²/s que aporta cada empujón
 export const L_MAX = 24;
 export const LARGO = 2;         // m que recorren los cuerpos sobre la rampa

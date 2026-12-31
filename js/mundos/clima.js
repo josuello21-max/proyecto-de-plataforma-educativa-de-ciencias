@@ -51,7 +51,7 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
     vec3 c=mix(mar,suelo,tierra);
     float borde=abs(lat)+(f-.5)*16.+(f2-.5)*7.;float h=smoothstep(hielo-2.,hielo+2.,borde-(tierra>.5&&lat>0.?3.:0.)+(tierra>.5?2.:-3.));
     if(lat<-62.&&tierra>.5)h=max(h,smoothstep(-55.,-30.,hielo-90.)*1.);if(lat<-70.&&tierra>.5)h=1.;
-    c=mix(c,vec3(.72,.82,.92)*(.8+f2*.4),h);
+    c=mix(c,vec3(.28,.36,.5)*(.6+f2*.8),h);
     c*=1.+(alb-.3)*.5;vec3 N=normalize(n);float d=dot(N,s);float dia=smoothstep(-.18,.35,d);
     vec3 col=c*(dia*2.1*max(d,.12)+.09);vec3 v=normalize(cameraPosition-w);col+=vec3(1.,.85,.6)*pow(max(dot(reflect(-s,N),v),0.),50.)*(1.-tierra)*(1.-h)*.9*dia;
     float fr=pow(1.-max(dot(N,v),0.),2.5);col+=vec3(.15,.4,1.)*fr*(.25+dia*.9);gl_FragColor=vec4(col,1.);}`
@@ -69,7 +69,10 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
     c=mix(c,vec3(1.,.45,.2),g*.55*smoothstep(.55,.0,h));a+=g*.1*smoothstep(.5,.0,h);
     float l=smoothstep(.012,0.,abs(h-.36))+smoothstep(.012,0.,abs(h-.7))+smoothstep(.012,0.,abs(h-1.));a+=l*.22*step(.5,fract(atan(p.y,p.x)*30.));c=mix(c,vec3(.8,.9,1.),min(l,1.));
     gl_FragColor=vec4(c,a);}` })); vT.add(corte);
-  for (const [txt, h, ang] of [['troposfera', .18, -52], ['estratosfera', .53, -52], ['mesosfera', .86, -52]]) { const s = rotulo(txt, { color: '#d8ecff', tam: .34 }), r = RT + h * (RA - RT); s.position.set(Math.cos(ang * RAD) * r, Math.sin(ang * RAD) * r, .35); vT.add(s); }
+  for (const [txt, h, ang] of [['troposfera', .18, 16], ['estratosfera', .53, 33], ['mesosfera', .86, 50]]) {
+    const t = lienzo(384, 80, g => { g.font = '600 46px Figtree, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#000'; g.shadowBlur = 8; g.fillStyle = '#eaf4ff'; g.fillText(txt, 192, 42); g.fillText(txt, 192, 42); });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })), r = RT + h * (RA - RT); s.scale.set(1.5, .31, 1); s.position.set(Math.cos(ang * RAD) * r, Math.sin(ang * RAD) * r, .4); vT.add(s);
+  }
 
   // el Sol
   const solP = V(-8.4, 2.6, -1.5);
@@ -127,8 +130,8 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
     fGeo.attributes.position.needsUpdate = fGeo.attributes.color.needsUpdate = fGeo.attributes.s.needsUpdate = true;
   }
   // carteles de energía
-  const cartel = (x, y, w) => { const t = lienzo(512, 128, () => { }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.position.set(x, y, .5); s.scale.set(w, w / 4, 1); vT.add(s); let antes = ''; return (a, b, color) => { if (antes === a + b) return; antes = a + b; const g = t.userData.g; g.clearRect(0, 0, 512, 128); g.textAlign = 'center'; g.font = '700 52px Figtree, sans-serif'; g.fillStyle = color; g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(a, 256, 56); g.font = '500 34px Figtree, sans-serif'; g.fillStyle = '#dde8f4'; g.fillText(b, 256, 104); t.needsUpdate = true; }; };
-  const cEntra = cartel(-6.6, -.2, 3.3), cSale = cartel(5.9, 2.9, 3.3), cTemp = cartel(0, -4.75, 4.6);
+  const cartel = (x, y, w) => { const t = lienzo(512, 128, () => { }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.position.set(x, y, .5); s.scale.set(w, w / 4, 1); vT.add(s); let antes = ''; return (a, b, color) => { if (antes === a + b) return; antes = a + b; const g = t.userData.g; g.clearRect(0, 0, 512, 128); g.textAlign = 'center'; g.font = '700 52px Figtree, sans-serif'; g.fillStyle = color; g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(a, 256, 56, 500); g.font = '500 34px Figtree, sans-serif'; g.fillStyle = '#dde8f4'; g.fillText(b, 256, 104, 500); t.needsUpdate = true; }; };
+  const cEntra = cartel(-6.6, -.2, 3.3), cSale = cartel(5, 3.45, 3), cTemp = cartel(0, -4.75, 4.6);
 
   // ═════ La costa del Caribe ═════
   const domoC = cielo({ cenit: 0x1f6fc0, horizonte: 0xbfe0ee, sol: [.55, .42, -.72], colSol: 0xfff0c8, nubes: .7, radio: 150 }); vC.add(domoC);
@@ -188,8 +191,8 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   const RX = costaX(6) + 1.1, RZ = 6.2;
   pieza(new THREE.BoxGeometry(.14, 3.4, .14), new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: .6 }), RX, .2, RZ);
   for (let cm = -40; cm <= 120; cm += 10) pieza(new THREE.BoxGeometry(cm % 50 ? .2 : .34, .022, .17), new THREE.MeshBasicMaterial({ color: cm === 0 ? 0xf0b000 : 0x202020 }), RX, cm * ESC_MAR, RZ);
-  for (const [cm, t] of [[0, '1850'], [50, '+50 cm'], [100, '+100 cm']]) { const s = rotulo(t, { color: cm ? '#ffffff' : '#ffe680', tam: .34, fondo: 'rgba(8,30,44,.75)' }); s.position.set(RX + .65, cm * ESC_MAR, RZ); vC.add(s); }
-  const marca = rotulo('', { tam: .4 }), marcaT = lienzo(256, 128, () => { }); marca.material.map = marcaT; marca.position.set(RX - .75, 0, RZ); vC.add(marca); let marcaAntes;
+  for (const [cm, t] of [[0, '1850'], [50, '+50 cm'], [100, '+100 cm']]) { const s = rotulo(t, { color: cm ? '#ffffff' : '#ffe680', tam: .34, fondo: 'rgba(8,30,44,.75)' }); s.position.set(RX + .7, cm * ESC_MAR + .06, RZ); s.material.depthTest = false; vC.add(s); }
+  const marca = rotulo('', { tam: .4 }), marcaT = lienzo(256, 128, () => { }); marca.material.map = marcaT; marca.material.depthTest = false; marca.position.set(RX - .75, 0, RZ); vC.add(marca); let marcaAntes;
   { // cayuco en la arena
     const g = new THREE.Group(), x = -1.2 + costaX(-1), z = -1; g.position.set(x, suelo(x, z) + .22, z); g.rotation.set(0, 1.25, .12); vC.add(g);
     const casco = new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, Math.PI * .5, Math.PI * .5).scale(1.35, .34, .36); pieza(casco, detallar(new THREE.MeshStandardMaterial({ color: 0xc2552c, roughness: .7, side: THREE.DoubleSide }), { escala: 6, color2: 0x8a3418 }), 0, 0, 0, 0, g);
@@ -199,7 +202,7 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
 
   // ═════ Vista, cámaras, puntos ═════
   const camaras = {
-    inicio: { pos: [0, .5, 15.6], mira: [-.3, -.15, 0], fov: 40 }, tierra: { pos: [2.5, 2.6, 9.6], mira: [-.3, .6, 0], fov: 40 }, atmosfera: { pos: [2.4, 2.8, 6], mira: [1.9, 2.5, 0], fov: 40 },
+    inicio: { pos: [0, .5, 15.6], mira: [-.3, -.15, 0], get fov() { return esc.w < esc.h ? 52 : 40; } }, tierra: { pos: [1.6, 2.2, 13.2], mira: [-.6, .3, 0], fov: 40 }, atmosfera: { pos: [3, 2.8, 7.4], mira: [2.2, 2.1, 0], fov: 40 },
     costa: { pos: [3.5, 5.2, 16.5], mira: [-.8, .4, -1], fov: 44 }
   };
   const ver = c => {
@@ -214,7 +217,7 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   ];
   const puntosC = [{ id: 'mar', n: 'Nivel del mar', p: [RX, 1.75, RZ], cam: 'costa' }, { id: 'sol', n: 'Volver a la Tierra', p: [-9, 5.5, -8], cam: 'inicio' }];
 
-  const fl = () => flujos(T, T + (obj.Teq - obj.T), val.albedo, val.nubes);
+  const fl = () => flujos(T, obj.Teq, val.albedo, val.nubes);
   const enEquilibrio = () => Math.abs(obj.Teq - T) < .1;
   const cambiar = () => { obj = objetivo(val); if (val.historico) val.co2 = Math.round(obj.co2); iluminarCo2(); };
   const iluminarCo2 = () => { uG.value = lim(Math.log(obj.co2 / 180) / Math.log(1200 / 180), 0, 1); };
@@ -224,7 +227,7 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   function cuadro(dt, t) {
     uT.value = t; const k = 1 - Math.exp(-dt / 1.6);
     T += (obj.T - T) * k; if (Math.abs(obj.T - T) < .02) T = obj.T; mar += (obj.mar - mar) * k; if (Math.abs(obj.mar - mar) < .2) mar = obj.mar;
-    uHielo.value = latitudHielo(T, val.albedo); uNubes.value = val.nubes; uAlb.value = val.albedo; uMar.value = mar * ESC_MAR + Math.sin(t * .9) * .012;
+    uHielo.value = latitudHielo(T, val.albedo); uNubes.value = val.nubes; uAlb.value = val.albedo; uMar.value = mar * ESC_MAR + Math.sin(t * .9) * .012; agua.position.y = uMar.value;
     if (vista === 'tierra') {
       gira.rotation.y = 80 * RAD + Math.sin(t * .09) * .3; nubesM.rotation.y = Math.sin(t * .05) * .15; sol.rotation.y = t * .05; halo.scale.setScalar(5.4 + Math.sin(t * 1.3) * .2);
       const n = nMol();
@@ -236,7 +239,7 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
       molIm.instanceMatrix.needsUpdate = brilloMol.instanceMatrix.needsUpdate = true;
       uAlto.value = (esc.lienzo?.height || 540) * 1.25; fotones(Math.min(dt, .05));
       for (const c of chispas) { if (!c.s.visible) continue; c.t -= dt * 2.5; c.s.scale.setScalar(.25 + (1 - c.t) * .35); c.s.material.opacity = Math.max(0, c.t); c.s.visible = c.t > 0; }
-      const f = fl(); cEntra(`Entra ${fmt(f.entra, 0)} W/m²`, 'luz del Sol absorbida', '#ffd860'); cSale(`Sale ${fmt(f.sale, 0)} W/m²`, 'calor (infrarrojo) al espacio', '#ff8a70');
+      const f = fl(); cEntra(`Entra ${fmt(f.entra, 1)} W/m²`, 'luz del Sol absorbida', '#ffd860'); cSale(`Sale ${fmt(f.sale, 1)} W/m²`, 'calor (infrarrojo) al espacio', '#ff8a70');
       cTemp(`${fmt(T, 1)} °C`, `temperatura media · ${val.historico ? 'año ' + Math.round(val.anio) : fmt(val.co2, 0) + ' ppm de CO₂'}`, T - BASE > 1.5 ? '#ff9a6a' : T < 12 ? '#9ad8ff' : '#ffffff');
     } else {
       copas.forEach((g, i) => { g.rotation.z = Math.sin(t * 1.1 + i) * .04; g.rotation.x = Math.sin(t * .8 + i * 2) * .03; });
@@ -248,7 +251,7 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   // que la escena arranque con fotones en vuelo
   for (let i = 0; i < 110; i++) fotones(.04);
 
-  const ayuda = () => { if (!avisado++) avisar('Modelo simplificado: el espesor de la atmósfera, las moléculas y los fotones están muy exagerados. Cada molécula dibujada representa 10 ppm de CO₂.', 8); };
+  const ayuda = () => { if (!avisado++) avisar('Modelo simplificado: el espesor de la atmósfera, las moléculas y los fotones están muy exagerados. Cada molécula dibujada representa 10 ppm de CO₂. En la costa, la altura del mar se ve 1.5 veces mayor.', 9); };
   return {
     ambiente: 'bosque', valores: val, camaras, alIr: ver,
     get puntos() { return vista === 'costa' ? puntosC : puntosT; },

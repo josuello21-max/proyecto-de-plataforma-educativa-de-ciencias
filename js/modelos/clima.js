@@ -47,7 +47,8 @@ export function objetivo({ co2, albedo, nubes, anio, escenario, historico }) {
   const T = historico ? enSerie(serie(escenario).T, anio) + ajuste : Teq;
   // Sin histórico: nivel al que llegaría el mar en cerca de un siglo (unos 30 cm por °C).
   const mar = historico ? enSerie(serie(escenario).mar, anio) + 30 * ajuste : MAR2020 + 30 * (Teq - T2020);
-  return { co2: c, T, Teq, mar };
+  // El nivel se limita a lo que la costa del modelo puede mostrar.
+  return { co2: c, T, Teq, mar: Math.min(200, Math.max(-120, mar)) };
 }
 /** Flujos (W/m²): la diferencia entre lo que entra y lo que sale calienta o enfría. */
 export function flujos(T, Teq, albedo, nubes) {

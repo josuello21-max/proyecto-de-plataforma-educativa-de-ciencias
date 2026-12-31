@@ -22,7 +22,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const rho = (x, y) => Math.hypot(x, y) / borde(Math.atan2(y, x));
   const PIR = [66, 103, 141, 180, 219, 257, 294].map(g => {
     const a = g * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a); let D = .5; while (rho(SX + ux * D, uy * D) < 1 && D < 5) D += .02;
-    const base = D * .73, apex = Math.max(.72, D * .36); return { a, ux, uy, D, base, apex, w: base * .27, cx: SX + ux * (apex - .05), cy: uy * (apex - .05) };
+    const base = D * .75, apex = Math.max(.72, D * .36); return { a, ux, uy, D, base, apex, w: base * .31, cx: SX + ux * (apex - .05), cy: uy * (apex - .05) };
   });
   const dSeg = (x, y, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, h = lim(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(x - ax - vx * h, y - ay - vy * h); };
   /** Color (0–255) y relieve del corte en el punto (x, y). */
@@ -73,8 +73,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const dorso = new THREE.Mesh(domo, capsulaM); dorso.userData.id = 'rinon'; sis.add(dorso);
   { const pts = []; for (let i = 0; i <= 200; i++) { const th = .0 + i / 200 * 6.28318, r = borde(th) * .998; pts.push(V(Math.cos(th) * r, Math.sin(th) * r, -.2)); } sis.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 300, .065, 10, true), organico(0xd8a094, { borde: 0xffe8d8, fb: .4 }))); }
   // glándula suprarrenal
-  const supraM = organico(0xd9a640, { borde: 0xffe8a0, fb: .5, relieve: .07, escala: 9 });
-  const supraG = new THREE.SphereGeometry(1, 48, 32); { const p = supraG.attributes.position, a = V(); for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const k = 1 + fbm(a.x * 2.5, a.y * 2.5, a.z * 2.5, 3) * .35; p.setXYZ(i, a.x * k * (.95 - .35 * a.y), a.y * k * .48, a.z * k * .36); } supraG.computeVertexNormals(); }
+  const supraM = organico(0xb8823a, { borde: 0xffd890, fb: .35, rug: .55, capa: .25, relieve: .03, escala: 11 });
+  const supraG = new THREE.SphereGeometry(1, 48, 32); { const p = supraG.attributes.position, a = V(); for (let i = 0; i < p.count; i++) { a.fromBufferAttribute(p, i); const k = 1 + fbm(a.x * 2.2, a.y * 2.2, a.z * 2.2, 3) * .14; p.setXYZ(i, a.x * k * (.9 - .42 * a.y), (a.y - .2 * a.x * a.x) * k * .42, a.z * k * .3); } supraG.computeVertexNormals(); }
   const supra = new THREE.Mesh(supraG, supraM); supra.position.set(.45, 3.2, -.5); supra.rotation.z = -.38; sis.add(supra);
 
   // vasos grandes y del riñón
@@ -155,9 +155,9 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   }
   const ovillo = new THREE.Mesh(unir(lazos), ovilloM); ovillo.material.vertexColors = false; ovillo.userData.id = 'glomerulo'; ovillo.castShadow = true; nef.add(ovillo);
   // cápsula de Bowman abierta
-  const bow = organico(0xf0c8a0, { borde: 0xfff0d8, fb: .5, rug: .35, lado: THREE.DoubleSide, relieve: .02, escala: 7 });
+  const bow = organico(0xa8765c, { borde: 0xffe0c0, fb: .35, rug: .35, lado: THREE.DoubleSide, relieve: .02, escala: 7 });
   const capsB = new THREE.Mesh(new THREE.SphereGeometry(1.12, 64, 40, Math.PI * .93, Math.PI * 1.14), bow); capsB.position.copy(GL); capsB.userData.id = 'glomerulo'; nef.add(capsB);
-  const frenteB = new THREE.Mesh(new THREE.SphereGeometry(1.12, 48, 32, Math.PI * .07, Math.PI * .86), organico(0xf0c8a0, { borde: 0xfff0d8, fb: .8, opaco: .07 })); frenteB.position.copy(GL); frenteB.renderOrder = 6; nef.add(frenteB);
+  const frenteB = new THREE.Mesh(new THREE.SphereGeometry(1.12, 48, 32, Math.PI * .07, Math.PI * .86), organico(0xf0c8a0, { borde: 0xfff0d8, fb: .45, opaco: .05 })); frenteB.position.copy(GL); frenteB.renderOrder = 6; nef.add(frenteB);
   tubo(nef, [[-6.6, 4.4, -.4], [-5.2, 3.75, -.1], [-4.3, 3.2, 0], [GL.x - .72, GL.y + .5, 0]], .21, art, 50, 16, 'glomerulo');
   tubo(nef, [[GL.x - .74, GL.y + .08, .02], [-4.35, 2.45, .05], [-5.1, 1.9, -.2], [-4.4, 1.3, -.7], [-2.6, 1.0, -.9]], .13, art, 60, 12, 'glomerulo');
   // túbulo: proximal, asa de Henle, distal y colector
@@ -220,8 +220,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   return {
     ambiente: 'fluido', valores: val,
     camaras: {
-      inicio: { pos: [1.9, -.4, 15], mira: [1.55, -1.3, 0], fov: 38 }, rinon: { pos: [-.6, .35, 10.6], mira: [.3, -.05, 0], fov: 38 }, vejiga: { pos: [4.7, -3.9, 8.0], mira: [3.3, -4.3, 0], fov: 38 },
-      nefrona: { pos: [39.6, .1, 13.6], mira: [39.5, -.35, 0], fov: 40 }, glomerulo: { pos: [37.5, 2.8, 5.6], mira: [37.0, 2.45, 0], fov: 40 }
+      inicio: { pos: [1.9, -.4, 15], mira: [1.55, -1.3, 0], fov: 38, ampMax: 2.2 }, rinon: { pos: [-.6, .35, 10.6], mira: [.3, -.05, 0], fov: 38 }, vejiga: { pos: [4.7, -3.9, 8.0], mira: [3.3, -4.3, 0], fov: 38 },
+      nefrona: { pos: [39.6, .1, 13.6], mira: [39.5, -.35, 0], fov: 40, ampMax: 2.1 }, glomerulo: { pos: [37.5, 2.8, 5.6], mira: [37.0, 2.45, 0], fov: 40 }
     },
     get puntos() { return enCamara === 'nefrona' ? P_N : enCamara === 'glomerulo' ? P_G : P_S; },
     controles: [
@@ -239,7 +239,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     estado: () => ({ agua: val.agua, sal: val.sal, calor: val.calor, filtrado: d.filtrado, orina: d.orina, concentracion: d.concentracion, adh: d.adh, color: d.color, vejiga: s.vejiga, vaciados: s.vaciados, sudor: d.sudor, balance: d.balance }),
     lecturas() {
       return [['Filtrado al día', fmt(d.filtrado, 0) + ' L'], ['Recuperado a la sangre', `${fmt(d.reabsorbido, 1)} L (${fmt(d.reabsorbido / d.filtrado * 100, 1)} %)`], ['Orina al día', `${fmt(d.orina, 1)} L · ${d.color}`], ['Concentración', fmt(d.concentracion, 0) + ' mOsm/L'],
-        ['Hormona antidiurética', d.adh > .7 ? 'alta: ahorra agua' : d.adh > .4 ? 'media' : 'baja: suelta agua'], ['Vejiga', `${fmt(s.vejiga * 100, 0)} %${d.balance < -.05 ? ` · te faltan ${fmt(-d.balance, 1)} L de agua` : ''}`]];
+        ['Hormona antidiurética', d.adh > .75 ? 'alta: ahorra agua' : d.adh > .4 ? 'media' : 'baja: suelta agua'], ['Vejiga', `${fmt(s.vejiga * 100, 0)} %${d.balance < -.05 ? ` · te faltan ${fmt(-d.balance, 1)} L de agua` : ''}`]];
     },
     grafica: {
       titulo: 'Agua del día (litros): lo que entra y lo que sale', leyenda: [['Bebida', '#6ac8ff'], ['Comida', '#8ae0a0'], ['Orina', '#f0cc30'], ['Sudor', '#ff9a6a'], ['Aliento y otros', '#b8b0e0']],

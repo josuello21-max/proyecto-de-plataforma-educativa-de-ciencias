@@ -41,7 +41,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const piel = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uU },
     vertexShader: 'varying vec3 n,v,p;uniform float uU;void main(){p=position;vec3 q0=position;float w=exp(-pow((q0.y-.9)/1.3,2.))*(1.-smoothstep(1.9,2.5,abs(q0.x)));q0.x*=1.+.05*uU*w;q0.z+=(q0.z>0.?.1:-.03)*uU*w;vec4 q=modelViewMatrix*vec4(q0,1.);v=-q.xyz;n=normalMatrix*normal;gl_Position=projectionMatrix*q;}',
     fragmentShader: 'varying vec3 n,v,p;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));float b=pow(f,2.6);vec3 c=mix(vec3(.10,.30,.42),vec3(.55,.95,1.15),b);float a=(.02+b*.55)*smoothstep(-3.6,-2.2,p.y);gl_FragColor=vec4(c,a);}' });
-  const silueta = new THREE.Mesh(mallaSDF(cuerpoF, [-3.8, -3.7, -1.75], [3.8, 6.4, 1.6], .11), piel); silueta.renderOrder = 8; torso.add(silueta);
+  const silueta = new THREE.Mesh(mallaSDF(cuerpoF, [-3.8, -3.7, -1.75], [3.8, 6.4, 1.6], .125), piel); silueta.renderOrder = 8; torso.add(silueta);
   const hueso = organico(0x7fa0b4, { rug: .6, capa: .2, borde: 0xa8e4ff, fb: .35, opaco: .17 });
   torso.add(instancias(new THREE.CylinderGeometry(.19, .19, .2, 14), organico(0x6f93a8, { rug: .6, borde: 0x9fe0ff, fb: .35, opaco: .3 }), 27, i => matriz(0, 3.7 - i * .27, -1.05 + Math.sin(i * .24) * .1, 0, 0, 0, i > 18 ? 1.3 : 1, 1, 1), { sombra: false }));
   const costillas = [];
@@ -68,7 +68,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     const m = conDeformacion(organico(0xd9808a, { borde: 0xffd8d4, fb: .42, rug: .34, capa: .8, opaco: .34, relieve: .018, escala: 9 }));
     m.side = THREE.FrontSide; return m;
   };
-  const pulmones = [-1, 1].map(s => { const m = new THREE.Mesh(mallaSDF(pulmonF(s), s < 0 ? [-2.1, -.5, -1.2] : [0, -.5, -1.2], s < 0 ? [0, 3.3, 1.1] : [2.1, 3.3, 1.1], .045), matPulmon()); m.renderOrder = 5; m.userData.id = 'bronquios'; torso.add(m); return m; });
+  const pulmones = [-1, 1].map(s => { const m = new THREE.Mesh(mallaSDF(pulmonF(s), s < 0 ? [-2.1, -.5, -1.2] : [0, -.5, -1.2], s < 0 ? [0, 3.3, 1.1] : [2.1, 3.3, 1.1], .055), matPulmon()); m.renderOrder = 5; m.userData.id = 'bronquios'; torso.add(m); return m; });
 
   // ——— Árbol bronquial ———
   const ramas = [], hojas = [], caminos = [];
@@ -117,7 +117,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   // sacos alveolares en las puntas
   const PUNTAS = hojas.flatMap(h => Array.from({ length: 7 }, () => h.clone().add(V(R() - .5, R() - .5, R() - .5).normalize().multiplyScalar(.055))));
   const sacoM = conDeformacion(organico(0xf2a0a4, { borde: 0xffe0d8, fb: .7, brillo: .08 }));
-  torso.add(instancias(new THREE.IcosahedronGeometry(.044, 2), sacoM, PUNTAS.length, i => matriz(PUNTAS[i].x, PUNTAS[i].y, PUNTAS[i].z), { sombra: false }));
+  torso.add(instancias(new THREE.IcosahedronGeometry(.044, 1), sacoM, PUNTAS.length, i => matriz(PUNTAS[i].x, PUNTAS[i].y, PUNTAS[i].z), { sombra: false }));
 
   // ——— Corazón, entre los dos pulmones ———
   const corazon = new THREE.Mesh(mallaSDF((x, y, z) => { let d = elip(x, y, z, -.08, .14, 0, .42, .42, .34); d = smin(d, caps(x, y, z, [.05, 0, .05], [.34, -.36, .14], .3, .06), .2); d = smin(d, elip(x, y, z, -.22, .34, -.05, .24, .22, .22), .1); return d + Math.abs(ruido(x * 7, y * 7, z * 7)) * .012; }, [-.6, -.6, -.45], [.6, .65, .5], .03), organico(0x9c2a30, { borde: 0xff8a7a, fb: .35, rug: .35, capa: .8, relieve: .02, escala: 10 }));
@@ -150,7 +150,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const flechasL = [-1, 1].map(s => { const f = flecha(0x70e0ff, .045); f.userData.o = V(s * 2.3, 1.3, .5); f.userData.s = s; torso.add(f); return f; });
 
   // ——— Aire que entra y sale ———
-  const NAire = 520, aire = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: .9, depthWrite: false, depthTest: false }), NAire); aire.frustumCulled = false; aire.renderOrder = 9; torso.add(aire);
+  const NAire = 520, aire = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, opacity: .9, depthWrite: false, depthTest: false }), NAire); aire.frustumCulled = false; aire.renderOrder = 9; torso.add(aire);
   const rutas = caminos.map(c => { const cu = new THREE.CatmullRomCurve3(c, false, 'centripetal'); return cu.getSpacedPoints(48); });
   const part = Array.from({ length: NAire }, (_, i) => ({ r: i % Math.max(1, rutas.length), u: R(), x: R() - .5, y: R() - .5, z: R() - .5, v: .75 + R() * .5 }));
   const colIn = C(0x8ae8ff).multiplyScalar(1.35), colOut = C(0xffb46a).multiplyScalar(1.15), colAire = C(0);
