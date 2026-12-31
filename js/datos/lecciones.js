@@ -1,10 +1,7 @@
 // Guiones, retos, pruebas y notas docentes. La narración (voz/*.mp3) se genera desde estos textos con herramientas/voces.
+import { P, Q, F, N } from './formato.js';
+import { SEGUNDA } from './lecciones-2.js';
 export const MATERIAS = { bio: { n: 'Biología', color: '#7fd18b' }, fis: { n: 'Física', color: '#74b9ff' }, qui: { n: 'Química', color: '#ff8fb3' }, nat: { n: 'Ciencias naturales', color: '#ffc45c' } };
-const P = (t, voz, cam, set, reto) => ({ t, voz, cam, ...(set && { set }), ...(reto && { reto: { t: reto[0], ok: reto[1], pista: reto[2] } }) });
-const Q = (p, ok, ...ops) => ({ p, ok, op: ops.map(o => o[0]), porque: ops.map(o => o[1]) });
-const F = o => Object.fromEntries(Object.entries(o).map(([k, [t, voz]]) => [k, { t, voz }]));
-const N = (id, grados, pasos, quiz) => ({ id, nombre: { primaria: 'Primaria', premedia: 'Premedia', media: 'Media' }[id], grados, pasos, quiz });
-
 export const MUNDOS = [
 { id: 'bosque', titulo: 'El bosque que se sostiene solo', materia: 'nat', resumen: 'Camina por un bosque húmedo panameño y altera su cadena alimentaria.',
   niveles: [
@@ -252,5 +249,6 @@ export const MUNDOS = [
   ],
   fichas: F({ subduccion: ['Zona de subducción', 'Aquí una placa se desliza bajo otra a pocos centímetros por año, más o menos lo que crecen tus uñas.'], volcan: ['Volcán', 'El volcán Barú, en Chiriquí, es el punto más alto de Panamá, con tres mil cuatrocientos setenta y cuatro metros. Su última erupción ocurrió hace unos quinientos años.'], corrientes: ['Corrientes marinas', 'Las corrientes reparten el calor por el planeta. El cierre del istmo ayudó a reorganizar la circulación del Atlántico.'], puente: ['Puente terrestre', 'El istmo unió dos continentes que llevaban decenas de millones de años separados.'] }),
   modelo: { ecuaciones: ['v_P / v_S ≈ √3 ≈ 1.73', 'Cierre: ~2.8 millones de años (O’Dea y colaboradores, 2016)'], supuestos: ['El relieve se interpola entre etapas: arco de islas, archipiélago, estrechos y puente.', 'El bloque está cortado para mostrar la corteza y el manto.'], limites: ['Es una recreación conceptual, no un mapa paleogeográfico.', 'La escala vertical está exagerada.', 'El manto es roca sólida que fluye muy despacio; el brillo indica temperatura, no lava.', 'La fecha del cierre sigue en discusión científica.', 'Algunos animales, entre ellos ciertos perezosos, llegaron al norte antes del cierre, probablemente de isla en isla. La animación muestra solo el gran intercambio posterior.'], fuentes: [['O’Dea et al. (2016), Science Advances', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4988774'], ['Smithsonian: volcán Barú', 'https://volcano.si.edu/volcano.cfm?vn=346010'], ['USGS: Formation of the Isthmus of Panama', 'https://pubs.usgs.gov/publication/70176243']] },
-  docente: { pregunta: '¿Cómo pudo un país tan pequeño cambiar dos océanos?', actividad: 'En una bandeja con agua, forma con arcilla un arco de islas y ciérralo poco a poco. Usa colorante a un lado y observa cuándo deja de cruzar.', materiales: 'Bandeja, arcilla, agua y colorante.', evaluacion: 'El estudiante ordena cuatro etapas de la formación del istmo y explica una consecuencia biológica.' } }
+  docente: { pregunta: '¿Cómo pudo un país tan pequeño cambiar dos océanos?', actividad: 'En una bandeja con agua, forma con arcilla un arco de islas y ciérralo poco a poco. Usa colorante a un lado y observa cuándo deja de cruzar.', materiales: 'Bandeja, arcilla, agua y colorante.', evaluacion: 'El estudiante ordena cuatro etapas de la formación del istmo y explica una consecuencia biológica.' } },
+  ...SEGUNDA
 ];

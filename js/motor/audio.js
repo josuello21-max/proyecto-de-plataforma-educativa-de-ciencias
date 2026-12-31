@@ -1,4 +1,6 @@
 // Todo el sonido ambiente y los efectos se sintetizan en vivo; la narración son archivos MP3 propios.
+import { VOCES } from '../datos/voces.js';
+
 export class Audio3 {
   constructor() { this.activo = true; this.cache = new Map(); }
   iniciar() {
@@ -46,11 +48,17 @@ export class Audio3 {
     this.pararAmb = () => { on = false; tm.forEach(clearTimeout); g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0, c.currentTime, .5); setTimeout(() => { vivos.forEach(v => { try { v.parar(); } catch { } }); g.disconnect(); }, 2500); this.pararAmb = null; };
   }
   callar() { this.turno = (this.turno ?? 0) + 1; try { this.fv?.stop(); } catch { } this.fv = null; if (window.speechSynthesis) speechSynthesis.cancel(); if (this.c) this.amb.gain.setTargetAtTime(.8, this.c.currentTime, .4); this.hablando = false; }
+  /** Los clips de un mundo viajan juntos en voz/<mundo>.mp3; se descargan una vez y se recortan por bytes. */
+  async clip(id) {
+    const i = id.indexOf('-'), m = id.slice(0, i), v = VOCES[m]?.[id.slice(i + 1)]; if (!v) throw new Error('sin voz ' + id);
+    if (this.paq?.m !== m) this.paq = { m, b: fetch(`voz/${m}.mp3`).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }) };
+    const paq = this.paq; try { return (await paq.b).slice(v[0], v[0] + v[1]); } catch (e) { if (this.paq === paq) this.paq = null; throw e; }
+  }
   /** Reproduce la narración; devuelve la duración y avisa al terminar. */
   async narrar(id, texto, { alEmpezar, alTerminar } = {}) {
     this.callar(); const yo = this.turno; if (!this.c || !this.activo) return alEmpezar?.(0);
     try {
-      let b = this.cache.get(id); if (!b) { const r = await fetch(`voz/${id}.mp3`); if (!r.ok) throw new Error(r.status); b = await this.c.decodeAudioData(await r.arrayBuffer()); this.cache.set(id, b); if (this.cache.size > 24) this.cache.delete(this.cache.keys().next().value); }
+      let b = this.cache.get(id); if (!b) { b = await this.c.decodeAudioData(await this.clip(id)); this.cache.set(id, b); if (this.cache.size > 24) this.cache.delete(this.cache.keys().next().value); }
       if (yo !== this.turno) return; const s = this.fv = this.c.createBufferSource(); s.buffer = b; s.connect(this.voz); this.amb.gain.setTargetAtTime(.32, this.c.currentTime, .3); this.hablando = true; s.onended = () => { if (yo !== this.turno) return; this.hablando = false; this.amb.gain.setTargetAtTime(.8, this.c.currentTime, .8); alTerminar?.(); }; s.start(this.c.currentTime + .15); alEmpezar?.(b.duration);
     } catch { if (yo !== this.turno || !window.speechSynthesis) return alEmpezar?.(0); const u = new SpeechSynthesisUtterance(texto); u.lang = 'es-419'; u.onend = () => yo === this.turno && alTerminar?.(); speechSynthesis.speak(u); alEmpezar?.(texto.length / 14); }
   }

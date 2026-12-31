@@ -49,7 +49,8 @@ export function vistaInicio(ctx) {
       h('header', null, h('h2', { id: `mat-${mid}` }, mat.n), h('p', null, `${lista.length} ${lista.length === 1 ? 'mundo' : 'mundos'}`)),
       h('div', { class: `rejilla n${Math.min(lista.length, 3)}` },
         tarjeta(lista[0], ctx, 'grande'),
-        lista.length > 1 ? h('div', { class: 'resto' }, lista.slice(1).map(m => tarjeta(m, ctx))) : null)));
+        lista.length > 1 ? h('div', { class: 'resto' }, lista.slice(1, 4).map(m => tarjeta(m, ctx))) : null),
+      lista.length > 4 ? h('div', { class: 'mas' }, lista.slice(4).map(m => tarjeta(m, ctx))) : null));
   }
   const entrar = h('a', { class: 'boton pri', href: `#${bosque.id}` }, 'Entrar al bosque', icono('adelante'));
   const bajar = h('button', { class: 'bajar', type: 'button', onclick: () => catalogo.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }, `Explora los ${MUNDOS.length} mundos`, icono('abajo'));

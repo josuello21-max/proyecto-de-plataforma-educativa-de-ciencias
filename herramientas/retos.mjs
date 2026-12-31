@@ -1,7 +1,16 @@
 // Revisa cada mundo contra sus lecciones: cámaras, controles, fichas y que cada reto se pueda lograr. node herramientas/retos.mjs [mundo...]
 import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { MUNDOS } from '../js/datos/lecciones.js';
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
-const SOL = { // acciones que resuelven cada reto, en orden: [control, valor] o segundos de espera
+const AV = Array(5).fill(['avanzar']);
+const SOL = {
+  'neurona-primaria-1': [['lento', .2], ['disparar'], 8], 'neurona-media-0': [['lento', .2], ['disparar'], 4], 'neurona-media-1': [['disparar'], 4], 'neurona-media-2': [['mielina', false], 1],
+  'herencia-premedia-1': [['cien'], 1], 'herencia-premedia-2': [['madre', 'Aa'], ['padre', 'Aa'], ...Array(8).fill(['cien']), 1], 'herencia-media-0': [['fase', 1], 1], 'herencia-media-1': [['fase', 1], 1], 'herencia-media-2': [['madre', 'Xx'], ['padre', 'XY'], ['cien'], 1],
+  'maquinas-primaria-1': [['brazo', 3], ['aplicar'], 12], 'maquinas-primaria-2': [['aplicar'], 14], 'maquinas-media-0': [['poleas', 5], ['aplicar'], 26], 'maquinas-media-1': [['poleas', 6], 1], 'maquinas-media-2': [['roce', .3], ['aplicar'], 14],
+  'rayo-premedia-1': [['carga', 20], 7], 'rayo-premedia-2': [['dist', 3.5], 1], 'rayo-media-0': [['q2', -2]], 'rayo-media-1': [['r', .3]], 'rayo-media-2': [['carga', 20], 7],
+  'luz-premedia-0': [['ang', 60]], 'luz-media-1': [['ang', 50]], 'luz-media-2': [['d', 6]],
+  'pendulo-premedia-1': [['cronometro'], 14], 'pendulo-premedia-2': [['cronometro'], 14, ['L', 1.5], ['soltar'], ['cronometro'], 14, ['m', 1.5], ['soltar'], ['cronometro'], 14], 'pendulo-media-1': [['A', 70], ['soltar'], ['cronometro'], 14], 'pendulo-media-2': [['cronometro'], 14],
+  'digestion-primaria-1': [['avanzar'], ['avanzar']], 'digestion-primaria-2': [['comida', 'arroz'], ...AV], 'digestion-media-0': [['avanzar'], ['avanzar']], 'digestion-media-1': [['comida', 'pollo'], ...AV], 'digestion-media-2': [['comida', 'arroz'], ['enzimas', false], ...AV.slice(1)],
+  'defensa-premedia-0': [['infectar'], 1], 'defensa-premedia-1': [['ritmo', 4], ['infectar'], 6], 'defensa-premedia-2': [['ritmo', 4], ['infectar'], 6, ['infectar'], 1], 'defensa-media-0': [['ritmo', 4], ['infectar'], 4], 'defensa-media-1': [['ritmo', 4], ['vacunar'], 4, ['infectar'], 6], // acciones que resuelven cada reto, en orden: [control, valor] o segundos de espera
   'bosque-primaria-2': [['tala', .9], 60], 'bosque-media-1': [['caza', .5], 60], 'bosque-media-2': [['caza', 0], ['tala', 0], 90],
   'celula-primaria-1': [['ir', 'mitocondria']], 'celula-primaria-2': [['tipo', 'vegetal'], ['ir', 'cloroplasto']], 'celula-premedia-1': [['ir', 'golgi']], 'celula-media-0': [['medio', 800], 8], 'celula-media-1': [['medio', 850], 8],
   'adn-premedia-1': [['abrir', 1], ['copiar', true], 4], 'adn-premedia-2': [['hoz'], 2], 'adn-media-1': null, 'adn-media-2': [['hoz'], 2],

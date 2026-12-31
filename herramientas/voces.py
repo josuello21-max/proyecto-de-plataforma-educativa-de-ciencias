@@ -1,12 +1,12 @@
 """Genera la narración con Kokoro-82M (Apache-2.0).
 Uso: node herramientas/guiones.mjs > g.json && python herramientas/voces.py g.json model.onnx voices.npz [parte total]
-Requiere: pip install kokoro-onnx soundfile, y ffmpeg. Solo rehace los guiones cuyo texto cambió (voz/indice/)."""
+Requiere: pip install kokoro-onnx soundfile, y ffmpeg. Solo rehace los guiones cuyo texto cambió (voz/clips/indice/). Después: node herramientas/empaquetar.mjs."""
 import sys, json, os, re, subprocess, hashlib
 import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 g = json.load(open(sys.argv[1])); parte, total = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
-raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voz'); os.makedirs(raiz + '/indice', exist_ok=True)
-VOZ = {m: 'ef_dora' for m in 'bosque adn corazon reacciones ph ondas solar'.split()}
+raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voz', 'clips'); os.makedirs(raiz + '/indice', exist_ok=True)
+VOZ = {m: 'ef_dora' for m in 'bosque adn corazon reacciones ph ondas solar digestion defensa seleccion flor luz disolucion'.split()}
 k = Kokoro(sys.argv[2], sys.argv[3])
 for i, (id, t) in enumerate(g.items()):
     if i % total != parte: continue

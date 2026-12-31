@@ -1,0 +1,8 @@
+// Une los clips de cada mundo en voz/<mundo>.mp3 y escribe js/datos/voces.js con [inicio, bytes, huella del texto].
+// node herramientas/empaquetar.mjs · node herramientas/empaquetar.mjs --abrir (recupera voz/clips desde los paquetes)
+import { readFileSync as leer, writeFileSync as escribir, existsSync, mkdirSync } from 'node:fs'; import { MUNDOS } from '../js/datos/lecciones.js';
+const V = new URL('../voz/', import.meta.url).pathname, C = V + 'clips/', I = new URL('../js/datos/voces.js', import.meta.url).pathname; mkdirSync(C + 'indice', { recursive: true });
+if (process.argv[2] === '--abrir') { const { VOCES } = await import('../js/datos/voces.js'); for (const [m, v] of Object.entries(VOCES)) { const b = leer(V + m + '.mp3'); for (const [k, [o, n, h]] of Object.entries(v)) { escribir(`${C}${m}-${k}.mp3`, b.subarray(o, o + n)); escribir(`${C}indice/${m}-${k}`, h); } } process.exit(); }
+const r = {}; let falta = 0;
+for (const M of MUNDOS) { const ks = [...M.niveles.flatMap(n => n.pasos.map((_, i) => `${n.id}-${i}`)), ...Object.keys(M.fichas).map(k => 'f-' + k)], partes = [], v = {}; let o = 0; for (const k of ks) { const f = `${C}${M.id}-${k}.mp3`; if (!existsSync(f)) { falta++; continue; } const b = leer(f); v[k] = [o, b.length, leer(`${C}indice/${M.id}-${k}`, 'utf8')]; o += b.length; partes.push(b); } if (o) { r[M.id] = v; escribir(V + M.id + '.mp3', Buffer.concat(partes)); } }
+escribir(I, '// Generado por herramientas/empaquetar.mjs: posición de cada narración dentro de voz/<mundo>.mp3\nexport const VOCES = {\n' + Object.entries(r).map(([m, v]) => `${m}: ${JSON.stringify(v)}`).join(',\n') + '\n};\n'); console.log(Object.keys(r).length, 'paquetes;', falta, 'clips faltantes');

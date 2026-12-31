@@ -44,3 +44,21 @@ Tipos: r rango, o opciones, s interruptor, b botón.
 - **rayo:** noche de tormenta sobre la bahía de Panamá con perfil de edificios iluminados (genérico, sin marcas), nube cumulonimbo volumétrica que se carga (− abajo, + arriba) y rayo ramificado con guía escalonada y descarga de retorno que ilumina todo; trueno con retardo real d/343. Pararrayos en una torre. Modo `cargas`: dos esferas con líneas de campo y flechas de fuerza. Modelo: campo en el suelo con la carga negativa y su imagen, E=2kQ/h² (aprox. puntual, declarada); descarga cuando el campo supera un umbral efectivo cerca del suelo (elige y declara un valor del orden de 10–20 kV/m con refuerzo en puntas); Coulomb F=k·q1·q2/r². Destellos moderados: nunca más de 3 por segundo y suaves con `esc.quieto`. Pruebas: Coulomb a 1 µC, 1 µC, 1 m = 8.99 mN; inverso del cuadrado; retardo a 3.43 km = 10 s.
 - **disolucion:** sobre `laboratorio.js`: vaso grande con agua, cristales que caen y desaparecen, vista `molecular` ampliada donde moléculas de agua orientan su oxígeno al Na⁺ y sus hidrógenos al Cl⁻ y arrancan iones del cristal; el azúcar se separa en moléculas enteras (no conduce) y el aceite forma gotas que flotan. Electrodos con bombillo que enciende según la conductividad. Modelo: solubilidad por interpolación con datos conocidos (g/100 mL de agua: NaCl 35.7 a 0 °C, 36.0 a 20, 39.8 a 100; sacarosa 179 a 0, 204 a 20, 260 a 50, 487 a 100; aceite ~0), 100 mL de agua, velocidad tipo Noyes–Whitney (más rápida al agitar y con T), recristaliza al enfriar. Molaridad con volumen de agua (aproximación declarada). Pruebas incluidas. Conductividad solo con iones.
 - **rocas:** corte de paisaje panorámico (volcán, río, playa, estratos marinos, zona profunda y cámara de magma) con una muestra de roca protagonista que flota en primer plano y se transforma: textura procedural propia de cada roca. Enfriar lento = granito con cristales grandes; intermedio = basalto; muy rápido = obsidiana. Sedimento de grano visible → arenisca con capas → con presión y calor, cuarcita; de ígnea con presión, gneis bandeado. La muestra viaja al lugar donde ocurre el proceso. Transiciones válidas: cualquiera→magma (fundir), magma→ígnea, cualquier roca sólida→sedimento (erosionar), sedimento→sedimentaria (compactar), ígnea/sedimentaria/metamórfica→metamórfica (presión). Modelo: máquina de estados y tamaño de cristal según velocidad, con pruebas. Declara que el ciclo real toma millones de años.
+
+# Tercera etapa: 14 mundos (se programa al cerrar la segunda)
+| id | tema que cubre | idea central |
+|---|---|---|
+| respirar | sistema respiratorio | pulmones que se llenan, alvéolos, difusión de O₂ y CO₂ |
+| rinon | excretor y urinario | nefrona: filtrar, recuperar, expulsar |
+| movimiento | huesos, músculos, locomoción | brazo con bíceps y tríceps como palanca |
+| fermento | fermentación y respiración celular | levadura, masa que sube, ATP con y sin oxígeno |
+| arbol | ciclo biológico, clasificación, dominios y reinos | árbol de la vida explorable |
+| biotec | biotecnología | bacteria que recibe el gen de la insulina |
+| embrion | reproducción humana (enfoque celular) | fecundación, división y semanas de desarrollo |
+| origen | origen del Sistema Solar y de la vida | disco que se condensa en planetas |
+| giro | dinámica de rotación | momento de inercia y momento angular |
+| iman | magnetismo y fuentes de energía | imán, bobina, generador y motor |
+| compuestos | enlaces y nomenclatura | construir compuestos iónicos y covalentes y nombrarlos |
+| carbono | química del carbono | cadenas, dobles enlaces, grupos funcionales |
+| equilibrio | cinética y equilibrio | colisiones, catalizador, Le Châtelier |
+| clima | cambio climático | balance de energía y efecto invernadero |
