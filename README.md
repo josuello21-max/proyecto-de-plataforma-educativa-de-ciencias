@@ -1,6 +1,6 @@
 # Istmo · Laboratorio vivo de ciencias
 
-Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 14 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
+Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son decenas de mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
 
 > Proyecto independiente. No es un producto oficial de MEDUCA ni cuenta con su aval.
 
@@ -21,17 +21,29 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | Ciencias naturales | El bosque que se sostiene solo | Tres poblaciones acopladas (ecuaciones diferenciales) |
 | | Un baile de ocho planetas | Órbitas de Kepler y horas de luz por latitud |
 | | El nacimiento del Istmo | Relieve en el tiempo, ondas sísmicas P y S |
+| | De la flor a la semilla | Crecimiento según agua y luz |
+| | La roca que nunca descansa | Ciclo de las rocas |
 | Biología | Dentro de una célula | Ósmosis (Boyle–van't Hoff) |
 | | La letra que cambia una vida | Transcripción, traducción y mutaciones del gen HBB |
 | | Cien mil latidos al día | Ciclo, gasto cardíaco y electrocardiograma |
+| | El viaje de un bocado | Digestión por órgano y enzima |
+| | Un relámpago por dentro | Hodgkin–Huxley |
+| | La batalla invisible | Respuesta inmune, memoria y vacuna |
+| | El huerto de Mendel | Cruces, meiosis y herencia ligada al X |
+| | Ojo de cazador | Selección natural con mutación |
 | Química | Laboratorio de moléculas | Balance de átomos, reactivo limitante y entalpía |
 | | Constructor de átomos | Configuración electrónica y densidad radial |
 | | Sólido, líquido, gas | Dinámica molecular de 200 átomos de argón |
 | | Gota a gota | Titulación exacta ácido–base |
+| | El azúcar que desaparece | Solubilidad, saturación y conductividad |
 | Física | El tiro libre imposible | Impulso, arrastre y efecto Magnus |
 | | El idioma de las ondas | Ecuación de onda resuelta en la GPU |
 | | El camino de los electrones | Análisis nodal, Ohm y Kirchhoff |
 | | Subir un barco con agua | Arquímedes, Torricelli y presión |
+| | El banco de la luz | Snell, lentes y dispersión |
+| | El latido de los relojes | Péndulo no lineal y resorte |
+| | La fuerza del ingenio | Palanca, polipasto y plano inclinado |
+| | Anatomía de un relámpago | Campo, Coulomb y retardo del trueno |
 
 Cada mundo declara sus ecuaciones, supuestos y límites en la ficha «Cómo funciona», y trae una nota para el docente.
 
@@ -52,11 +64,11 @@ npm test
 
 ## Cambiar la narración
 
-Edita el campo `voz` en `js/datos/lecciones.js` y vuelve a generar solo lo que cambió. Las instrucciones están al inicio de `herramientas/voces.py`.
+Edita el campo `voz` en `js/datos/lecciones.js` y vuelve a generar solo lo que cambió. Las instrucciones están al inicio de `herramientas/voces.py`. En una copia recién clonada, recupera antes los clips con `node herramientas/empaquetar.mjs --abrir`.
 
 ## Lo que todavía no cubre
 
-La sección de currículo señala los temas que aún no tienen mundo propio, entre ellos digestión, reproducción, sistema nervioso, óptica geométrica, magnetismo, genética mendeliana y química orgánica. Los programas enlazados son de 2013–2014. Conviene confirmar con MEDUCA si hay una versión vigente posterior antes de usarlos para planificar.
+La sección de currículo señala los temas que aún no tienen mundo propio, y muestra cuántos lleva cubiertos cada grado. Los programas enlazados son de 2013–2014. Conviene confirmar con MEDUCA si hay una versión vigente posterior antes de usarlos para planificar.
 
 ## Créditos y licencias
 
