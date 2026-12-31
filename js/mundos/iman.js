@@ -9,12 +9,12 @@ const CX = -1.8, H = M.LARGO * U / 2, YE = 1.45, YI = .27; // centro, media long
 const FUENTES = { manual: 'A mano', agua: 'Agua', viento: 'Viento' };
 
 export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
-  const { L } = laboratorio(esc, escena); L.intensity = 2.3; L.position.set(-3.5, 11, 6); escena.environmentIntensity = .7; esc.dof.uniforms.uAp.value = .3; esc.bloom.strength = .3; esc.bloom.threshold = .95; esc.fin.uniforms.uVin.value = .5;
+  const { L } = laboratorio(esc, escena); L.intensity = 2.3; L.position.set(-3.5, 11, 6); escena.traverse(o => { if (o.material?.color?.getHex() === 0xe9e4d6) o.castShadow = false; }); escena.environmentIntensity = .7; esc.dof.uniforms.uAp.value = .3; esc.bloom.strength = .3; esc.bloom.threshold = .95; esc.fin.uniforms.uVin.value = .5;
   const val = { modo: 'iman', I: 1, vueltas: 100, nucleo: true, vel: 1, d: 8, fuente: 'manual' };
   const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = azar(21);
   const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .5, ...o });
   const fis = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .3, clearcoat: .7, ...o });
-  const cobre = fis(0xe08a50, { metalness: 1, roughness: .24, clearcoat: .5 }), laton = std(0xd1a957, { metalness: 1, roughness: .26 }), acero = std(0xc4c9d0, { metalness: 1, roughness: .28 }), hierro = fis(0x50545c, { metalness: .9, roughness: .42, clearcoat: .2 }), negro = fis(0x15161a, { roughness: .4 }), rojoG = fis(0xb21f14), azulG = fis(0x1b3f86), blanco = fis(0xe9e5da, { roughness: .45 });
+  const cobre = std(0xc4561a, { metalness: 1, roughness: .26, envMapIntensity: 1.25 }), laton = std(0xd1a957, { metalness: 1, roughness: .26 }), acero = std(0xc4c9d0, { metalness: 1, roughness: .28 }), hierro = fis(0x50545c, { metalness: .9, roughness: .42, clearcoat: .2 }), negro = fis(0x15161a, { roughness: .4 }), rojoG = fis(0xb21f14), azulG = fis(0x1b3f86), blanco = fis(0xe9e5da, { roughness: .45 });
   const madera = detallar(std(0x8a5a2e, { roughness: .42 }), { escala: 2, estirar: [.6, 3, 4], color2: 0x4e2c12, contraste: 1.6, relieve: .02 });
   const invisible = new THREE.MeshBasicMaterial({ visible: false });
   const pon = (geo, mat, x = 0, y = 0, z = 0, padre = escena) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; padre.add(m); return m; };
@@ -66,7 +66,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Líneas de campo en 3D ———
   const uL = { t: { value: 0 }, op: { value: 1 }, dir: { value: 1 } };
-  const matLinea = new THREE.ShaderMaterial({ defines: {}, transparent: true, depthWrite: false, uniforms: { ...uL, c: { value: new THREE.Color(.02, .55, 1.1) } }, vertexShader: 'attribute float largo;varying float s;varying vec3 w;void main(){s=uv.x*largo;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t,op,dir;uniform vec3 c;varying float s;varying vec3 w;void main(){float f=fract(s*1.7-t*dir*.8);float d=smoothstep(.0,.55,f)*smoothstep(.75,.65,f);float lej=1.-smoothstep(2.2,3.9,length(vec3((w.x--1.8)*.8,w.y-.6,w.z)));gl_FragColor=vec4(c*(.75+d*1.3),op*(.28+.62*d)*lej);}' });
+  const matLinea = new THREE.ShaderMaterial({ defines: {}, transparent: true, depthWrite: false, uniforms: { ...uL, c: { value: new THREE.Color(.02, .55, 1.1) } }, vertexShader: 'attribute float largo;varying float s;varying vec3 w;void main(){s=uv.x*largo;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float t,op,dir;uniform vec3 c;varying float s;varying vec3 w;void main(){float f=fract(s*1.7-t*dir*.8);float d=smoothstep(.0,.55,f)*smoothstep(.75,.65,f);float lej=1.-smoothstep(2.2,3.9,length(vec3((w.x+1.8)*.8,w.y-.6,w.z)));gl_FragColor=vec4(c*(.75+d*1.3),op*(.28+.62*d)*lej);}' });
   const perfiles = [];
   for (const grado of [24, 48, 72, 98, 128]) {
     let x = H + Math.cos(grado * Math.PI / 180) * .12, r = Math.sin(grado * Math.PI / 180) * .12; const p = [[H, 0], [x, r]];
@@ -102,45 +102,45 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Bobina ———
   const bobina = grupo(escena, CX, YE, 0);
-  const carrete = grupo(bobina); const pvc = fis(0xdfe8f0, { transparent: true, opacity: .28, roughness: .1, depthWrite: false, side: THREE.DoubleSide });
+  const carrete = grupo(bobina); const pvc = fis(0x2b2e36, { transparent: true, opacity: .55, roughness: .3, depthWrite: false, side: THREE.DoubleSide });
   const tc = new THREE.Mesh(new THREE.CylinderGeometry(.53, .53, 2 * H + .12, 48, 1, true).rotateZ(Math.PI / 2), pvc); tc.renderOrder = 1; carrete.add(tc);
   for (const s of [-1, 1]) pon(new THREE.LatheGeometry([[.53, -.05], [.92, -.05], [.95, 0], [.92, .05], [.53, .05]].map(p => new THREE.Vector2(...p)), 56).rotateZ(Math.PI / 2), negro, s * (H + .08), 0, 0, carrete);
   const hilo = new THREE.Mesh(new THREE.BufferGeometry(), cobre); hilo.castShadow = hilo.receiveShadow = true; bobina.add(hilo);
-  let curvaHilo = null, vueltasDib = -1;
+  let curvaHilo = null, vueltasDib = 0;
   function enrollar() {
-    const n = Math.round(12 + 34 * lim((val.vueltas - 10) / 490, 0, 1)); if (n === vueltasDib) return; vueltasDib = n;
+    const hueco = val.modo === 'generador' && val.fuente === 'manual', n = Math.round(hueco ? 9 + 12 * lim((val.vueltas - 10) / 490, 0, 1) : 12 + 34 * lim((val.vueltas - 10) / 490, 0, 1)), clave = hueco ? -n : n; carrete.children[0].visible = !hueco; if (clave === vueltasDib) return; vueltasDib = clave;
     const capas = n > 30 ? 2 : 1, porCapa = Math.ceil(n / capas), largo = 2 * H - .1;
     class Helice extends THREE.Curve { getPoint(u, o = V()) { const v = u * capas, c = Math.min(capas - 1, Math.floor(v)), f = v - c, x = (c % 2 ? .5 - f : f - .5) * largo, a = u * porCapa * capas * 2 * Math.PI, r = .59 + c * .085; return o.set(x, Math.cos(a) * r, Math.sin(a) * r); } }
     curvaHilo = new Helice(); curvaHilo.arcLengthDivisions = 1; hilo.geometry.dispose();
-    const seg = porCapa * capas * 30, lados = 8, rad = Math.min(.043, largo / porCapa * .46), P = [], N = [], I = [], a = V(), t = V(), n1 = V(), n2 = V(), rd = V();
+    const seg = porCapa * capas * 30, lados = 8, rad = hueco ? .034 : Math.min(.058, largo / porCapa * .49), P = [], N = [], I = [], a = V(), t = V(), n1 = V(), n2 = V(), rd = V();
     for (let i = 0; i <= seg; i++) { const u = i / seg; curvaHilo.getPoint(u, a); curvaHilo.getPoint(Math.min(1, u + .2 / seg), t).sub(curvaHilo.getPoint(Math.max(0, u - .2 / seg), rd)).normalize(); rd.set(0, a.y, a.z).normalize(); n1.copy(rd).addScaledVector(t, -rd.dot(t)).normalize(); n2.crossVectors(t, n1); for (let j = 0; j <= lados; j++) { const g = j / lados * 6.2832, c = Math.cos(g), s = Math.sin(g), x = n1.x * c + n2.x * s, y = n1.y * c + n2.y * s, z = n1.z * c + n2.z * s; N.push(x, y, z); P.push(a.x + x * rad, a.y + y * rad, a.z + z * rad); } }
     for (let i = 0; i < seg; i++) for (let j = 0; j < lados; j++) { const p = i * (lados + 1) + j, q = p + lados + 1; I.push(p, q, p + 1, q, q + 1, p + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); hilo.geometry = g;
   }
-  const cuentas = new THREE.InstancedMesh(new THREE.SphereGeometry(.052, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 1.3, 2.6) }), 36); cuentas.frustumCulled = false; bobina.add(cuentas);
+  const cuentas = new THREE.InstancedMesh(new THREE.SphereGeometry(.043, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(.25, 1, 2) }), 36); cuentas.frustumCulled = false; bobina.add(cuentas);
   // soportes
   const soportes = grupo(escena, CX, 0, 0);
   for (const s of [-1, 1]) { pon(new THREE.BoxGeometry(.2, .12, 1.5), madera, s * (H + .08), .09, 0, soportes); pon(new THREE.BoxGeometry(.14, YE - .9, .5), madera, s * (H + .08), (YE - .9) / 2 + .1, 0, soportes); }
   // núcleo de hierro
   const nucleo = grupo();
-  pon(new THREE.CylinderGeometry(.4, .4, 2 * H + .7, 40).rotateZ(Math.PI / 2), hierro, 0, 0, 0, nucleo);
-  for (const s of [-1, 1]) pon(new THREE.CylinderGeometry(.34, .4, .05, 40).rotateZ(-s * Math.PI / 2), acero, s * (H + .375), 0, 0, nucleo);
+  pon(new THREE.CylinderGeometry(.4, .4, 2 * H + 1.2, 40).rotateZ(Math.PI / 2), hierro, 0, 0, 0, nucleo);
+  for (const s of [-1, 1]) pon(new THREE.CylinderGeometry(.34, .4, .05, 40).rotateZ(-s * Math.PI / 2), acero, s * (H + .625), 0, 0, nucleo);
   let tNuc = 1;
-  const marcaPolo = [1, -1].map(s => { const t = tarjeta(128, 128, .55, .55, { emissiveIntensity: .5, depthWrite: false }); t.m.position.set(CX + s * (H + .25), YE + 1.3, 0); escena.add(t.m); return { ...t, s }; });
+  const marcaPolo = [1, -1].map(s => { const t = tarjeta(128, 128, .5, .5, { emissiveIntensity: .2, depthWrite: false }); t.m.position.set(CX + s * (H + .5), YE + 1.2, 0); escena.add(t.m); return { ...t, s }; });
   let poloPintado = '?';
   const pintarPolos = () => { const p = val.modo === 'electroiman' ? M.polo(val.I) : ''; if (p === poloPintado) return; poloPintado = p; for (const q of marcaPolo) { const l = !p ? '' : q.s > 0 ? p : p === 'N' ? 'S' : 'N'; q.m.visible = !!l; q.pintar(g => { g.fillStyle = l === 'N' ? '#c0281c' : '#22589f'; g.beginPath(); g.arc(64, 64, 58, 0, 7); g.fill(); texto(g, l, 64, 69, 78, '#fff', 800); }); } };
 
   // ——— Fuente de alimentación ———
-  const fuente = grupo(escena, CX - .2, 0, -2.75);
+  const FX = CX + 3.3, FZ = -2.3, fuente = grupo(escena, FX, 0, FZ); fuente.rotation.y = -.15;
   pon(new THREE.BoxGeometry(2.5, 1.25, .9), fis(0x39414d, { metalness: .5, roughness: .4 }), 0, .66, 0, fuente); pon(new THREE.BoxGeometry(2.4, 1.15, .04), blanco, 0, .66, .46, fuente);
   const lcd = tarjeta(512, 192, 1.5, .56, { emissiveIntensity: 1, color: 0x000000 }); lcd.m.position.set(-.35, .91, .485); fuente.add(lcd.m);
   const perilla = grupo(fuente, .84, .9, .5); pon(new THREE.CylinderGeometry(.22, .24, .18, 32).rotateX(Math.PI / 2), negro, 0, 0, .08, perilla); pon(new THREE.BoxGeometry(.035, .18, .02), blanco, 0, .1, .18, perilla);
   for (const [x, m] of [[-.55, rojoG], [.2, negro]]) pon(new THREE.CylinderGeometry(.1, .1, .14, 24).rotateX(Math.PI / 2), m, x, .35, .53, fuente);
   const cables = (padre, pts, mat, r = .045) => { const c = new THREE.CatmullRomCurve3(pts.map(p => V(...p)), false, 'centripetal'); pon(new THREE.TubeGeometry(c, 80, r, 10), mat, 0, 0, 0, padre); return c; };
-  const redE = grupo();
-  const cr = cables(redE, [[CX - .75, .35, -2.17], [CX - 1.2, .06, -1.6], [CX - 1.75, .07, -.9], [CX - H - .25, .5, -.55], [CX - H + .06, YE - .6, -.02]], rojoG);
-  const cn = cables(redE, [[CX + H - .06, YE - .6, -.02], [CX + H + .28, .5, -.55], [CX + H, .07, -1.1], [CX + .5, .06, -1.6], [CX, .35, -2.17]], negro);
-  const bolas = new THREE.InstancedMesh(new THREE.SphereGeometry(.068, 10, 8), cuentas.material, 40); bolas.frustumCulled = false; redE.add(bolas);
+  const redE = grupo(); fuente.updateMatrixWorld(); const borne = x => fuente.localToWorld(V(x, .35, .62)).toArray(), bR = borne(-.55), bN = borne(.2);
+  const cr = cables(redE, [bR, [bR[0] - .4, .07, bR[2] + .55], [CX + .9, .06, -1.55], [CX - 1, .07, -1.35], [CX - H - .25, .5, -.55], [CX - H + .06, YE - .6, -.02]], rojoG);
+  const cn = cables(redE, [[CX + H - .06, YE - .6, -.02], [CX + H + .3, .5, -.55], [CX + H + .6, .07, -.95], [bN[0] - .25, .06, bN[2] + .6], bN], negro);
+  const bolas = new THREE.InstancedMesh(new THREE.SphereGeometry(.062, 10, 8), cuentas.material, 40); bolas.frustumCulled = false; redE.add(bolas);
 
   // ——— Clavos ———
   const geoClavo = unir([{ geo: new THREE.CylinderGeometry(.022, .022, .44, 10), m: matriz(0, .06, 0) }, { geo: new THREE.ConeGeometry(.022, .08, 10).rotateX(Math.PI), m: matriz(0, -.2, 0) }, { geo: new THREE.CylinderGeometry(.06, .06, .025, 14), m: matriz(0, .29, 0) }]);
@@ -149,16 +149,16 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const cl = Array.from({ length: 40 }, (_, i) => { const a = R() * 6.283, r = Math.sqrt(R()) * .6; return { t: 0, p: V(CX - 2.45 + Math.cos(a) * r, .1 + (i % 4) * .025, .75 + Math.sin(a) * r), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, R() * 6.283, 'XYZ')), f: R() * 6.28 }; });
   const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), pp = V(), uno = V(1, 1, 1), ARR = V(0, 1, 0), dir = V();
   function moverClavos(dt, t) {
-    const electro = val.modo === 'electroiman', n = electro ? M.clavos(Math.abs(bActual())) : 0, cara = CX - H - (val.nucleo ? .42 : .08);
+    const electro = val.modo === 'electroiman', n = electro ? M.clavos(Math.abs(bActual())) : 0, cara = CX - H - (val.nucleo ? .66 : .1);
     let cayo = 0, subio = 0;
     for (let i = 0; i < 40; i++) {
       const c = cl[i], meta = i < n ? 1 : 0, antes = c.t; c.t = lim(c.t + (meta ? 1 : -1) * dt * (meta ? 2.6 : 2) * (.7 + (i % 5) * .15), 0, 1); if (antes < 1 && c.t === 1) subio++; if (antes > 0 && c.t === 0) cayo++;
       const nivel = Math.floor(i / 15), a = i * 2.39996, r = .34 * Math.sqrt(((i % 15) + .5) / 15) + nivel * .04;
       // cada clavo cuelga de la cara del polo siguiendo el campo y un poco vencido por su peso
-      dir.set(-1, -.25 - nivel * .28 + Math.sin(a) * .55, Math.cos(a) * .6).normalize();
-      pp.set(cara - nivel * .33, YE - .02 + Math.sin(a) * r - nivel * .09, Math.cos(a) * r).addScaledVector(dir, .25);
+      dir.set(-.75, -.65 - nivel * .4 + Math.sin(a) * .5, Math.cos(a) * .55).normalize();
+      pp.set(cara - nivel * .24, YE - .06 + Math.sin(a) * r - nivel * .2, Math.cos(a) * r).addScaledVector(dir, .27);
       const k = suave(0, 1, c.t); qq.setFromUnitVectors(ARR, dir.negate()); qq.slerp(c.q, 1 - k); pp.lerp(c.p, 1 - k); pp.y += Math.sin(Math.PI * k) * .35;
-      clav.setMatrixAt(i, mm.compose(pp, qq, uno));
+      clav.setMatrixAt(i, mm.compose(pp, qq, uno.set(1.35, 1.12, 1.35)));
     }
     clav.instanceMatrix.needsUpdate = true; if (subio) audio.efecto('clic'); if (cayo > 2) audio.efecto('toque');
   }
@@ -188,7 +188,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   cables(hidro, [[-3.1, 2.15, -2.3], [-3.1, 2.15, -1.45], [-3.1, 1.95, -.95], [-3.1, 1.7, -.82]], acero, .13);
   pon(new THREE.CylinderGeometry(.09, .09, 2.15 + YE, 14), acero, -3.1, (2.15 - YE) / 2, -2.3, hidro);
   const chorro = new THREE.Mesh(new THREE.CylinderGeometry(.09, .06, 1, 16, 1, true).translate(0, -.5, 0), aguaMat); chorro.position.set(-3.1, 1.66, -.8); hidro.add(chorro);
-  const NG = 260, gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(.042, 8, 6), aguaMat, NG); gotas.frustumCulled = false; hidro.add(gotas);
+  const NG = 260, gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(.062, 8, 6), aguaMat, NG); gotas.frustumCulled = false; hidro.add(gotas);
   const gs = Array.from({ length: NG }, () => ({ u: R(), x: R() - .5, z: R() - .5, v: R() }));
   const NV = 90, soplo = new THREE.InstancedMesh(new THREE.BoxGeometry(.55, .012, .012), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.1, 1.3, 1.5), transparent: true, opacity: .45, depthWrite: false }), NV); soplo.frustumCulled = false; turb.add(soplo);
   const vs = Array.from({ length: NV }, () => ({ u: R(), r: Math.sqrt(R()) * 1.35, a: R() * 6.28, v: .7 + R() * .6 }));
@@ -204,12 +204,16 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const fm = std(0x2a2420, { metalness: .6, roughness: .4, emissive: 0xff7a18, emissiveIntensity: 0 }), res = []; for (let i = 0; i <= 120; i++) { const u = i / 120, a = u * Math.PI * 18; res.push([-.16 + u * .32, 1.3 + Math.sin(a) * .04 + Math.sin(u * Math.PI) * .05, Math.cos(a) * .04]); } pon(tubo(res, .011, 240, 6), fm, 0, 0, 0, bom);
   const haloM = new THREE.SpriteMaterial({ map: texturaPunto(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffa040, opacity: 0 }), halo = new THREE.Sprite(haloM); halo.position.y = 1.35; halo.renderOrder = 4; bom.add(halo);
   const luzB = new THREE.PointLight(0xffa850, 0, 8, 1.6); luzB.position.set(CX + 2.75, 1.5, -1.2); escena.add(luzB);
-  const galv = grupo(gen, CX + .25, 0, -2.45);
+  const galv = grupo(gen, CX - 2.5, 0, -2.3); galv.rotation.y = .2;
   pon(new THREE.BoxGeometry(2, 1.6, .5), madera, 0, .8, 0, galv); const dg = tarjeta(512, 384, 1.72, 1.29); dg.m.position.set(0, .86, .256); galv.add(dg.m);
   dg.pintar((g, w, h) => { g.fillStyle = '#efe7d2'; g.beginPath(); g.roundRect(0, 0, w, h, 26); g.fill(); const cx = w / 2, cy = h - 70; g.strokeStyle = '#1d1b16'; for (let i = -10; i <= 10; i++) { const a = -Math.PI / 2 + i / 10 * .9, r = i % 5 ? 232 : 212; g.lineWidth = i % 5 ? 2 : 6; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * 252, cy + Math.sin(a) * 252); g.stroke(); if (!(i % 5)) texto(g, String(i), cx + Math.cos(a) * 180, cy + Math.sin(a) * 180, 34, '#1d1b16', 600); } texto(g, 'voltios', cx, cy - 80, 40, '#1d1b16', 800); texto(g, 'GALVANÓMETRO', cx, h - 28, 28, '#6a5f48'); });
   const ag = grupo(galv, 0, .44, .29); pon(new THREE.BoxGeometry(.022, .8, .012).translate(0, .4, 0), std(0xb01d10, { emissive: 0x701008 }), 0, 0, 0, ag); pon(new THREE.CylinderGeometry(.09, .09, .06, 20).rotateX(Math.PI / 2), negro, 0, 0, 0, ag);
-  cables(gen, [[CX - H + .06, YE - .6, -.02], [CX - .9, .5, -.8], [CX - .2, .07, -1.55], [CX + 1.4, .06, -1.9], [CX + 2.35, .25, -1.6]], rojoG, .04);
-  cables(gen, [[CX + H - .06, YE - .6, -.02], [CX + H + .25, .5, -.6], [CX + 1.9, .06, -.9], [CX + 2.75, .25, -1.2]], negro, .04);
+  // dos juegos de cables: con la bobina de frente (a mano) o girada junto a la turbina
+  const redM = grupo(gen), redT = grupo(gen), extremo = x => turb.localToWorld(V(x, -.62, 0)).toArray(); turb.updateMatrixWorld();
+  for (const [red, a, b] of [[redM, [CX - H + .06, YE - .6, -.02], [CX + H - .06, YE - .6, -.02]], [redT, extremo(-H + .1), extremo(H - .1)]]) {
+    cables(red, [a, [a[0] + .2, .4, a[2] - .7], [CX - .1, .07, -1.55], [CX + 1.4, .06, -1.9], [CX + 2.35, .25, -1.6]], rojoG, .04);
+    cables(red, [b, [b[0] + .25, .45, b[2] - .3], [CX + 1.9, .06, -.95], [CX + 2.75, .25, -1.2]], negro, .04);
+  }
 
   const mot = polvo(150, [13, 6, 7], 0xffe6b8, .024, .4); escena.add(mot);
 
@@ -224,13 +228,13 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const pintarLcd = () => lcd.pintar((g, w, h) => { g.fillStyle = '#06130d'; g.fillRect(0, 0, w, h); texto(g, `${val.I > 0 ? '+' : ''}${fmt(val.I, 1)} A`, w / 2, h / 2 - 8, 110, '#6dffb0', 700); texto(g, 'corriente continua', w / 2, h - 24, 30, '#3d9b70', 500); });
   function montar() {
     const im = val.modo === 'iman', el = val.modo === 'electroiman', ge = val.modo === 'generador', man = val.fuente === 'manual';
-    imanFijo.visible = im; carta.visible = im || el; bobina.visible = el || ge; soportes.visible = el || (ge && man); fuente.visible = redE.visible = el; bandeja.visible = clav.visible = el; gen.visible = ge; movil.visible = ge && man; turb.visible = ge && !man; hidro.visible = val.fuente === 'agua'; paletas.visible = val.fuente === 'agua'; aspas.visible = val.fuente === 'viento'; soplo.visible = val.fuente === 'viento';
+    imanFijo.visible = im; redM.visible = man; redT.visible = !man; carta.visible = im || el; bobina.visible = el || ge; soportes.visible = el || (ge && man); fuente.visible = redE.visible = el; bandeja.visible = clav.visible = el; gen.visible = ge; movil.visible = ge && man; turb.visible = ge && !man; hidro.visible = val.fuente === 'agua'; paletas.visible = val.fuente === 'agua'; aspas.visible = val.fuente === 'viento'; soplo.visible = val.fuente === 'viento';
     lineasI.visible = im; lineasE.visible = el || (ge && man); nucleo.visible = !im && (el || (ge && !man) || val.nucleo === true); if (ge && man) nucleo.visible = false;
     bobina.rotation.y = ge && !man ? turb.rotation.y : 0; turb.updateMatrixWorld();
     carrete.visible = true; marcaPolo.forEach(m => m.m.visible = false); poloPintado = '?'; pintarPolos(); enrollar(); pintarLcd(); recalcular(); hist = [];
   }
   // núcleo de generador a mano: camisa de hierro alrededor de la bobina (el imán necesita pasar por dentro)
-  const camisa = grupo(escena, CX, YE, 0); for (const s of [-1, 1]) pon(new THREE.TorusGeometry(.86, .085, 14, 56).rotateY(Math.PI / 2), hierro, s * (H - .02), 0, 0, camisa); for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * 1.9; pon(new THREE.BoxGeometry(2 * H, .06, .2), hierro, 0, Math.sin(a) * .9, Math.cos(a) * .9, camisa).rotation.x = -a + Math.PI / 2; }
+  const camisa = grupo(escena, CX, YE, 0); for (const s of [-1, 1]) pon(new THREE.TorusGeometry(.86, .085, 14, 56).rotateY(Math.PI / 2), hierro, s * (H - .02), 0, 0, camisa); for (let i = 0; i < 1; i++) { const a = -Math.PI / 2; pon(new THREE.BoxGeometry(2 * H, .06, .2), hierro, 0, Math.sin(a) * .9, Math.cos(a) * .9, camisa).rotation.x = -a + Math.PI / 2; }
 
   const avisos = new Set(), unaVez = (k, t, s = 8) => { if (!avisos.has(k)) { avisos.add(k); avisar(t, s); } };
   const explicar = () => {
@@ -260,7 +264,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   return {
     ambiente: 'electrico', valores: val,
-    camaras: { inicio: { pos: [-.7, 5.7, 7.6], mira: [-.95, .55, 0], fov: 42, ampMax: 1.8 }, brujula: camB, bobina: { pos: [CX - 1.2, 3.7, 5.4], mira: [CX - .45, 1.15, 0], fov: 42 }, generador: { pos: [CX - .2, 5.4, 9.6], mira: [CX - .15, 1.05, -.3], fov: 43, ampMax: 1.8 } },
+    camaras: { inicio: { pos: [-.7, 5.7, 7.6], mira: [-.95, .55, 0], fov: 42, ampMax: 1.8 }, brujula: camB, bobina: { pos: [CX - 1.2, 3.7, 5.4], mira: [CX - .45, 1.15, 0], fov: 42 }, generador: { pos: [CX - .3, 4.6, 8.3], mira: [CX - .15, 1.15, -.3], fov: 43, ampMax: 1.9 } },
     puntos: [
       { id: 'iman', n: 'Imán', p: () => val.modo === 'iman' ? [CX - H * .5, .75, 0] : val.modo === 'electroiman' ? [CX - H - .5, YE + .55, 0] : val.fuente === 'manual' ? [movil.position.x - H, YE + .6, 0] : [CX - 1.1, YE + 1, 1.1], cam: 'inicio' },
       { id: 'brujula', n: 'Brújula', p: () => [xBru(), yBru + .7, 0], cam: 'brujula' },

@@ -40,7 +40,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const esmalte = (col, extra = {}) => { const k = col + JSON.stringify(extra); if (!mats.has(k)) mats.set(k, new THREE.MeshPhysicalMaterial({ color: col, roughness: .2, clearcoat: 1, clearcoatRoughness: .08, emissive: col, emissiveIntensity: .05, ...extra })); return mats.get(k); };
   const enlaceM = new THREE.MeshPhysicalMaterial({ color: 0xe9eef5, roughness: .15, metalness: .15, clearcoat: 1 }), cascara = vidrio(0xffe9a8, .07);
   const palo = (a, b, r, mat = enlaceM) => { const m = new THREE.Mesh(cil, mat), v = b.clone().sub(a); m.position.copy(a); m.scale.set(r, v.length(), r); m.quaternion.setFromUnitVectors(Y, v.normalize()); return m; };
-  const bola = (r, mat, p) => { const m = new THREE.Mesh(esfera, mat); m.scale.setScalar(r); if (p) m.position.copy(p); m.castShadow = m.receiveShadow = true; return m; };
+  const bola = (r, mat, p) => { const m = new THREE.Mesh(esfera, mat); m.scale.setScalar(r); if (p) m.position.copy(p); m.castShadow = true; return m; };
   const ATPOLI = { O: 0xe8443a, S: 0xf2c530, N: 0x4a78f0, C: 0x3d424c, H: 0xf4f6f8 };
   function ion(id) {
     const g = new THREE.Group(), C = CATIONES[id];

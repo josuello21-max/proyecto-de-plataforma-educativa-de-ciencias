@@ -111,7 +111,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const dedos = [{ z: .17, l: [.56, .31, .2, .15], bz: .12 }, { z: .03, l: [.55, .34, .23, .16], bz: .035 }, { z: -.11, l: [.51, .31, .22, .155], bz: -.05 }, { z: -.24, l: [.48, .26, .17, .14], bz: -.14 }];
   const manos = {};
   for (const [nombre, ang] of [['abierta', [4, 8, 14]], ['cerrada', [58, 138, 205]]]) {
-    const g = manos[nombre] = new THREE.Group(); ante.add(g);
+    const g = manos[nombre] = new THREE.Group(); ante.add(g); if (nombre === 'abierta') g.rotation.y = 1.25; // en reposo la palma mira hacia el cuerpo y se ven los cinco dedos
     for (const d of dedos) {
       const a = V(.02, -2.46, d.bz), b = V(.04, -2.46 - d.l[0], d.z * 1.15); largo(a, b, .042, hueso, g);
       let p = b.clone(); ang.forEach((t, k) => { const r = t * Math.PI / 180, ab = nombre === 'abierta' ? .03 * d.z * 5 : 0, q = p.clone().add(V(Math.sin(r) * d.l[k + 1], -Math.cos(r) * d.l[k + 1], ab * .5)); largo(p, q, .035 - k * .006, hueso, g, 1.45, 1.35); p = q; });
@@ -311,7 +311,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     const ins = local(.1, -visIns / U, .42, th), mano = local(.2, -35 / U, .72, th);
     const dir = tmp.set(.08, 6.55, .42).sub(ins).normalize(), Lb = e.Fbiceps > 0 ? lim(.45 + Math.sqrt(e.Fbiceps) * .058, .45, 3.2) : 0;
     fB.poner(ins, dir.multiplyScalar(Lb)); eB.visible = Lb > 0; eB.position.copy(ins).addScaledVector(dir.normalize(), Lb * .86).add(tmp2.set(1.12, 0, .1)); eB.texto(`bíceps ${fmt(e.Fbiceps, 0)} N`);
-    const Lc = conCarga ? .45 + e.Fcarga / 196 * 1.35 : 0; fC.poner(mano, tmp2.set(0, -Lc, 0)); eC.visible = conCarga; eC.position.set(mano.x + 1.0, Math.max(.22, mano.y - Lc * .7), mano.z); eC.texto(`peso ${fmt(e.Fcarga, 0)} N`);
+    const Lc = conCarga ? .45 + e.Fcarga / 196 * 1.35 : 0; fC.poner(mano, tmp2.set(0, -Lc, 0)); eC.visible = conCarga; eC.position.set(mano.x + 1.15, Math.max(.9, mano.y - Lc * .5), mano.z); eC.texto(`peso ${fmt(e.Fcarga, 0)} N`);
     arco.geometry.dispose(); arco.geometry = new THREE.RingGeometry(.72, 1.0, 48, 1, -Math.PI / 2, th);
     eA.position.set(Math.sin(th / 2) * 1.5 - .1, EY - Math.cos(th / 2) * 1.5, .8); eA.texto(`${fmt(vis, 0)}°`);
     const act = e.activo === 'bíceps' ? .35 + tension : 0, actT = e.activo === 'tríceps' ? 1 : 0;
@@ -334,7 +334,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     get puntos() { return enCamara === 'huesos' ? P_L : enCamara === 'musculo' ? P_F : P_M; },
     controles: [{ id: 'angulo', t: 'r', n: 'Ángulo del codo', min: 10, max: 140, paso: 1, u: '°', d: 0 }, { id: 'carga', t: 'r', n: 'Carga en la mano', min: 0, max: 20, paso: .5, u: 'kg', d: 1 }, { id: 'insercion', t: 'r', n: 'Inserción del bíceps', min: 3, max: 7, paso: .1, u: 'cm', d: 1 }, { id: 'flexionar', t: 'b', n: 'Flexionar', pri: 1 }, { id: 'animal', t: 'o', n: 'Comparar huesos', op: ANIMALES.map(a => [a, NOMBRE_ANIMAL[a]]) }],
     poner(k, v) {
-      if (k === 'flexionar') { if (flexionar(s)) { audio.efecto('toque'); if (enCamara === 'huesos' || enCamara === 'musculo') {} } return true; }
+      if (k === 'flexionar') { if (flexionar(s)) audio.efecto('toque'); return true; }
       if (k === 'animal') { if (!ANIMALES.includes(v)) return; val.animal = v; resaltar(); audio.efecto('toque'); if (enCamara !== 'huesos') esc.ir?.(camaras.huesos); avisar(v === 'rana' ? 'Rana: en su pata delantera el radio y el cúbito están unidos, pero son los mismos huesos que los tuyos.' : v === 'ave' ? 'Ave: el carpo y el metacarpo se fusionan y quedan 3 dedos. El mismo plan, modificado para volar.' : 'Mismo color, mismo hueso: se llaman huesos homólogos porque vienen de un antepasado común.', 6); return true; }
       v = +v; if (!Number.isFinite(v)) return;
       if (enCamara === 'huesos') esc.ir?.(camaras.inicio);

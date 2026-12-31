@@ -106,7 +106,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     const p0 = V(...punto(de, t)), p1 = V(...punto(a, t)), med = p0.clone().lerp(p1, .5); med.z += 2.2; med.y += .9;
     const c3 = new THREE.QuadraticBezierCurve3(p0, med, p1), n = 46, geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
     const m = new THREE.Points(geo, new THREE.PointsMaterial({ color: C(col).multiplyScalar(1.4), size: .085, map: texturaPunto(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); m.frustumCulled = false; escena.add(m);
-    const s = rotulo(txt, { color: '#ffffd8', tam: .34 }); s.position.copy(c3.getPoint(.5)); s.position.y += .5; s.position.z += .3; escena.add(s);
+    const s = rotulo(txt, { color: '#ffffd8', tam: .34 }); s.position.copy(c3.getPoint(.5)); s.position.y += .5; s.position.z += .3; s.material.depthTest = false; escena.add(s);
     return { c3, m, s, t, n };
   });
 
@@ -117,7 +117,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const malla = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
   function ser(grupo, ramaId, t, ap, obj, esc_ = 1, dx = 0, dy = 0, dz = 0) {
     const g = new THREE.Group(), p = punto(ramaId, t); g.position.set(p[0] + dx, p[1] + dy, p[2] + dz); g.add(obj); escena.add(g);
-    const x = { g, obj, grupo, ap, esc: esc_, k: -1, ramaId }; seres.push(x);
+    const x = { g, obj, grupo, ap, esc: esc_, k: -1, ramaId, t, off: [dx, dy, dz] }; seres.push(x);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaPunto(), color: C(COL[grupo]).multiplyScalar(.5), transparent: true, opacity: .42, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(3.1); halo.position.z = -.5; g.add(halo); x.halo = halo;
     return x;
   }
@@ -299,7 +299,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     for (const a of anillos) a.l.material.opacity = .22;
     for (const s of seres) {
       const meta = tVista >= s.ap ? 1 : 0; s.k = s.k < 0 ? meta : s.k + (meta - s.k) * (1 - Math.exp(-dt * 6));
-      s.g.visible = s.k > .01; const q = s.k * s.esc; s.obj.scale.setScalar(q); s.obj.position.y = Math.sin(t * 1.1 + s.g.position.x) * .03; s.halo.material.opacity = .42 * s.k;
+      s.g.visible = s.k > .01; // el organismo viaja en la punta de su rama mientras crece
+      const tp = Math.min(s.t || 0, tVista), pp = punto(s.ramaId, tp), cr = mez(.45, 1, suave(3, 8.2, radio(tp))); s.g.position.set(pp[0] + s.off[0] * cr, pp[1] + s.off[1] * cr, pp[2] + s.off[2]); const q = s.k * s.esc * cr; s.obj.scale.setScalar(q); s.obj.position.y = Math.sin(t * 1.1 + s.g.position.x) * .03; s.halo.material.opacity = .42 * s.k;
       if (s.extinto) { const ext = tVista > -66; s.extinto.visible = ext && s.k > .5; dino.opacity = ext ? .75 : 1; }
     }
     alasM.forEach(a => a.rotation.y = -a.userData.s * (.25 + .55 * Math.abs(Math.sin(t * 2.6))));
