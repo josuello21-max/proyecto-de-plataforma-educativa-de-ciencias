@@ -63,10 +63,10 @@ export class Escenario {
   desmontar() {
     if (!this.escena) return; this.mundo?.destruir?.();
     this.escena.traverse(o => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); m.dispose(); } o.dispose?.(); });
-    this.basura?.forEach(t => t.dispose()); this.escena = this.mundo = this.toma = null;
+    this.basura?.forEach(t => t.dispose()); this.escena = this.mundo = this.toma = this.libre = null;
   }
   /** Cuánto retroceder para que la toma quepa en el espacio libre entre paneles. */
-  alejar(c) { const v = this.w / this.h; return v < 1 ? lim(1.05 / v, 1, c.ampMax ?? 1.75) : lim(1.05 * this.h / Math.max(1, this.w - 2 * Math.abs(this.margen[0])), 1, 1.3); }
+  alejar(c) { const v = this.w / this.h; return v < 1 ? lim(1.05 / v, 1, c.ampMax ?? 1.75) : lim(1.05 * this.h / Math.max(1, this.libre ?? this.w), 1, 1.35); }
   ir(c, ya = false) {
     if (!c) return; for (const k in this.mundo?.camaras) if (this.mundo.camaras[k] === c) this.mundo.alIr?.(k); const m = new THREE.Vector3(...c.mira), p = new THREE.Vector3(...c.pos).sub(m), d = p.length(); this.toma = c; const amp = this.amp = this.alejar(c);
     let th = Math.atan2(p.x, p.z); if (!ya) th += Math.round((this.orb.th - th) / (2 * Math.PI)) * 2 * Math.PI;

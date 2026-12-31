@@ -118,6 +118,7 @@ export function vistaMundo(ctx, M) {
   function encuadrar() {
     if (!vivo || !m3) return;
     const W = esc.w, H = esc.h;
+    esc.libre = W;
     let x0 = 0, x1 = W, y0 = barra.getBoundingClientRect().bottom, y1 = H;
     if (!ocultos) {
       if (movil.matches) {
@@ -125,11 +126,11 @@ export function vistaMundo(ctx, M) {
       } else {
         const l = lec.raiz.getBoundingClientRect(), c = panelC.getBoundingClientRect();
         if (l.width) x0 = l.right;
+        esc.libre = (c.width ? c.left : W) - (l.width ? l.right : 0);
         // un panel de controles bajo deja libre la parte inferior: pesa menos
         if (c.width) x1 = W - (W - c.left) * (c.height > H * .7 ? 1 : .45);
       }
     }
-    esc.camara.zoom = !ocultos && !movil.matches && (x0 > 0 || x1 < W) ? .85 : 1;
     esc.desplazar(Math.round(W / 2 - (x0 + x1) / 2), Math.round(H / 2 - (y0 + y1) / 2));
   }
   const obstaculos = () => [barra, lec.raiz, panelC, pestanas, lec.libre].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).map(r => [r.left, r.top, r.right, r.bottom]);
@@ -233,7 +234,7 @@ export function vistaMundo(ctx, M) {
       audio.pend = null;
       ctx.alDibujar = null;
       ctx.lienzo.tabIndex = -1;
-      if (esc) { esc.alTocar = null; esc.desmontar(); esc.camara.zoom = 1; esc.desplazar(0, 0); }
+      if (esc) { esc.alTocar = null; esc.desmontar(); esc.desplazar(0, 0); }
     }
   };
 }
