@@ -185,7 +185,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   marcar(); pintarLcd(); pintarMon();
 
   const plano = new THREE.Plane(V(0, 0, 1), 0), golpe = V(); let agarrado = null;
-  const cual = ray => { const h = ray.intersectObjects([zEmb, zTanque, frasco, caja, barril, mon], true)[0]; if (!h) return; for (let o = h.object; o; o = o.parent) { if (o === embolo) return 'embolo'; if (o === tanque) return 'tanque'; if (o === frasco) return 'catalizador'; if (o === caja) return 'moleculas'; if (o === mon) return 'curva'; if (o === barril) return 'jeringa'; } };
+  const cual = ray => { const h = ray.intersectObject(zEmb)[0] ?? ray.intersectObjects([zTanque, frasco, caja, barril, mon], true)[0]; if (!h) return; for (let o = h.object; o; o = o.parent) { if (o === embolo) return 'embolo'; if (o === tanque) return 'tanque'; if (o === frasco) return 'catalizador'; if (o === caja) return 'moleculas'; if (o === mon) return 'curva'; if (o === barril) return 'jeringa'; } };
 
   return {
     ambiente: 'laboratorio', valores: val,
