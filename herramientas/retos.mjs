@@ -1,0 +1,40 @@
+// Revisa cada mundo contra sus lecciones: cámaras, controles, fichas y que cada reto se pueda lograr. node herramientas/retos.mjs [mundo...]
+import { createRequire } from 'node:module'; import { execSync } from 'node:child_process'; import { MUNDOS } from '../js/datos/lecciones.js';
+const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
+const SOL = { // acciones que resuelven cada reto, en orden: [control, valor] o segundos de espera
+  'bosque-primaria-2': [['tala', .9], 60], 'bosque-media-1': [['caza', .5], 60], 'bosque-media-2': [['caza', 0], ['tala', 0], 90],
+  'celula-primaria-1': [['ir', 'mitocondria']], 'celula-primaria-2': [['tipo', 'vegetal'], ['ir', 'cloroplasto']], 'celula-premedia-1': [['ir', 'golgi']], 'celula-media-0': [['medio', 800], 8], 'celula-media-1': [['medio', 850], 8],
+  'adn-premedia-1': [['abrir', 1], ['copiar', true], 4], 'adn-premedia-2': [['hoz'], 2], 'adn-media-1': null, 'adn-media-2': [['hoz'], 2],
+  'corazon-primaria-2': [['act', .9], 12], 'corazon-premedia-1': [['lento', .25], 1], 'corazon-media-1': [['act', .9], 12],
+  'reacciones-premedia-1': [['+H2'], ['+H2'], ['+O2'], ['chispa'], 9], 'reacciones-premedia-2': [['+Na'], ['+Na'], ['+Cl2'], ['chispa'], 9], 'reacciones-media-0': [['+CH4'], ['+O2'], ['+O2'], ['chispa'], 9], 'reacciones-media-1': [['+H2'], ['+H2'], ['+O2'], ['+O2'], ['chispa'], 9], 'reacciones-media-2': [['+N2'], ['+H2'], ['+H2'], ['+H2'], ['chispa'], 9],
+  'atomo-premedia-1': [['p', 8], ['n', 8], ['e', 8]], 'atomo-media-0': [['n', 8]], 'atomo-media-1': [['e', 10]],
+  'materia-primaria-1': [['T', 350], 25], 'materia-primaria-2': [['T', 60], 30], 'materia-premedia-1': [['T', 92], 30], 'materia-media-0': [['L', 6], 8],
+  'ph-media-1': [['caudal', 1], ['abrir', true], 24.9, ['abrir', false], 2], 'ph-media-2': [['caudal', 1], ['abrir', true], 24.9, ['abrir', false], 2],
+  'ondas-premedia-0': null, 'ondas-premedia-1': [['f', 5], 1], 'ondas-media-1': [['sep', 'max'], ['f', 6], 1],
+  'circuito-premedia-0': [['sw', true]], 'circuito-premedia-1': null, 'circuito-premedia-2': null, 'circuito-media-0': [['R1', 10], ['R2', 10], ['R3', 10], 1], 'circuito-media-2': [['montaje', 'paralelo']],
+  'esclusas-primaria-1': [['auto', true], 160], 'esclusas-primaria-2': [['carga', 55], 1], 'esclusas-media-0': [['carga', 60], 1], 'esclusas-media-1': [['auto', true], 160],
+  'solar-primaria-0': [['ir', 'jupiter']], 'solar-primaria-2': 'dias', 'solar-premedia-1': [['incl', 0], 1], 'solar-premedia-2': [['dia', 355], 1],
+  'istmo-primaria-0': [['ma', 0], 3], 'istmo-primaria-2': [['sismo'], 2], 'istmo-premedia-1': [['ma', -1], 3],
+  'futbol-primaria-1': 'gol', 'futbol-primaria-2': [['h', .7], ['patear'], 5], 'futbol-media-1': 'curvo', 'futbol-media-2': 'sinaire' };
+const pedidos = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let mal = 0;
+for (const M of MUNDOS.filter(m => !pedidos.length || pedidos.includes(m.id))) {
+  const p = await b.newPage({ viewport: { width: 320, height: 200 } }), err = []; p.on('pageerror', e => err.push(e.message)); p.on('console', q => q.type() === 'error' && err.push(q.text().slice(0, 300)));
+  await p.goto(`http://localhost:${process.env.PORT || 5173}/herramientas/probador.html#${M.id}`); await p.waitForFunction('window.listo||window.fallo', null, { timeout: 60000 });
+  const r = await p.evaluate(async ([id, SOL]) => {
+    const { mundo, esc } = window, { MUNDOS } = await import('/js/datos/lecciones.js'), M = MUNDOS.find(m => m.id === id), out = [], ctr = () => mundo.controles, ids = () => ctr().map(c => c.id);
+    const pasa = s => { for (let i = 0; i < s * 30; i++) { esc.t += 1 / 30; mundo.tick?.(1 / 30, esc.t); } }, ir = c => { const q = mundo.puntos.find(x => x.id === c); mundo.visto?.(c); esc.ir(mundo.camaras[q?.cam ?? c]); };
+    const hacer = async l => { for (const a of l) { if (typeof a === 'number') pasa(a); else if (a[0] === 'ir') { ir(a[1]); pasa(.3); } else mundo.poner(a[0], a[1] === 'max' ? ctr().find(c => c.id === a[0]).max : a[1]); await new Promise(r => setTimeout(r)); } };
+    for (const q of mundo.puntos) { if (!M.fichas[q.id]) out.push('punto sin ficha: ' + q.id); if (q.cam && !mundo.camaras[q.cam]) out.push('punto con cámara inexistente ' + q.id); } 
+    for (const N of M.niveles) for (const [i, P] of N.pasos.entries()) {
+      const k = `${id}-${N.id}-${i}`; if (!mundo.camaras[P.cam]) out.push(k + ' cámara ' + P.cam);
+      for (const [c, v] of Object.entries(P.set ?? {})) { const d = ctr().find(x => x.id === c); if (!d && !(c in mundo.valores)) out.push(k + ' control ' + c); if (d?.op && !d.op.some(o => o[0] === v)) out.push(k + ' opción ' + v); mundo.poner(c, v); } ir(P.cam); pasa(1);
+      if (!P.reto) continue; const s = SOL[k]; if (s === undefined) { out.push(k + ' reto sin solución escrita'); continue; } const ok = () => { try { return P.reto.ok(mundo.estado()); } catch (e) { out.push(k + ' ' + e.message); } };
+      if (s === null) { out.push('(manual) ' + k); continue; } const antes = ok();
+      if (Array.isArray(s)) await hacer(s);
+      else if (s === 'dias') for (let d = 1; d < 40 && !ok(); d++) await hacer([['dia', d], .1]);
+      else { const base = { aire: s !== 'sinaire' }; f: for (const F of [900, 1000, 1100, 800]) for (const h of s === 'curvo' ? [.5, .7, .9] : [0]) for (const az of s === 'curvo' ? [6, 9, 12, 15] : [-6, -4, 5, 7]) for (const el of [12, 15, 18, 21, 24]) { await hacer([['aire', base.aire], ['F', F], ['h', h], ['k', 0], ['az', az], ['el', el], ['patear'], 4]); if (ok()) { out.push(`(solución ${k}: F${F} h${h} az${az} el${el})`); break f; } } }
+      const fin = ok(); if (antes) out.push('(ya cumplido al entrar) ' + k); if (!fin) out.push('NO LOGRADO ' + k + ' ' + JSON.stringify(mundo.estado()).slice(0, 260));
+    } return out; }, [M.id, SOL]);
+  for (const x of [...r, ...err]) if (!x.startsWith('(')) mal++; console.log(M.id, [...r, ...err].join('\n   ') || 'bien'); await p.close();
+}
+await b.close(); process.exit(mal ? 1 : 0);

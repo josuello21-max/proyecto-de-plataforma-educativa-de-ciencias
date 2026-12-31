@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="utf-8"><style>body{margin:0}#c{width:100vw;height:100vh}canvas{width:100%;height:100%;display:block}</style><div id="c"><canvas></canvas></div>
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { Escenario } from '../js/motor/escena.js';
+try { const m = await import(`../js/mundos/${location.hash.slice(1)}.js`); const esc = new Escenario(document.querySelector('canvas')); const nada = new Proxy({}, { get: () => () => ({ g: { gain: {} } }) }); const datos = await m.precargar?.('../js/datos/'); window.esc = esc; window.mundo = esc.montar(m.crear, { audio: nada, datos, avisar() {}, refrescar() {} }); window.listo = 1; } catch (e) { window.fallo = e.stack; }
+</script>

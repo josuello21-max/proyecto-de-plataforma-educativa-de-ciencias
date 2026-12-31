@@ -1,0 +1,66 @@
+# Istmo · Laboratorio vivo de ciencias
+
+Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 14 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
+
+> Proyecto independiente. No es un producto oficial de MEDUCA ni cuenta con su aval.
+
+## Cómo abrirla
+
+Requiere Node 20 o posterior. No hay que instalar dependencias.
+
+```bash
+npm start
+```
+
+Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de un salón. También puede publicarse en cualquier alojamiento de archivos estáticos.
+
+## Los mundos
+
+| Materia | Mundo | Qué se calcula |
+|---|---|---|
+| Ciencias naturales | El bosque que se sostiene solo | Tres poblaciones acopladas (ecuaciones diferenciales) |
+| | Un baile de ocho planetas | Órbitas de Kepler y horas de luz por latitud |
+| | El nacimiento del Istmo | Relieve en el tiempo, ondas sísmicas P y S |
+| Biología | Dentro de una célula | Ósmosis (Boyle–van't Hoff) |
+| | La letra que cambia una vida | Transcripción, traducción y mutaciones del gen HBB |
+| | Cien mil latidos al día | Ciclo, gasto cardíaco y electrocardiograma |
+| Química | Laboratorio de moléculas | Balance de átomos, reactivo limitante y entalpía |
+| | Constructor de átomos | Configuración electrónica y densidad radial |
+| | Sólido, líquido, gas | Dinámica molecular de 200 átomos de argón |
+| | Gota a gota | Titulación exacta ácido–base |
+| Física | El tiro libre imposible | Impulso, arrastre y efecto Magnus |
+| | El idioma de las ondas | Ecuación de onda resuelta en la GPU |
+| | El camino de los electrones | Análisis nodal, Ohm y Kirchhoff |
+| | Subir un barco con agua | Arquímedes, Torricelli y presión |
+
+Cada mundo declara sus ecuaciones, supuestos y límites en la ficha «Cómo funciona», y trae una nota para el docente.
+
+## Estructura
+
+- `js/modelos/`: ciencia pura, sin gráficos, con pruebas.
+- `js/mundos/`: una escena por archivo. El contrato está en `docs/PLAN.md`.
+- `js/motor/`: render, cielo, laboratorio, audio y utilidades.
+- `js/datos/lecciones.js`: guiones, retos, preguntas y fuentes. Es el archivo que editaría un docente.
+- `js/datos/curriculo.js`: temas de cada grado y enlaces a los programas oficiales.
+- `voz/`: narración generada a partir de los guiones.
+
+## Pruebas
+
+```bash
+npm test
+```
+
+## Cambiar la narración
+
+Edita el campo `voz` en `js/datos/lecciones.js` y vuelve a generar solo lo que cambió. Las instrucciones están al inicio de `herramientas/voces.py`.
+
+## Lo que todavía no cubre
+
+La sección de currículo señala los temas que aún no tienen mundo propio, entre ellos digestión, reproducción, sistema nervioso, óptica geométrica, magnetismo, genética mendeliana y química orgánica. Los programas enlazados son de 2013–2014. Conviene confirmar con MEDUCA si hay una versión vigente posterior antes de usarlos para planificar.
+
+## Créditos y licencias
+
+- [three.js](https://threejs.org), licencia MIT.
+- Narración sintética: modelo [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), licencia Apache 2.0.
+- Tipografías [Young Serif](https://fonts.google.com/specimen/Young+Serif) y [Figtree](https://fonts.google.com/specimen/Figtree), licencia SIL OFL 1.1.
+- Continentes: [Natural Earth](https://www.naturalearthdata.com), dominio público, mediante [world-atlas](https://github.com/topojson/world-atlas), licencia ISC.
