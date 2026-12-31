@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'disolucion-primaria-0': [['agregar'], ['agitar', true], 12], 'disolucion-primaria-1': [['agregar'], ['agitar', true], 4], 'disolucion-primaria-2': [['T', 80], ['agregar'], ['agitar', true], 12], 'disolucion-media-0': [['agregar'], 8], 'disolucion-media-1': [...Array(5).fill(['agregar']), 25], 'disolucion-media-2': [['soluto', 'azucar'], ['agregar'], 10],
+  'rocas-primaria-0': [['enfriar'], 2], 'rocas-primaria-1': [['erosionar'], 2], 'rocas-primaria-2': [['compactar'], 2], 'rocas-premedia-0': [['enfriar'], 2], 'rocas-premedia-1': [['presion'], 2], 'rocas-premedia-2': [['fundir'], ['enfriar'], ['erosionar'], ['compactar'], ['presion'], ['fundir'], 2],
   'neurona-primaria-1': [['lento', .2], ['disparar'], 8], 'neurona-media-0': [['lento', .2], ['disparar'], 4], 'neurona-media-1': [['disparar'], 4], 'neurona-media-2': [['mielina', false], 1],
   'herencia-premedia-1': [['cien'], 1], 'herencia-premedia-2': [['madre', 'Aa'], ['padre', 'Aa'], ...Array(8).fill(['cien']), 1], 'herencia-media-0': [['fase', 1], 1], 'herencia-media-1': [['fase', 1], 1], 'herencia-media-2': [['madre', 'Xx'], ['padre', 'XY'], ['cien'], 1],
   'maquinas-primaria-1': [['brazo', 3], ['aplicar'], 12], 'maquinas-primaria-2': [['aplicar'], 14], 'maquinas-media-0': [['poleas', 5], ['aplicar'], 26], 'maquinas-media-1': [['poleas', 6], 1], 'maquinas-media-2': [['roce', .3], ['aplicar'], 14],
