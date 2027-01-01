@@ -3,6 +3,10 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'energia-primaria-1': [['hidro', 1], ['solar', 1], ['eolica', 1], 2], 'energia-primaria-2': [['termica', 0], ['hidro', 1], ['solar', 1], ['eolica', 1], 2], 'energia-premedia-0': [['viento', 25], 1], 'energia-premedia-1': [['lluvia', .1], ['termica', 1], ['solar', 1], 2], 'energia-premedia-2': [['termica', 1], ['hidro', 1], 2],
+  'poblaciones-premedia-0': [['anios', 25], 1], 'poblaciones-premedia-1': [['anios', 35], 1], 'poblaciones-media-0': [['anios', 40], 1], 'poblaciones-media-1': [['anios', 40], 1], 'poblaciones-media-2': [['caza', 1], ['anios', 30], 1],
+  'submarino-primaria-0': [['objeto', 'hierro'], ['soltar', 1], 4], 'submarino-primaria-1': [['soltar', 1], 8], 'submarino-primaria-2': [['lastre', 1], ['soltar', 1], 8], 'submarino-media-0': [['soltar', 1], 4], 'submarino-media-1': [['lastre', .66], ['soltar', 1], 7], 'submarino-media-2': [['liquido', 'agua de mar'], ['soltar', 1], 8],
+  'globo-media-0': [['quemar', 1], ['quemar', 1], ['quemar', 1], ['quemar', 1], 6], 'globo-media-1': [['T', 440], 1], 'globo-media-2': [['P', 2], 1], 'globo-media-3': [['T', 410], 1],
   'volcan-primaria-1': [['presion', .7], ['erupcionar', 1], 2], 'volcan-premedia-0': [['silice', 72], 1], 'volcan-premedia-1': [['silice', 70], ['gas', .8], ['presion', .8], ['erupcionar', 1], 2],
   'huracan-premedia-0': [['tmar', 29], 1], 'huracan-premedia-1': [['lat', 2], 1],
   'fosiles-primaria-0': [['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], 3], 'fosiles-primaria-2': [['profundidad', 2], 1, ['armar', 1], 3], 'fosiles-premedia-0': [['profundidad', 4], 2],

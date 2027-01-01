@@ -47,8 +47,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
         g.fillStyle = '#4a280e'; g.fillRect(0, y0, w, 2.5);
       } }),
     goma: lienzo(1024, 256, (g, w, h) => {
-      g.fillStyle = '#202225'; g.fillRect(0, 0, w, h); const r = azar(12); for (let i = 0; i < 5000; i++) { const v = 20 + r() * 40 | 0; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(r() * w, r() * h, 2, 2); }
-      for (let y = 20; y < h; y += 43) for (let x = (y / 43 | 0) % 2 * 26 + 14; x < w; x += 52) { const m = g.createRadialGradient(x - 4, y - 4, 1, x, y, 16); m.addColorStop(0, '#70747a'); m.addColorStop(.7, '#3b3e43'); m.addColorStop(1, '#0b0c0d'); g.fillStyle = m; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); } })
+      g.fillStyle = '#33363b'; g.fillRect(0, 0, w, h); const r = azar(12); for (let i = 0; i < 5000; i++) { const v = 35 + r() * 45 | 0; g.fillStyle = `rgb(${v},${v},${v + 3})`; g.fillRect(r() * w, r() * h, 2, 2); }
+      for (let y = 20; y < h; y += 43) for (let x = (y / 43 | 0) % 2 * 26 + 14; x < w; x += 52) { const m = g.createRadialGradient(x - 4, y - 4, 1, x, y, 16); m.addColorStop(0, '#9aa0a8'); m.addColorStop(.7, '#585d64'); m.addColorStop(1, '#101214'); g.fillStyle = m; g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); } })
   };
   const relieves = {
     madera: texturas.madera,
@@ -128,7 +128,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   // pasador que lo retiene hasta soltar
   const pasador = grupo(0, 0, 0, rampa); pon(new THREE.CylinderGeometry(.045, .045, .42, 14), acero, 0, .16, 0, pasador); pon(new THREE.SphereGeometry(.07, 16, 12), pint(0xc23b2a), 0, .4, 0, pasador); pasador.position.z = .3;
   // huellas estroboscópicas: una cada décima de segundo
-  const huellas = Array.from({ length: 22 }, () => { const m = new THREE.Mesh(caja(1, 1, 1, .04), new THREE.MeshBasicMaterial({ color: new THREE.Color(.5, .85, 1.3), transparent: true, opacity: .045, depthWrite: false })); const borde = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: new THREE.Color(.8, 1.5, 2.2), transparent: true, opacity: .3 })); m.add(borde); m.visible = false; rampa.add(m); return m; });
+  const huellaM = new THREE.LineBasicMaterial({ color: new THREE.Color(.7, 1.5, 2.2), transparent: true, opacity: .24, depthWrite: false }), marcaM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 2.6, 3.4) });
+  const marco = new THREE.BufferGeometry().setFromPoints([V(-.5, -.5, .5), V(.5, -.5, .5), V(.5, .5, .5), V(-.5, .5, .5)]), marcaG = new THREE.ConeGeometry(.05, .13, 12).rotateX(-PI / 2);
+  // cada huella: el contorno de la cara del bloque y una punta en el borde, donde estaba su frente
+  const huellas = Array.from({ length: 22 }, () => { const g = new THREE.Group(), borde = new THREE.LineLoop(marco, huellaM), punta = new THREE.Mesh(marcaG, marcaM); g.add(borde, punta); g.userData = { borde, punta }; g.visible = false; rampa.add(g); return g; });
 
   // ——— Partículas de rozamiento ———
   const NP = 90, pP = new Float32Array(NP * 3), pV = Array.from({ length: NP }, () => ({ v: V(), vida: 0 })), pG = new THREE.BufferGeometry(); pG.setAttribute('position', new THREE.BufferAttribute(pP, 3)); pP.fill(-99);
@@ -137,16 +140,16 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const mot = polvo(140, [14, 7, 5], 0xffe6b8, .02, .35); escena.add(mot);
 
   // ——— Cronómetro digital de las fotoceldas ———
-  const reloj = grupo(4.75, 0, 2.35); reloj.rotation.y = -.25;
+  const reloj = grupo(1.7, 0, 2.75); reloj.rotation.y = -.08;
   pon(caja(1.9, .85, .55, .06), pint(0x2a3440), 0, .45, 0, reloj); for (const x of [-.75, .75]) pon(caja(.2, .08, .6, .02), negroG, x, .03, 0, reloj);
   const pant = placa(512, 200, 1.68, () => { }, reloj, .85); pant.position.set(0, .47, .279); let claveReloj = '';
   const pintarReloj = () => {
     const a = fmt(s.t, 2), b = s.llego ? fmt(s.vf, 2) : '—', clave = a + b; if (clave === claveReloj) return; claveReloj = clave;
     const t = pant.userData.t, g = t.userData.g; g.fillStyle = '#06110e'; g.fillRect(0, 0, 512, 200); g.textBaseline = 'middle';
-    g.fillStyle = '#7fa89c'; g.font = '700 30px Figtree,sans-serif'; g.textAlign = 'left'; g.fillText('TIEMPO', 24, 34); g.fillText('RAPIDEZ EN LA META', 24, 134);
-    g.fillStyle = '#5dffb0'; g.textAlign = 'right'; g.font = '800 78px Figtree,sans-serif'; g.fillText(`${a} s`, 488, 64); g.font = '800 56px Figtree,sans-serif'; g.fillStyle = '#ffd45e'; g.fillText(`${b} m/s`, 488, 166); t.needsUpdate = true;
+    g.fillStyle = '#7fa89c'; g.font = '700 30px Figtree,sans-serif'; g.textAlign = 'left'; g.fillText('TIEMPO', 24, 34); g.fillText('RAPIDEZ EN LA META', 24, 124);
+    g.fillStyle = '#5dffb0'; g.textAlign = 'right'; g.font = '800 78px Figtree,sans-serif'; g.fillText(`${a} s`, 488, 64); g.font = '800 56px Figtree,sans-serif'; g.fillStyle = '#ffd45e'; g.fillText(`${b} m/s`, 488, 172); t.needsUpdate = true;
   };
-  barra(V(4.4, .12, 2.05), V(XB - DMETA * .8, .15, ANCHO / 2 + .45), .018, negroG, escena);
+  barra(V(2.65, .1, 2.55), V(XB - DMETA * .8, .15, ANCHO / 2 + .45), .018, negroG, escena);
   // muestras de las tres superficies y juego de pesas, al fondo
   ['hielo', 'madera', 'goma'].forEach((k, i) => { const g = grupo(-6.3 + i * 1.15, 0, 1.6 + (i % 2) * .15); g.rotation.y = .25; pon(caja(.95, .12, .7, .02), k === 'goma' ? cantos.goma : nogal, 0, .06, 0, g); const p = pon(new THREE.PlaneGeometry(.91, .66), superficies[k], 0, .124, 0, g); p.rotation.x = -PI / 2; p.castShadow = false; });
   [[.2, -5.9], [.26, -5.25], [.32, -4.45]].forEach(([r, x]) => { pon(torno([[0, 0], [r, 0], [r + .012, .02], [r + .012, r * 1.7], [r * .9, r * 1.8], [r * .22, r * 1.82], [r * .18, r * 2.05], [r * .34, r * 2.2], [r * .3, r * 2.38], [0, r * 2.4]], 32), laton, x, 0, -1.7); });
@@ -199,7 +202,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     // gato: sube desde el carro hasta un punto fijo de la viga
     const dE = 3.5, ax = XB - dE * Math.cos(th) - .28 * Math.sin(th), ay = YB + dE * Math.sin(th) - .28 * Math.cos(th), alto = Math.max(ay - .24, .05);
     carro.position.x = ax; const hc = Math.min(alto, Math.max(.18, alto * .55)); camisa.scale.y = hc; camisa.position.y = .24 + hc / 2; vastago.scale.y = alto; vastago.position.y = .24 + alto / 2; camisa.visible = alto > .12; rotula.position.y = .24 + alto; volante.rotation.z = angVis * .35;
-    transp.material.opacity = esc.toma === camaras.meta ? .45 : 1;
+    transp.material.opacity = esc.toma === camaras.meta ? .45 : .85;
     eAng.escribe(`${fmt(val.angulo, val.angulo % 1 ? 1 : 0)}°`, '#ffb38a'); eAng.position.set(XB - (RT + .42) * Math.cos(th * .5), YB - .12 + (RT + .42) * Math.sin(th * .5) + .05, ANCHO / 2 + .45);
     // bloque
     const L = ladoVis, x = xSalidaFrente - L / 2 + s.x * ESC;
@@ -238,7 +241,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     inicio: { pos: [-.45, 5.5, 9.1], mira: [.15, 1.6, .2], fov: 39, ampMax: 2.25 },
     bloque: { pos: [1.8, 3, 6], mira: [0, 0, 0], fov: 38, ampMax: 1.5 },
     vectores: { pos: [0, 1.1, 7], mira: [0, 0, 0], fov: 40, ampMax: 1.7 },
-    meta: { pos: [5.6, 3.6, 8.2], mira: [3.2, 1, .5], fov: 35, ampMax: 1.7 }
+    meta: { pos: [4.6, 3.8, 8.4], mira: [2.8, .9, .8], fov: 35, ampMax: 1.7 }
   };
   const seguida = { bloque: [1.8, 3, 6], vectores: [0, 1.1, 7] };
   const centroBloque = out => { const th = angVis * RAD, x = xSalidaFrente - ladoVis / 2 + s.x * ESC; return out.set(XB + x * Math.cos(th) + ladoVis / 2 * Math.sin(th), YB - x * Math.sin(th) + ladoVis / 2 * Math.cos(th), 0); };
@@ -312,7 +315,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
         if (q.desliza && !s.llego) {
           const antes = s.t, m = M.movimiento(q.a, s.t + dt); s.t = m.t; s.x = m.s; s.v = m.v;
           // huella estroboscópica cada décima de segundo
-          const i = Math.floor(antes / .1); if (Math.floor(s.t / .1) > i || antes === 0) { const j = antes === 0 ? 0 : i + 1, h = huellas[j % huellas.length], tj = j * .1, xj = q.a * tj * tj / 2; if (xj <= M.RECORRIDO) { h.visible = true; h.scale.setScalar(ladoVis * .96); h.position.set(xSalidaFrente - ladoVis / 2 + xj * ESC, ladoVis / 2, 0); } }
+          const i = Math.floor(antes / .1); if (Math.floor(s.t / .1) > i || antes === 0) { const j = antes === 0 ? 0 : i + 1, h = huellas[j % huellas.length], tj = j * .1, xj = q.a * tj * tj / 2; if (xj <= M.RECORRIDO) { h.visible = true; h.position.set(xSalidaFrente + xj * ESC, 0, 0); const { borde, punta } = h.userData; borde.scale.setScalar(ladoVis); borde.position.set(-ladoVis / 2, ladoVis / 2, 0); punta.position.set(0, .03, ANCHO / 2 + .16); } }
           if (val.material !== 'goma' || R() < .7) for (let c = 0; c < (s.v > 1 ? 3 : 1); c++) { const p = pV[iP % NP], j = (iP++ % NP) * 3; tmp.set(bloque.position.x - ladoVis / 2, .02, (R() - .5) * ladoVis).applyMatrix4(rampa.matrixWorld); pP.set([tmp.x, tmp.y, tmp.z], j); p.v.set(-u.x * (.3 + R() * s.v * .4), .2 + R() * .7, (R() - .5) * 1.2); p.vida = .3 + R() * .35; }
           chispas.material.color.set({ hielo: 0xeaf8ff, madera: 0xd9a66a, goma: 0x55585e }[val.material]);
           if (m.llego) { s.llego = true; s.vf = s.v; s.v = 0; s.golpe = 0; corridas++; audio.efecto('rebote', lim(s.vf / 2.5, .3, 1)); audio.efecto('poste'); avisar(`Llegó a la meta en ${fmt(s.t, 2)} s, a ${fmt(s.vf, 2)} m/s. Las huellas, una cada 0.1 s, se separan: va acelerando.`, 6); refrescar(); }

@@ -113,7 +113,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const chorro = pon(new THREE.CylinderGeometry(.028, .04, 1, 10).translate(0, -.5, 0), liqM, 0, 0, 0, cal); chorro.visible = false; chorro.castShadow = false;
     return { g, liq, liqM, chorro, s };
   });
-  const burbM = std({ color: 0xffffff, roughness: .02, clearcoat: 1, transparent: true, opacity: .7, emissive: 0x88aabb, emissiveIntensity: .6 });
+  const burbM = std({ color: 0xffffff, roughness: .02, clearcoat: 1, transparent: true, opacity: .38, emissive: 0x88aabb, emissiveIntensity: .4, depthWrite: false });
   const burb = new THREE.InstancedMesh(new THREE.SphereGeometry(.035, 10, 8), burbM, 90); burb.frustumCulled = false; burb.renderOrder = 2; cal.add(burb);
   const bs = Array.from({ length: 90 }, () => ({ u: R(), a: R() * 6.28, r: Math.sqrt(R()) * .85, k: .6 + R() }));
   const vapor = Array.from({ length: 30 }, () => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura, transparent: true, depthWrite: false, opacity: 0, color: 0xeef6f8 })); cal.add(s); return { s, u: R(), x: R() - .5, z: R() - .5 }; });
@@ -235,7 +235,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       v.x += Math.sin(t * 7 + i * 2.1) * agita; v.y += Math.sin(t * 8.3 + i * 1.3) * agita + Math.sin(t * .9 + (i < 5 ? 0 : 2)) * .035 * quieto * (1 - tenso); v.z += Math.cos(t * 6.4 + i) * agita;
       v.multiplyScalar(escala);
       const r = EL[a.el][0] * escala; m4.makeScale(r, r, r).setPosition(v); atM.setMatrixAt(i, m4);
-      color.set(EL[a.el][1]); if (tenso > 0) color.lerp(caliente, tenso * .32); atM.setColorAt(i, color);
+      color.set(EL[a.el][1]); if (tenso > 0) color.lerp(caliente, tenso * .1); atM.setColorAt(i, color);
     });
     atM.instanceMatrix.needsUpdate = atM.instanceColor.needsUpdate = true; atM.boundingSphere = null;
     let n = 0;
@@ -269,11 +269,11 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   };
 
   const camaras = {
-    inicio: { pos: [.8, 4.2, 11.8], mira: [.55, 1.95, 0], fov: 40, ampMax: 1.75 },
+    inicio: { pos: [.7, 4.1, 11.2], mira: [.55, 1.95, 0], fov: 40, ampMax: 1.75 },
     vaso: { pos: [.5, 3.4, 6.2], mira: [0, 1.45, 0], fov: 40 },
     termometro: { pos: [tx + .6, 2.4, 5.4], mira: [tx, 1.95, tz], fov: 40 },
     diagrama: { pos: [DX - 1.2, DY + .2, 5.3], mira: [DX, DY, DZ], fov: 40 },
-    moleculas: { pos: [MX + .9, MY, 5.6], mira: [MX, MY - .35, MZ], fov: 42 }
+    moleculas: { pos: [MX + .9, MY - .1, 6], mira: [MX, MY - .55, MZ], fov: 43 }
   };
 
   return {
