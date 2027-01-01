@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'crias-primaria-0': [['tiempo', .7], 2], 'crias-primaria-1': [['tiempo', 1], 2], 'crias-primaria-2': [['tiempo', .7], 2], 'crias-premedia-0': [['temp', 33], 2], 'crias-premedia-1': [['luces', true], 2], 'crias-premedia-2': [['tiempo', 1], 2, ['animal', 'rana'], ['tiempo', 1], 2],
+  'materiales-primaria-1': [['material', 'arcilla'], ['fuerza', 30], ['estirar'], 5, ['soltar'], 4], 'materiales-primaria-2': [['material', 'vidrio'], 2], 'materiales-media-0': ['acero', 'madera', 'hule'].flatMap(m => [['material', m], ['estirar'], 4, ['soltar'], 2]), 'materiales-media-1': [['fuerza', 100], ['estirar'], 6],
   'hormonas-premedia-1': [['comer'], 38], 'hormonas-premedia-2': [['edad', 12], 1], 'hormonas-media-0': [['comer'], 9], 'hormonas-media-1': [['susto'], .6], 'hormonas-media-2': [['dormir', true], 10],
   'ciclo-premedia-1': [['dia', 14], 1], 'ciclo-media-0': [['dia', 13], 1], 'ciclo-media-1': [['vih', 'condon'], 1], 'ciclo-media-2': [['vih', 'tratamiento'], 1],
   'tejidos-premedia-1': [['enfoque', .5], 2], 'tejidos-premedia-2': [['tejido', 'muscular'], 2], 'tejidos-media-0': [['tincion', false], 1], 'tejidos-media-1': [['aumento', 100], ['enfoque', .5], 2, ['tejido', 'epitelial'], 2, ['tejido', 'conectivo'], 2, ['tejido', 'nervioso'], 2], 'tejidos-media-2': [['aumento', 400], ['enfoque', .58], 2],

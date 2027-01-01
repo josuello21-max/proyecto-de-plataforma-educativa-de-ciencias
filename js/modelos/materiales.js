@@ -4,7 +4,7 @@ const lim = (x, a, b) => Math.min(b, Math.max(a, x));
 
 /** k: mm de alargamiento elástico por N; fy: límite elástico (N); kp: mm extra por N por encima de fy; fr: fuerza de rotura (N). */
 export const MATERIALES = {
-  hule: { nombre: 'Hule', k: 2.4, fy: Infinity, kp: 0, fr: 85, brillo: .35, rugosidad: .55, transparencia: 0, rayable: true },
+  hule: { nombre: 'Hule', k: 2, fy: Infinity, kp: 0, fr: 85, brillo: .35, rugosidad: .55, transparencia: 0, rayable: true },
   acero: { nombre: 'Acero', k: .005, fy: 90, kp: .25, fr: Infinity, brillo: .9, rugosidad: .15, transparencia: 0, rayable: false },
   vidrio: { nombre: 'Vidrio', k: .007, fy: Infinity, kp: 0, fr: 40, brillo: .95, rugosidad: .03, transparencia: .92, rayable: false },
   madera: { nombre: 'Madera', k: .025, fy: Infinity, kp: 0, fr: 75, brillo: .22, rugosidad: .65, transparencia: 0, rayable: true },

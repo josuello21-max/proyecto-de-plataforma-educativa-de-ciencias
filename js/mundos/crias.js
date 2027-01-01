@@ -14,7 +14,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   const val = { animal: 'tortuga', tiempo: .08, temp: 30.5, luces: false };
   const vistos = new Set(); let avisoEscala = false;
-  const camaras = { inicio: {}, huevo: {}, cria: {}, adulto: {} };
+  const camaras = { inicio: {}, huevo: {}, cria: {}, adulto: {}, cuidado: {} };
   const actual = () => D[val.animal];
   function vestir() {
     const d = actual(), l = d.luz;
@@ -27,7 +27,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   vestir(); aplicar();
 
   function completar() { if (val.tiempo >= FIN && !vistos.has(val.animal)) { vistos.add(val.animal); audio.efecto('logro'); avisar(`Completaste el ciclo de ${ANIMALES[val.animal].nombre.toLowerCase()}: ${vistos.size} de 4 animales.`); } }
-  const punto = (id, n) => ({ id, n, p: () => actual().puntos[id](val), cam: id === 'cuidado' ? 'cria' : id });
+  const punto = (id, n) => ({ id, n, p: () => actual().puntos[id](val), cam: id });
 
   return {
     ambiente: 'agua', valores: val, camaras,
@@ -138,12 +138,14 @@ function moldeTortuga(THREE) {
     for (let i = 0; i < 6; i++) { const a = vs[i], b = vs[i + 1], m = (a + b) / 2; escudo([[a, -.15], [a, .15], [m, .21], [b, .15], [b, -.15], [m, -.21]], '#94965d'); }
   };
   const mapa = lienzo(1024, 880, pintar(false)), relieve = lienzo(1024, 880, pintar(true), { color: false });
-  const cupula = superficie(THREE, 96, 26, (u, v) => {
+  const domo = (nu, nv) => superficie(THREE, nu, nv, (u, v) => {
     const th = u * Math.PI * 2, r = v, [x, z] = borde(th), y = H * Math.pow(Math.max(0, 1 - r * r * .96), .62) + .012 * Math.max(0, 1 - Math.abs(z * r) * 9) * (1 - r * r) + (r > .97 ? -.015 : 0);
     return [x * r, y, z * r];
   });
+  const cupula = domo(96, 26), cupulaB = domo(28, 7);
   { const p = cupula.attributes.position, uv = cupula.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / (2 * A * 1.08) + .5, .5 - p.getZ(i) / (2 * B * 1.08)); }
-  const vientre = superficie(THREE, 64, 8, (u, v) => { const th = u * Math.PI * 2, [x, z] = borde(th); return [x * v, .04 - .15 * Math.sqrt(Math.max(0, 1 - v ** 4)) + (v > .99 ? .03 : 0), z * v]; }, { invertir: true });
+  const panza = (nu, nv) => superficie(THREE, nu, nv, (u, v) => { const th = u * Math.PI * 2, [x, z] = borde(th); return [x * v, .04 - .15 * Math.sqrt(Math.max(0, 1 - v ** 4)) + (v > .99 ? .03 : 0), z * v]; }, { invertir: true });
+  const vientre = panza(64, 8), vientreB = panza(28, 3);
   const caparazon = new THREE.MeshPhysicalMaterial({ map: mapa, bumpMap: relieve, bumpScale: 3, roughness: .38, clearcoat: .7, clearcoatRoughness: .25 });
   const crema = detallar(new THREE.MeshStandardMaterial({ color: 0xd9cc93, roughness: .55 }), { escala: 6, color2: 0xb9a86c });
   const piel = detallar(new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .45, clearcoat: .4 }), { escala: 1, decl: GLSL_ESCAMAS, extra: 'float es=escama(vObj*15.);diffuseColor.rgb*=.5+.5*smoothstep(.0,.13,es);diffuseColor.rgb+=vec3(.05,.05,.02)*smoothstep(.25,.6,es);' });
@@ -161,8 +163,8 @@ function moldeTortuga(THREE) {
   const cabeza = mallaSDF(fc, [-.2, -.22, -.22], [.72, .26, .22], .017, (x, y, z) => { const c = oscuro.clone().lerp(claro, suave(.06, -.06, y - (x - .3) * .02)); if (x > .56) c.lerp(pico, suave(.56, .62, x)); const boca = Math.abs(y - (.025 - (x - .5) * .05)); if (x > .46 && boca < .012) c.multiplyScalar(.3); return c; });
   const ojo = new THREE.MeshPhysicalMaterial({ color: 0x07090a, roughness: .04, clearcoat: 1 }), parpado = new THREE.MeshStandardMaterial({ color: 0x2f3822, roughness: .5 }), chispa = new THREE.MeshBasicMaterial({ color: 0xcfe2ff });
   // Aletas: remos con borde de ataque curvo y uñita
-  const aleta = (largo, ancho, barrido) => {
-    const cara = s => superficie(THREE, 22, 10, (u, v) => {
+  const aleta = (largo, ancho, barrido, nu = 22, nv = 10) => {
+    const cara = s => superficie(THREE, nu, nv, (u, v) => {
       const w = ancho * Math.sin(Math.PI * (.2 + u * .79)) ** .7 * (1 - u * .25), a = 2 * v - 1, x = -barrido * u * u + a * w * .5, z = u * largo;
       const t = .055 * (1 - u * .72) * Math.sqrt(Math.max(0, 1 - a * a)) * (1 + .5 * Math.max(0, a));
       const c = s > 0 ? oscuro.clone().lerp(claro, suave(.6, 1, Math.abs(a)) * .55) : claro.clone().multiplyScalar(1.05);
@@ -170,8 +172,8 @@ function moldeTortuga(THREE) {
     }, { invertir: s > 0 });
     const g = unirColor(THREE, [cara(1), cara(-1)]); return g;
   };
-  const delantera = aleta(1.02, .36, .48), trasera = aleta(.5, .32, .14);
-  return { cupula, vientre, caparazon, crema, piel, cabeza, ojo, parpado, chispa, delantera, trasera };
+  const delantera = aleta(1.02, .36, .48), trasera = aleta(.5, .32, .14), delanteraB = aleta(1.02, .36, .48, 8, 4), traseraB = aleta(.5, .32, .14, 6, 4);
+  return { cupulaB, vientreB, delanteraB, traseraB, cupula, vientre, caparazon, crema, piel, cabeza, ojo, parpado, chispa, delantera, trasera };
 }
 function unirColor(THREE, geos) {
   const P = [], N = [], C = [], I = []; let base = 0;
@@ -225,7 +227,7 @@ function dioramaPlaya({ THREE }) {
     float gr=vnoise(vObj*38.);diffuseColor.rgb*=.86+.28*gr;diffuseColor.rgb+=vec3(.5)*step(.86,vnoise(vObj*61.))*.14;
     float moj=smoothstep(-.12,-.3,vObj.y+fbm(vObj*1.3)*.08);diffuseColor.rgb*=mix(1.,.5,moj);` });
   const hazArena = corte => {
-    const g = new THREE.PlaneGeometry(44, 24, 330, 220).rotateX(-Math.PI / 2).translate(0, 0, 2), p = g.attributes.position;
+    const g = new THREE.PlaneGeometry(44, 24, 260, 180).rotateX(-Math.PI / 2).translate(0, 0, 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { let x = p.getX(i), z = p.getZ(i), y = altura(x, z);
       const dx = x - NIDO[0], dz = z - NIDO[1];
       if (corte) { if (Math.abs(dx) < 1.5 && dz > .02 && dz < 2.3) y = -1.75 + fbm(x * 3, z * 3) * .06; }
@@ -253,7 +255,7 @@ function dioramaPlaya({ THREE }) {
   const huevoMat = new THREE.MeshPhysicalMaterial({ color: 0xf7e9c8, roughness: .5, clearcoat: .5, emissive: 0x7a5f3a, emissiveIntensity: .32 });
   const puestos = []; const y0 = pared.position.y;
   for (let fila = 0; fila < 7; fila++) { const y = -1.22 + fila * .13, medio = [.24, .4, .48, .48, .42, .3, .16][fila]; const n = Math.floor(medio * 2 / .152) + 1; for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) puestos.push([NIDO[0] - medio + i * medio * 2 / Math.max(1, n - 1) + k * .06 + (R() - .5) * .03, y0 + y + k * .04 + (R() - .5) * .025, NIDO[1] + .23 + k * .13]); }
-  const huevos = instancias(new THREE.SphereGeometry(.082, 16, 12), huevoMat, puestos.length, (i, m) => m.copy(matriz(...puestos[i]))); huevos.frustumCulled = false; grupo.add(huevos);
+  const huevos = instancias(new THREE.SphereGeometry(.082, 12, 9), huevoMat, puestos.length, (i, m) => m.copy(matriz(...puestos[i]))); huevos.frustumCulled = false; grupo.add(huevos);
   const cascarones = instancias(new THREE.SphereGeometry(.082, 14, 8, 0, Math.PI * 2, Math.PI * .45, Math.PI * .55), new THREE.MeshStandardMaterial({ color: 0xcfc6ae, roughness: .6, side: THREE.DoubleSide }), 34, (i, m) => m.copy(matriz(NIDO[0] + (R() - .5) * 1.0, y0 - 1.32 + R() * R() * .22, NIDO[1] + .22 + R() * .2, (R() - .5) * 2.4, R() * 6, (R() - .5) * 2.4, 1, .75, 1))); grupo.add(cascarones);
 
   // ——— Termómetro de arena ———
@@ -330,10 +332,10 @@ function dioramaPlaya({ THREE }) {
 
   // ——— Crías: cuerpo unido + cuatro aletas instanciadas ———
   const N = 40, negro = 0x39433f;
-  const geoCria = unir([{ geo: M.cupula, color: negro }, { geo: M.vientre, color: 0x59625a }, { geo: new THREE.SphereGeometry(.24, 16, 12), m: matriz(.88, .1, 0, 0, 0, 0, 1.15, .82, .88), color: negro }, { geo: new THREE.SphereGeometry(.055, 8, 6), m: matriz(1.06, .19, .16), color: 0x000000 }, { geo: new THREE.SphereGeometry(.055, 8, 6), m: matriz(1.06, .19, -.16), color: 0x000000 }]);
+  const geoCria = unir([{ geo: M.cupulaB, color: negro }, { geo: M.vientreB, color: 0x59625a }, { geo: new THREE.SphereGeometry(.24, 10, 8), m: matriz(.88, .1, 0, 0, 0, 0, 1.15, .82, .88), color: negro }, { geo: new THREE.SphereGeometry(.055, 6, 4), m: matriz(1.06, .19, .16), color: 0x000000 }, { geo: new THREE.SphereGeometry(.055, 6, 4), m: matriz(1.06, .19, -.16), color: 0x000000 }]);
   const matCria = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .5, clearcoat: .45, side: THREE.DoubleSide, emissive: 0x141c20, emissiveIntensity: .6 });
   const cuerpos = instancias(geoCria, matCria, N, (i, m) => m.copy(matriz(0, -9, 0))); cuerpos.frustumCulled = false; grupo.add(cuerpos);
-  const remos = [1, -1, 1, -1].map((s, k) => { const im = instancias(k < 2 ? M.delantera : M.trasera, matCria, N, (i, m) => m.copy(matriz(0, -9, 0))); im.frustumCulled = false; grupo.add(im); return im; });
+  const remos = [1, -1, 1, -1].map((s, k) => { const im = instancias(k < 2 ? M.delanteraB : M.traseraB, matCria, N, (i, m) => m.copy(matriz(0, -9, 0))); im.frustumCulled = false; grupo.add(im); return im; });
   const crias = Array.from({ length: N }, (_, i) => ({ d: i < 5 ? R() * .08 : .06 + R() * .39, x: (R() - .5) * 1.25, z: (R() - .5) * 1.1, fin: -4.6 - R() * 1.2, xf: (R() - .5) * 4.2 - .6, f: R() * 7, confunde: ((i * 7) % N) / N >= .35, e: .2 + R() * .025 }));
   const mT = new THREE.Matrix4(), mA = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = V(THREE), esc_ = V(THREE), eul = new THREE.Euler();
   const ruta = (c, u, luces) => {
@@ -367,7 +369,7 @@ function dioramaPlaya({ THREE }) {
     grupo, toques,
     luz: { sol: 0xa9c6ff, fuerza: 2.5, dir: [-.55, .75, -.15], cielo: 0x6f93c8, suelo: 0x2a2018, hemi: 1.05, envI: .6, fondo: 0x050b18, tinte: [.96, 1, 1.07], exp: 1.08, niebla: [0x0a1830, 30, 190],
       entorno: { arriba: 0x2a4878, abajo: 0x1c1814, luces: [[-8, 6, -16, 5, 5, 0xcfe0ff, 5], [10, 3, 6, 6, 3, 0xffc890, .8], [-3, 8, 12, 12, 5, 0x9fb6d8, 1.8], [10, 5, 5, 5, 6, 0x88a8e0, 1.4]], fuerza: .8 } },
-    camaras: { inicio: { pos: [.8, 3, 7.7], mira: [0, .15, -.3], fov: 43 }, huevo: { pos: [.2, 2, 5.4], mira: [.08, -.62, 1.35], fov: 36 }, cria: { pos: [1.9, 1.25, 2.5], mira: [-.25, -.1, -1.15], fov: 40 }, adulto: { pos: [-2.3, 1.45, 2.4], mira: [-.9, .05, -.4], fov: 37 } },
+    camaras: { inicio: { pos: [.8, 3, 7.7], mira: [0, .15, -.3], fov: 43, ampMax: 2.2 }, huevo: { pos: [.2, 2, 5.4], mira: [.08, -.62, 1.35], fov: 36 }, cria: { pos: [1.9, 1.25, 2.5], mira: [-.25, -.1, -1.15], fov: 40 }, adulto: { pos: [-2.3, 1.45, 2.4], mira: [-.9, .05, -.4], fov: 37 }, cuidado: { pos: [.4, 2.5, 7], mira: [1.7, .3, -.6], fov: 42, ampMax: 2 } },
     tiempos: { huevo: .24, cria: .55, adulto: .95 }, visibles: { huevo: [0, 1], cria: [2], adulto: [0, 4] },
     puntos: {
       huevo: () => [.35, pared.position.y - .55, NIDO[1] + .2], cria: () => estadoT.i === 3 ? [joven.position.x, joven.position.y + .35, joven.position.z] : [-.6, .25, -1.9],
@@ -513,7 +515,7 @@ function dioramaMariposa({ THREE }) {
   return {
     grupo, toques,
     luz: { sol: 0xfff0d0, fuerza: 2.5, dir: [.4, .8, .5], cielo: 0xd8f0ff, suelo: 0x304a18, hemi: .9, envI: .7, fondo: 0x14301a, tinte: [1.03, 1, .96], exp: 1, entorno: { arriba: 0xbfe0ff, abajo: 0x2a4a1a, luces: [[5, 8, 6, 6, 6, 0xfff2d8, 3], [-8, 3, 2, 3, 6, 0xc8f0a0, 1.5]], fuerza: .8 } },
-    camaras: { inicio: { pos: [.3, 2.2, 6.4], mira: [0, .85, 0], fov: 40 }, huevo: { pos: [.35, 1.05, 2.1], mira: [0, sobre(0, .25) + .14, .25], fov: 36 }, cria: { pos: [.5, 1.5, 3.6], mira: [0, .25, .1], fov: 38 }, adulto: { pos: [.3, 2.7, 3.9], mira: [0, 1.05, 0], fov: 40 } },
+    camaras: { inicio: { pos: [.3, 2.2, 6.2], mira: [0, .85, 0], fov: 40, ampMax: 2 }, huevo: { pos: [.35, 1.05, 2.1], mira: [0, sobre(0, .25) + .14, .25], fov: 36 }, cria: { pos: [.5, 1.5, 3.6], mira: [0, .25, .1], fov: 38 }, adulto: { pos: [.3, 2.7, 3.9], mira: [0, 1.05, 0], fov: 40 }, cuidado: { pos: [.9, 1.9, 3.8], mira: [0, .35, .15], fov: 38 } },
     tiempos: { huevo: .07, cria: .4, adulto: .9 }, visibles: { huevo: [0], cria: [1, 2], adulto: [3] },
     puntos: { huevo: () => [0, huevo.position.y + .22, .25], cria: () => e.i === 2 ? [.22, 1.6, .1] : [segs[11].position.x, segs[11].position.y + .35, segs[11].position.z], adulto: () => [adulta.position.x, adulta.position.y + .5, adulta.position.z], cuidado: () => [1.5, .15, .4] },
     suelo: () => -2,
@@ -644,7 +646,7 @@ function dioramaRana({ THREE }) {
   return {
     grupo, toques,
     luz: { sol: 0xe8f4ff, fuerza: 2.3, dir: [.3, .85, .45], cielo: 0xc0e8ff, suelo: 0x243a14, hemi: .9, envI: .8, fondo: 0x0a2018, tinte: [.99, 1.01, 1], exp: 1.02, entorno: { arriba: 0x9fd0e8, abajo: 0x1a3418, luces: [[4, 8, 5, 5, 5, 0xffffff, 3.5], [-6, 5, -5, 6, 3, 0xa8e8c0, 2]], fuerza: .8 } },
-    camaras: { inicio: { pos: [.4, 3, 6.2], mira: [0, .5, .15], fov: 40 }, huevo: { pos: [-.1, 2.5, 2.2], mira: [-.25, HY + .05, .18], fov: 36 }, cria: { pos: [.4, 2.3, 3.6], mira: [.15, -.15, .65], fov: 36 }, adulto: { pos: [.9, HY + .95, 3], mira: [-.05, HY + .32, .15], fov: 36 } },
+    camaras: { inicio: { pos: [.3, 2.8, 5.3], mira: [0, .5, .15], fov: 40, ampMax: 2 }, huevo: { pos: [-.1, 2.5, 2.2], mira: [-.25, HY + .05, .18], fov: 36 }, cria: { pos: [.4, 2.3, 3.6], mira: [.15, -.15, .65], fov: 36 }, adulto: { pos: [.9, HY + .95, 3], mira: [-.05, HY + .32, .15], fov: 36 }, cuidado: { pos: [.2, 2.7, 4.2], mira: [-.4, .8, .1], fov: 38 } },
     tiempos: { huevo: .1, cria: .38, adulto: .9 }, visibles: { huevo: [0], cria: [1, 2], adulto: [3] },
     puntos: { huevo: () => [-.25, HY + .25, .18], cria: () => e.i === 2 ? [.1, .55, .75] : [renas[0].position.x, .15, renas[0].position.z], adulto: () => [-.1, HY + .9, .15], cuidado: () => [-1.4, HY + .15, -.1] },
     suelo: () => .35,
@@ -738,7 +740,7 @@ function dioramaMono({ THREE }) {
   return {
     grupo, toques,
     luz: { sol: 0xffd9a0, fuerza: 2.8, dir: [-.4, .65, .65], cielo: 0xfff0d0, suelo: 0x33501c, hemi: 1, envI: .6, fondo: 0x2a4418, tinte: [1.04, 1, .95], exp: 1.04, entorno: { arriba: 0xffe8c0, abajo: 0x2c4418, luces: [[-6, 7, 6, 5, 5, 0xffd9a0, 3], [7, 3, -6, 4, 6, 0xfff0b0, 3]], fuerza: .8 } },
-    camaras: { inicio: { pos: [.5, 1.35, 5.8], mira: [0, .6, 0], fov: 38 }, huevo: { pos: [.5, 1.05, 3.4], mira: [0, .68, .1], fov: 36 }, cria: { pos: [.45, 1.15, 2.9], mira: [0, .82, .1], fov: 36 }, adulto: { pos: [.4, 1.25, 4.6], mira: [0, .66, 0], fov: 38 } },
+    camaras: { inicio: { pos: [.4, 1.3, 5.1], mira: [0, .65, 0], fov: 38, ampMax: 2 }, huevo: { pos: [.5, 1.05, 3.4], mira: [0, .68, .1], fov: 36 }, cria: { pos: [.45, 1.15, 2.9], mira: [0, .82, .1], fov: 36 }, adulto: { pos: [.4, 1.25, 4.6], mira: [0, .66, 0], fov: 38 }, cuidado: { pos: [-.5, 1.25, 3.5], mira: [0, .78, 0], fov: 38 } },
     tiempos: { huevo: .15, cria: .42, adulto: .9 }, visibles: { huevo: [0], cria: [1, 2], adulto: [3] },
     puntos: {
       huevo: () => [0, .55, .55], cria: () => e.i === 0 ? [.3, 1.35, .2] : bebe.getWorldPosition(W).add({ x: 0, y: .75, z: .15 }).toArray(),

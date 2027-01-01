@@ -5,7 +5,7 @@ const con = (id, F) => aplicar(muestraNueva(id), F);
 test('orden de estiramiento a 30 N: hule > arcilla > algodón > madera > vidrio > acero', () => {
   const a = ['hule', 'arcilla', 'algodon', 'madera', 'vidrio', 'acero'].map(id => alargamiento(con(id, 30)));
   for (let i = 1; i < a.length; i++) assert.ok(a[i - 1] > a[i], a.join(' '));
-  assert.ok(a[0] > 70); assert.ok(a[5] < .5);
+  assert.ok(a[0] > 60); assert.ok(a[5] < .5);
 });
 test('el hule se estira mucho y regresa a su forma', () => {
   const m = con('hule', 70), s = soltar(m); assert.ok(alargamiento(m) > 150); assert.equal(alargamiento(s), 0); assert.ok(!deformado(s) && !s.roto);

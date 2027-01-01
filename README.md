@@ -1,6 +1,6 @@
 # Istmo · Laboratorio vivo de ciencias
 
-Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 40 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
+Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 47 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
 
 > Proyecto independiente. No es un producto oficial de MEDUCA ni cuenta con su aval.
 
@@ -25,6 +25,8 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | La roca que nunca descansa | Ciclo de las rocas |
 | | Nacer del polvo | Momento angular y línea de hielo |
 | | La Tierra con fiebre | Balance de energía y forzamiento del CO₂ |
+| | La carrera al mar | Ciclos de vida; sexo de las crías según la temperatura |
+| | Antes de la primera célula | Acumulación de aminoácidos y vesículas |
 | Biología | Dentro de una célula | Ósmosis (Boyle–van't Hoff) |
 | | La letra que cambia una vida | Transcripción, traducción y mutaciones del gen HBB |
 | | Cien mil latidos al día | Ciclo, gasto cardíaco y electrocardiograma |
@@ -40,6 +42,10 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | El árbol de todos | Linajes en el tiempo |
 | | Escribir en el ADN | Corte, unión y cultivo recombinante |
 | | Cuarenta semanas | Divisiones y crecimiento por semana |
+| | Mensajes en la sangre | Glucosa, insulina y otras hormonas |
+| | Conocer para cuidar | Ciclo menstrual y prevención del VIH |
+| | Ciudades de células | Aumento, enfoque y tinción |
+| | Cuarenta y seis piezas | Cariotipos y no disyunción |
 | Química | Laboratorio de moléculas | Balance de átomos, reactivo limitante y entalpía |
 | | Constructor de átomos | Configuración electrónica y densidad radial |
 | | Sólido, líquido, gas | Dinámica molecular de 200 átomos de argón |
@@ -48,6 +54,7 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | El nombre de las cosas | Cargas, fórmulas y nombres |
 | | El gran constructor | Geometría y fórmulas orgánicas |
 | | Una reacción que va y viene | Kc, cinética y Le Châtelier |
+| | Toca, estira, alumbra | Elasticidad, rotura y propiedades ópticas |
 | Física | El tiro libre imposible | Impulso, arrastre y efecto Magnus |
 | | El idioma de las ondas | Ecuación de onda resuelta en la GPU |
 | | El camino de los electrones | Análisis nodal, Ohm y Kirchhoff |
@@ -80,9 +87,11 @@ npm test
 
 Edita el campo `voz` en `js/datos/lecciones.js` y vuelve a generar solo lo que cambió. Las instrucciones están al inicio de `herramientas/voces.py`. En una copia recién clonada, recupera antes los clips con `node herramientas/empaquetar.mjs --abrir`.
 
-## Lo que todavía no cubre
+## Alcance y límites
 
-La sección de currículo señala los temas que aún no tienen mundo propio, y muestra cuántos lleva cubiertos cada grado. Los programas enlazados son de 2013–2014. Conviene confirmar con MEDUCA si hay una versión vigente posterior antes de usarlos para planificar.
+Cada tema de la sección «Ver por grado» tiene al menos un mundo relacionado. Eso no significa que el mundo agote el tema: cubre la idea central, y la planificación sigue siendo del docente. Los programas enlazados son de 2013–2014; conviene confirmar con MEDUCA si hay una versión vigente posterior.
+
+El contenido no ha sido revisado por docentes ni por personal de salud. Antes de usar los mundos sobre pubertad, sistema reproductor, prevención y embarazo, revísalos con orientación escolar e informa a las familias.
 
 ## Créditos y licencias
 
