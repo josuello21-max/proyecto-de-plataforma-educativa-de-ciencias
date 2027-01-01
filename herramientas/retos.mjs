@@ -3,6 +3,18 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'fosiles-primaria-0': [['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], 3], 'fosiles-primaria-2': [['profundidad', 2], 1, ['armar', 1], 3], 'fosiles-premedia-0': [['profundidad', 4], 2],
+  'manglar-primaria-0': [['marea', .9], 1], 'manglar-primaria-2': [['tormenta', 1], 9, ['tala', 1], ['tormenta', 1], 9], 'manglar-premedia-1': [['tala', .7], 1], 'manglar-premedia-2': [['tormenta', 1], 9],
+  'plato-primaria-0': [['arroz', 1], ['pollo', 1], ['ensalada', 1], 2], 'plato-primaria-1': [['agua', 1], ['fruta', 1], 2], 'plato-primaria-2': [['agua', 1], ['agua', 1], 1],
+  'reciclaje-primaria-0': null, 'reciclaje-primaria-1': [['anios', 150], 1],
+  'estrellas-premedia-0': [['tiempo', .3], 2], 'estrellas-premedia-1': [['masa', 20], 2], 'estrellas-media-0': [['masa', 10], 2], 'estrellas-media-1': [['explotar', 1], 3], 'estrellas-media-2': [['masa', 30], ['tiempo', 1], 3],
+  'relatividad-media-0': [['v', .9], 1], 'relatividad-media-1': [['viajar', 1], 20], 'relatividad-media-2': [['dist', 1.6], 2],
+  'microbios-primaria-2': [['jabon', true], ['segundos', 30], ['lavar', 1], 10], 'microbios-premedia-1': [['horas', 14], 1], 'microbios-premedia-2': [['antibiotico', true], ['horas', 24], 2],
+  'sismo-premedia-0': [['iniciar', 1], 40], 'sismo-premedia-1': [['dist', 140], 1], 'sismo-premedia-2': [['suelo', 'roca'], ['refuerzo', true], ['altura', 12], ['iniciar', 1], 40],
+  'choques-premedia-0': [['lanzar', 1], 6], 'choques-premedia-1': [['casco', true], ['lanzar', 1], 6], 'choques-media-0': [['lanzar', 1], 6], 'choques-media-1': [['e', 0], ['lanzar', 1], 6],
+  'motor-media-0': [['rpm', 3000], 7], 'motor-media-1': [['Tc', 800], 1], 'motor-media-2': [['modo', 'refrigerador'], 1],
+  'fotoelectrico-media-0': [['lambda', 450], 1], 'fotoelectrico-media-1': [['lambda', 260], 1], 'fotoelectrico-media-2': [['freno', 1.9], 2],
+  'polimeros-media-0': [['n', 24], 2], 'polimeros-media-1': [['T', 190], 2], 'polimeros-media-2': [['entrecruzar', .3], 1],
   'fotosintesis-primaria-1': [['luz', 0], 3], 'fotosintesis-primaria-2': [['agua', .1], 2], 'fotosintesis-media-0': [['co2', 1200], ['luz', .3], 2], 'fotosintesis-media-1': [['color', 'verde'], 1],
   'arrecife-primaria-2': [['T', 32], ['dias', 25], 2], 'arrecife-media-0': [['T', 32], ['dias', 25], 2], 'arrecife-media-1': [['peces', .1], ['dias', 90], 2],
   'pila-premedia-1': [['puente', true], ['cerrar', true], 1], 'pila-premedia-2': [['pintura', true], 1], 'pila-media-0': [['tiempo', 40], 1], 'pila-media-1': [['anodo', 'Mg'], 1], 'pila-media-2': [['anodo', 'Cu'], ['catodo', 'Zn'], 1],

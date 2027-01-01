@@ -61,7 +61,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   palma(-6.4, -2.9, 3.9, .9); palma(-7.6, -2.2, 3, -.5); palma(6.4, -3, 4.1, -.9); palma(PX + 6.2, -2.4, 4, -1.2); palma(CX - 4.4, -2.4, 4.3, .8);
 
   // ——— Etiquetas ———
-  const etiqueta = (txt, { alto = .25, color = '#fff', fondo = 'rgba(12,30,40,.84)', padre = escena } = {}) => { const t = lienzo(640, 112, () => { }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(alto * 5.714, alto, 1); s.renderOrder = 12; padre.add(s); let antes; s.escribe = (x, col = color, fo = fondo) => { if (x + col + fo === antes) return; antes = x + col + fo; const { g } = t.userData; g.clearRect(0, 0, 640, 112); g.font = '800 58px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = Math.min(636, g.measureText(x).width + 60); g.fillStyle = fo; g.beginPath(); g.roundRect(320 - w / 2, 10, w, 92, 46); g.fill(); g.fillStyle = col; g.fillText(x, 320, 59, w - 40); t.needsUpdate = true; }; s.escribe(txt); return s; };
+  const etiqueta = (txt, { alto = .25, color = '#fff', fondo = 'rgba(12,30,40,.84)', padre = escena } = {}) => { const t = lienzo(1024, 112, () => { }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(alto * 9.143, alto, 1); s.renderOrder = 12; padre.add(s); let antes; s.escribe = (x, col = color, fo = fondo) => { if (x + col + fo === antes) return; antes = x + col + fo; const { g } = t.userData; g.clearRect(0, 0, 1024, 112); g.font = '800 58px Figtree, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = Math.min(1020, g.measureText(x).width + 60); g.fillStyle = fo; g.beginPath(); g.roundRect(512 - w / 2, 10, w, 92, 46); g.fill(); g.fillStyle = col; g.fillText(x, 512, 59, w - 40); t.needsUpdate = true; }; s.escribe(txt); return s; };
 
   // ————————————————— Contenedores —————————————————
   const icono = (g, tipo) => {
@@ -142,7 +142,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const estallar = (x, y, z, ok) => { const a = chispaG.attributes.position, c = chispaG.attributes.color, q = new THREE.Color(); vel.forEach((v, i) => { const t = R() * 6.28, s = .4 + R() * 1.4; a.setXYZ(i, x, y, z); v.set(Math.cos(t) * s, 1 + R() * 2.4, Math.sin(t) * s * .6); ok ? q.setHSL(R(), .9, .55) : q.setHSL(.07 * R(), .5, .22); c.setXYZ(i, q.r, q.g, q.b); }); c.needsUpdate = true; tChispa = 1.2; chispas.visible = true; };
 
   const EXPLICA = { papel: 'El papel y el cartón, si están limpios y secos, se reciclan.', 'plástico': 'El plástico va aparte: tarda muchísimo en degradarse.', vidrio: 'El vidrio se puede reciclar una y otra vez.', 'orgánico': 'Los restos de comida pueden volverse abono.', resto: 'Esto no se puede reciclar fácil: va al resto. Mejor usar menos.' };
-  let dichoColor = false;
+  let dichoColor = false, espera = 0;
   const lanzar = (p, tipo, desde) => {
     const b = bote(tipo); p.estado = 'vuela'; p.t = 0; p.de.copy(desde ?? p.g.position); p.a = b; audio.efecto('toque');
     const o = OBJETOS[p.id], r = anotar(m, p.id, tipo, val.compost); p.ok = r.ok; p.recupera = r.recupera; marcaTxt(); ultimo = { id: p.id, ...r };
@@ -150,11 +150,11 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   let ultimo = null;
   const aterrizar = p => {
     const b = p.a, o = OBJETOS[p.id]; p.estado = 'dentro'; p.g.visible = false; b.golpe = .5; b.n++; estallar(b.x, 1.6, BZ + .1, p.ok);
-    eVerdicto.position.set(b.x, 2.25, BZ + .2); eVerdicto.visible = true; tVerdicto = 2.2;
+    eVerdicto.position.set(lim(b.x, -2.3, 2.3), 2.25, BZ + .2); eVerdicto.visible = true; tVerdicto = 2.2;
     if (p.ok) { eVerdicto.escribe(`✔ ¡Bien! ${o.n}`, '#fff', 'rgba(24,130,60,.95)'); audio.efecto(m.racha % 3 === 0 ? 'logro' : 'enlace'); if (o.va === 'orgánico' && !val.compost) avisar('Sin compostera, lo orgánico termina en el relleno. ¡Actívala!', 5); else if (m.aciertos === 1) avisar(`${EXPLICA[o.va]}`, 5); }
     else { b.mal = .6; eVerdicto.escribe(`✘ Va en ${NOMBRE[o.va]}`, '#fff', 'rgba(170,45,30,.95)'); audio.efecto('error'); avisar(`${o.n}: va en ${o.va}. ${EXPLICA[o.va]} Mezclado, se ensucia y termina en el relleno.`, 6); }
     if (!dichoColor && m.aciertos + m.errores === 3) { dichoColor = true; avisar('Los colores de los contenedores cambian según el lugar: lee siempre el letrero.', 5); }
-    if (!actual()) setTimeout(() => { if (!actual()) oleadaNueva(); }, 900);
+    if (!actual()) espera = .9;
   };
   const oleadaNueva = () => { nuevaOleada(true); audio.efecto('burbuja'); avisar('¡La marea trajo más basura! Sigue limpiando la playa.', 4); };
 
@@ -171,7 +171,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const sitios = Array.from({ length: 70 }, () => [R() * 6.283, Math.sqrt(R()), R() * 6, R() * 6, .6 + R() * .9]);
     const tierra = pon(arenaMonto, detallar(std(0x4a2f18, { roughness: 1 }), { escala: 9, relieve: .03, color2: 0x2c1a0c, contraste: 1.4 }), 0, 0, 0, g);
     const brote = grupo(0, 0, 0, g); pon(new THREE.CylinderGeometry(.012, .018, .22, 8), std(0x4c8a2a), 0, .11, 0, brote); for (const s of [-1, 1]) { const h = pon(new THREE.SphereGeometry(.09, 12, 8), std(0x66b034), s * .08, .23, 0, brote); h.scale.set(1, .2, .55); h.rotation.z = s * .35; }
-    const n = etiqueta(OBJETOS[id].n, { alto: .18 }); n.position.set(x, .06, z + .62); const d = etiqueta(OBJETOS[id].dura, { alto: .18, color: '#ffe9a8' }); d.position.set(x, 1.02 + (i % 2) * .32, z);
+    const n = etiqueta(OBJETOS[id].n, { alto: .18 }); n.position.set(x, .06, z + .62); const d = etiqueta(OBJETOS[id].dura, { alto: .2, color: '#ffe9a8' }); d.position.set(x, 1.02 + (i % 2) * .32, z);
     return { id, obj, mats, trozos, sitios, tierra, brote, organico, dura: d, g };
   });
   // Árbol que crece para notar el paso de los años
@@ -181,7 +181,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const envejecer = () => {
     const a = val.anios; eTiempo.escribe(a < .05 ? 'Hoy' : a < 1 ? `Pasaron ${Math.round(a * 12)} ${Math.round(a * 12) === 1 ? 'mes' : 'meses'}` : `Pasaron ${fmt(a, 0)} ${a < 1.5 ? 'año' : 'años'}`);
     const gen = Math.floor(a / 25); eGen.visible = gen >= 1; eGen.escribe(`≈ ${gen} ${gen === 1 ? 'generación' : 'generaciones'} de tu familia`);
-    arbol.scale.setScalar(.28 + .9 * suave(0, 1, Math.sqrt(Math.min(a, 80) / 80)));
+    arbol.scale.setScalar(.28 + .62 * suave(0, 1, Math.sqrt(Math.min(a, 80) / 80)));
     for (const q of muestras) {
       const f = degradacion(q.id, a), plast = !q.organico && q.id !== 'vidrio';
       q.obj.visible = f < .995; const ancho = 1.15 * (1 - f * (q.organico ? .55 : .5)), alto = 1.15 * (1 - f * (q.organico ? .82 : .65)); q.obj.scale.set(ancho, alto, ancho); if (q.id === 'vidrio') q.obj.scale.setScalar(1.15);
@@ -190,7 +190,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       q.brote.visible = q.organico && f >= .995; q.brote.scale.setScalar(.7 + .6 * suave(.2, 3, a));
       const n = plast ? Math.round(70 * Math.min(1, f * 1.3)) : 0, mm = new THREE.Matrix4();
       q.sitios.forEach(([t, r, rx, rz, s], i) => { mm.copy(i < n ? matriz(Math.cos(t) * r * (.25 + .42 * f), .02 + (1 - r) * .05 * (1 - f), Math.sin(t) * r * (.25 + .42 * f), rx, t, rz, s * (.6 + .4 * f)) : matriz(0, -99, 0)); q.trozos.setMatrixAt(i, mm); }); q.trozos.instanceMatrix.needsUpdate = true;
-      const c = certeza(q.id, a); q.dura.escribe(a === 0 ? OBJETOS[q.id].dura : c === 'entero' ? 'Aún está aquí' : c === 'degradado' ? (q.organico ? '¡Ya es tierra!' : 'Solo pedacitos') : 'Quizás ya se degradó', a === 0 ? '#ffe9a8' : c === 'degradado' && q.organico ? '#b8f08a' : c === 'degradado' ? '#ffc9a0' : '#fff');
+      const c = certeza(q.id, a); q.dura.escribe(a === 0 ? OBJETOS[q.id].dura : c === 'entero' ? 'Aún está aquí' : c === 'degradado' ? (q.organico ? '¡Ya es tierra!' : 'Solo pedacitos') : plast && f > .9 ? 'Quizás ya son pedacitos' : q.organico ? 'Descomponiéndose' : 'Quizás a medio camino', a === 0 ? '#ffe9a8' : c === 'degradado' && q.organico ? '#b8f08a' : c === 'degradado' ? '#ffc9a0' : '#fff');
     }
   };
 
@@ -234,7 +234,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   envejecer();
 
   // ——— Cámaras ———
-  const camaras = { inicio: { pos: [0, 4.3, 6.9], mira: [0, .5, .15], fov: 43, ampMax: 2.2 }, contenedores: { pos: [0, 3.2, 5], mira: [0, .95, BZ], fov: 40, ampMax: 2.3 }, playa: { pos: [PX + .2, 3.1, 5.9], mira: [PX + .2, .65, -1.35], fov: 44, ampMax: 2.3 }, compost: { pos: [CX, 2.3, 5], mira: [CX, 1.05, -.4], fov: 40, ampMax: 2 } };
+  const camaras = { inicio: { pos: [0, 4.3, 6.9], mira: [0, .5, .15], get fov() { return esc.w < esc.h ? 57 : 43; }, ampMax: 2.2 }, contenedores: { pos: [0, 3.5, 5.7], mira: [0, .95, BZ], fov: 40, ampMax: 2.3 }, playa: { pos: [PX + .2, 3.1, 5.9], mira: [PX + .2, .65, -1.35], fov: 44, ampMax: 2.3 }, compost: { pos: [CX, 2.3, 5], mira: [CX, 1.05, -.4], fov: 40, ampMax: 2 } };
   const zonaDe = c => c === camaras.playa ? PX : c === camaras.compost ? CX : 0;
   const irA = n => { if (esc.toma !== camaras[n]) esc.ir(camaras[n]); };
   const enCasa = () => { if (zonaDe(esc.toma) !== 0) esc.ir(camaras.inicio); };
@@ -310,6 +310,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     alIr(c) { const x = c === 'playa' ? PX : c === 'compost' ? CX : 0; if (x !== zona) { zona = x; enfoca(x); } },
     sueloCamara: () => .6,
     tick(dt, t) {
+      if (espera > 0 && (espera -= dt) <= 0 && !actual()) oleadaNueva();
       tiempo.value = t; mot.userData.u.t.value = t; vapor.userData.u.t.value = t * 1.5;
       const q = esc.quieto ? 0 : 1;
       copas.forEach((c, i) => { c.rotation.z = Math.sin(t * .9 + i) * .035 * q; c.rotation.x = Math.sin(t * .7 + i * 2) * .03 * q; });
@@ -332,7 +333,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
         const marcado = enMano ? drag.apunta?.b === b && drag.apunta.d < 1.05 : val.contenedor === b.tipo;
         b.aro.visible = marcado; b.aro.material.opacity = .65 + Math.sin(t * 5) * .3 * q; const e = enMano && marcado ? 1.07 : 1; b.g.scale.lerp(V(e, e, e), 1 - Math.exp(-dt * 12));
       }
-      if (tVerdicto > 0) { tVerdicto -= dt; const k = lim((2.2 - tVerdicto) * 6, 0, 1); eVerdicto.scale.set(.44 * 5.714 * k, .44 * k, 1); eVerdicto.position.y = 2.2 + (2.2 - tVerdicto) * .12; if (tVerdicto <= 0) eVerdicto.visible = false; }
+      if (tVerdicto > 0) { tVerdicto -= dt; const k = lim((2.2 - tVerdicto) * 6, 0, 1); eVerdicto.scale.set(.44 * 9.143 * k, .44 * k, 1); eVerdicto.position.y = 2.2 + (2.2 - tVerdicto) * .12; if (tVerdicto <= 0) eVerdicto.visible = false; }
       if (tChispa > 0) { tChispa -= dt; const a = chispaG.attributes.position; vel.forEach((v, i) => { v.y -= 5 * dt; a.setXYZ(i, a.getX(i) + v.x * dt, a.getY(i) + v.y * dt, a.getZ(i) + v.z * dt); }); a.needsUpdate = true; chispas.material.opacity = lim(tChispa * 1.5, 0, 1); chispas.visible = tChispa > 0; }
       // tortuga nadando cerca de la orilla; confunde las bolsas con medusas
       const w = t * .22 * (q || .001), tx = PX - 1.2 + Math.sin(w) * 3.2, tz = -4.85 + Math.cos(w * 2) * .35;

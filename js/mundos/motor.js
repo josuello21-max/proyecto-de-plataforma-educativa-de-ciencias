@@ -104,8 +104,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   pon(new THREE.CylinderGeometry(.21, .21, .3, 28).rotateX(Math.PI / 2), acero, 0, 0, -.1, ciguenal); pon(new THREE.CylinderGeometry(.13, .13, 1.4, 20).rotateX(Math.PI / 2), aceroO, 0, 0, -.75, ciguenal);
   pon(new THREE.BoxGeometry(.05, .28, .02), negro, 0, -.06, .055, ciguenal);
   const volante = grupo(0, CY, -1.35, motor);
-  pon(new THREE.TorusGeometry(1.68, .14, 14, 72), pint(0xb5361f, { metalness: .5 }), 0, 0, 0, volante);
-  for (let i = 0; i < 6; i++) pon(new THREE.BoxGeometry(.13, 1.62, .1), pint(0xb5361f, { metalness: .5 }), Math.sin(i * Math.PI / 3) * .84, Math.cos(i * Math.PI / 3) * .84, 0, volante).rotation.z = -i * Math.PI / 3;
+  pon(new THREE.TorusGeometry(1.76, .15, 16, 80), pint(0xb5361f, { metalness: .5 }), 0, 0, 0, volante);
+  for (let i = 0; i < 6; i++) pon(new THREE.BoxGeometry(.13, 1.72, .1), pint(0xb5361f, { metalness: .5 }), Math.sin(i * Math.PI / 3) * .88, Math.cos(i * Math.PI / 3) * .88, 0, volante).rotation.z = -i * Math.PI / 3;
   pon(new THREE.CylinderGeometry(.32, .32, .26, 28).rotateX(Math.PI / 2), aceroO, 0, 0, 0, volante);
 
   // ——— Válvulas, resortes, levas, bujía y correa ———
@@ -216,10 +216,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   // ——— Rótulos pintados en la escena ———
   const etiqueta = (x, y, z, alto, padre = escena) => { const t = lienzo(768, 128, () => { }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false })); s.scale.set(alto * 6, alto, 1); s.position.set(x, y, z); s.renderOrder = 6; padre.add(s); let prev; s.escribe = (txt, color = '#fff') => { if (prev === txt + color) return; prev = txt + color; const { g } = t.userData; g.clearRect(0, 0, 768, 128); g.font = '800 66px Figtree,sans-serif'; const w = Math.min(760, g.measureText(txt).width + 60); g.fillStyle = 'rgba(12,18,28,.84)'; g.beginPath(); g.roundRect((768 - w) / 2, 14, w, 100, 50); g.fill(); g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 384, 68, 720); t.needsUpdate = true; }; return s; };
   const eFase = etiqueta(0, .33, .5, .34);
-  etiqueta(3.45, 4.4, 0, .25, soloMotor).escribe('radiador · foco frío', '#9fd8ff');
-  etiqueta(2.5, 7.35, -.6, .25, soloMotor).escribe('escape caliente', '#ffb08a');
-  etiqueta(2.55, 5.35, .1, .24, soloNevera).escribe('suelta calor', '#ffb08a');
-  etiqueta(4.2, 4.65, .3, .24, soloNevera).escribe('saca calor', '#9fd8ff');
+  etiqueta(3.5, 4.45, 0, .33, soloMotor).escribe('radiador · foco frío', '#9fd8ff');
+  etiqueta(2.5, 7.35, -.6, .33, soloMotor).escribe('escape caliente', '#ffb08a');
+  etiqueta(2.6, 5.4, .1, .3, soloNevera).escribe('suelta calor', '#ffb08a');
+  etiqueta(4.25, 4.75, .3, .3, soloNevera).escribe('saca calor', '#9fd8ff');
 
   // ——— Tablero: diagrama presión–volumen y reparto de la energía ———
   const tab = lienzo(1024, 1180, () => { });
@@ -302,8 +302,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Cámaras ———
   const camaras = {
-    inicio: { pos: [.9, 5.4, 13.4], mira: [-.25, 3.5, 0], fov: 40, ampMax: 1.75 },
-    piston: { pos: [.9, 4.0, 7.6], mira: [0, 3.35, 0], fov: 38 },
+    inicio: { pos: [2.5, 5.3, 12.4], mira: [-.25, 3.5, 0], fov: 40, ampMax: 1.75 },
+    piston: { pos: [1.4, 4.4, 9.6], mira: [0, 3.35, 0], fov: 38 },
     cilindro: { pos: [.35, 5.4, 4.9], mira: [0, 4.9, 0], fov: 37, ampMax: 1.4 },
     grafica: { pos: [-2.3, 3.7, 6.2], mira: [-4.35, 3.35, -.15], fov: 38, ampMax: 1.3 }
   };

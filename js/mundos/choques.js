@@ -141,7 +141,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Cámaras ———
   const camaras = {
-    inicio: { pos: [.7, 4.3, 9.5], mira: [0, 2.15, -.2], fov: 40, ampMax: 1.75 },
+    inicio: { pos: [.7, 4.3, 9.5], mira: [0, 2.15, -.2], fov: 40, ampMax: 2.3 },
     carril: { pos: [-6.6, 3.4, 5], mira: [-.6, 1.1, 0], fov: 40 },
     choque: { pos: [.5, 3.5, 4.3], mira: [0, 1.35, 0], fov: 38 },
     huevo: { pos: [1.1, 2.35, 2.35], mira: [0, 1.6, 0], fov: 36, ampMax: 1.2 }

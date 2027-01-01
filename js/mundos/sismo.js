@@ -57,7 +57,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const vidM = std(0xffffff, { roughness: .12, metalness: .4, emissive: 0xffffff, emissiveIntensity: .6 }); vidM.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=vColor.rgb;'); };
   const vent = im(caja(.3, FH * .6, .012), vidM, NMAX * 12);
   const tirM = std(0xff7a1a, { metalness: .6, roughness: .35, emissive: 0x6a2800 }), tir = im(caja(1, .03, .025), tirM, NMAX * 8);
-  const grietas = im(caja(1, .012, .006), new THREE.MeshBasicMaterial({ color: 0x140c08 }), 420); grietas.castShadow = false;
+  const grietas = im(caja(1, .008, .006), new THREE.MeshBasicMaterial({ color: 0x140c08 }), 420); grietas.castShadow = false;
   const escombro = im(new THREE.DodecahedronGeometry(.045, 0), std(0xbdb4a4, { roughness: .9 }), 130);
   const amort = [-1, 1].flatMap(s => [-1, 1].map(z => pon(torno([[0, 0], [.14, 0], [.14, .03], [.09, .05], [.12, .08], [.09, .11], [.14, .13], [.14, .16], [0, .16]], 20), tirM, s * .64, YB - .03, z * .4, edif)));
   pon(caja(EW + .34, .09, ED + .3), std(0x70767e), 0, YB - .02, 0, edif);
@@ -91,7 +91,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   pon(unir(casas), std(0xffffff, { vertexColors: true }), 0, 0, 0, terr);
   const est = new THREE.Group(); terr.add(est); pon(caja(.24, .17, .2), std(0xf4f6f8), 0, .09, 0, est); pon(new THREE.ConeGeometry(.2, .11, 4).rotateY(Math.PI / 4), std(0xd03a2a), 0, .23, 0, est); pon(new THREE.CylinderGeometry(.008, .012, .52, 6), acero, .15, .26, 0, est); const bal = new THREE.Sprite(puntoM(0x40ff90, 2)); bal.position.set(.15, .54, 0); bal.scale.setScalar(.22); est.add(bal);
   const rotEst = etiqueta(.36, est, '#c8ffe0'); rotEst.position.set(0, .82, 0);
-  const rotEpi = etiqueta(.36, terr, '#ffd0c0'); rotEpi.position.set(EX + .1, .74, -.9); rotEpi.escribe('Epicentro');
+  const rotEpi = etiqueta(.36, terr, '#ffd0c0'); rotEpi.position.set(EX - .25, .5, .95); rotEpi.escribe('Epicentro');
   const rotOndas = etiqueta(.46); rotOndas.position.set(TX, 3.35, -1.2);
 
   // ——— Sismógrafo de papel ———
@@ -105,10 +105,11 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
 
   // ——— Estado y movimiento ———
   const val = { magnitud: 6, dist: 50, suelo: 'relleno', altura: 10, refuerzo: false };
-  let sismos = 0, danoAct = 0, ev = null, reloj = 0, dicho = false, enCamara = 'inicio', vis = { d: 0, sway: 0, x: 0 }, redib = 0;
+  let probado = false, sismos = 0, danoAct = 0, ev = null, reloj = 0, dicho = false, enCamara = 'inicio', vis = { d: 0, sway: 0, x: 0 }, redib = 0;
   const amp = () => Math.pow((intensidad(val.magnitud, val.dist, val.suelo) - 1) / 11, 1.4);
   const camaras = { inicio: { pos: [-.15, 5.7, 11.4], mira: [-.25, 2.15, .2], fov: 43, ampMax: 2.2 }, edificio: { pos: [5, 3.8, 7], mira: [BX, 2.7, 0], fov: 42 }, falla: { pos: [TX - .6, 5.1, 6.3], mira: [TX, 1.5, .3], fov: 40 }, estacion: { pos: [-1.05, 4.6, 7.3], mira: [-1.05, .95, 2.6], fov: 38 } };
-  const encuadre = () => { const h = val.altura * FH, m = YB + h / 2; camaras.edificio.mira[1] = m; const d = Math.max(5.4, (h + 2) * 1.5); camaras.edificio.pos = [BX + d * .34, m + d * .2, d * .93]; };
+  const encuadre = () => { const h = val.altura * FH, m = YB + h / 2, e = Math.max(0, h - 2.35); camaras.inicio.mira[1] = 2.15 + e * .42; camaras.inicio.pos = [-.15, 5.7 + e * .6, 11.4 + e * 1.35]; camaras.edificio.mira[1] = m; const d = Math.max(5.4, (h + 2) * 1.5); camaras.edificio.pos = [BX + d * .34, m + d * .2, d * .93]; };
+  if (esc.w < esc.h) camaras.inicio.fov = 50;
   encuadre();
 
   // señal del suelo en función del tiempo de pantalla
@@ -126,9 +127,9 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     papel.needsUpdate = true; return ev ? mid + (() => { const s = senal(ev, Math.min(tau, total)); return (s.p + s.s) * A; })() : mid;
   };
 
-  const resetear = () => { ev = null; danoAct = 0; vis.d = 0; U.aP.value = U.aS.value = 0; U.rP.value = U.rS.value = -9; dibujaPapel(0); pluma.position.set(1.4, 0, 0); };
+  const resetear = () => { probado = false; ev = null; danoAct = 0; vis.d = 0; U.aP.value = U.aS.value = 0; U.rP.value = U.rS.value = -9; dibujaPapel(0); pluma.position.set(1.4, 0, 0); };
   const iniciar = () => {
-    resetear(); sismos++; danoAct = dano(val.magnitud, val.dist, val.suelo, val.altura, val.refuerzo);
+    resetear(); probado = true; sismos++; danoAct = dano(val.magnitud, val.dist, val.suelo, val.altura, val.refuerzo);
     const rate = Math.max(2, llegadaS(val.dist) / 4.5);
     ev = { t: 0, rate, tauP: llegadaP(val.dist) / rate, tauS: llegadaS(val.dist) / rate, dur: 4 + (val.magnitud - 4) * 1.6, per: lim(SUELOS[val.suelo].T * 1.2, .38, 1.2), A: amp(), s: false, p: false, fin: false };
     audio.efecto('temblor');
@@ -200,11 +201,11 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
       if (id === 'iniciar') { iniciar(); return; }
       if (id === 'magnitud') val.magnitud = lim(Math.round(+v * 10) / 10, 4, 8); else if (id === 'dist') val.dist = lim(+v, 10, 200);
       else if (id === 'suelo') { if (!SUELOS[v]) return; val.suelo = v; } else if (id === 'altura') val.altura = lim(Math.round(+v), 1, 20); else if (id === 'refuerzo') val.refuerzo = !!v; else return;
-      resetear(); ponerTextos(); encuadre(); colocar(0); if (id === 'altura' && enCamara === 'edificio' && esc.toma) esc.ir(camaras.edificio);
+      resetear(); ponerTextos(); encuadre(); colocar(0); if (id === 'altura' && (esc.toma === camaras.edificio || esc.toma === camaras.inicio)) esc.ir(esc.toma);
       audio.efecto(id === 'refuerzo' || id === 'suelo' ? 'clic' : 'toque');
       if (id === 'refuerzo' && val.refuerzo) avisar('Diagonales y aisladores en la base: el edificio disipa energía y se deforma menos.', 5);
     },
-    estado: () => ({ magnitud: val.magnitud, dist: val.dist, suelo: val.suelo, altura: val.altura, refuerzo: val.refuerzo, intensidad: intensidad(val.magnitud, val.dist, val.suelo), tPS: tPS(val.dist), resonancia: resonancia(val.altura, val.suelo), dano: danoAct, energia: energia(val.magnitud), sismos }),
+    estado: () => ({ probado, magnitud: val.magnitud, dist: val.dist, suelo: val.suelo, altura: val.altura, refuerzo: val.refuerzo, intensidad: intensidad(val.magnitud, val.dist, val.suelo), tPS: tPS(val.dist), resonancia: resonancia(val.altura, val.suelo), dano: danoAct, energia: energia(val.magnitud), sismos }),
     lecturas() {
       const I = intensidad(val.magnitud, val.dist, val.suelo);
       return [

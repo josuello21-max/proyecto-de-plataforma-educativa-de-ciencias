@@ -276,6 +276,7 @@ export function crear({ THREE = THREE3, escena, camara, esc, audio, avisar, refr
         : [m, { id: 'masa', t: 'r', n: 'Masa del agujero negro', min: 1, max: 50, paso: 1, u: 'soles' }, { id: 'dist', t: 'r', n: 'Distancia de la sonda', min: 1.5, max: 20, paso: .1, u: 'rs' }];
     },
     poner(k, v) {
+      if (k === 'reiniciar') { ponerModo('viaje'); Object.assign(val, { v: .8, destino: 'Alfa Centauri', masa: 10, dist: 4 }); viajes = 0; reiniciarViaje(); tAg = tNaveAg = 0; pintarRuta(); pintarRelojes(); return true; } // lo usan las lecciones
       if (k === 'modo') { if (!ponerModo(v === 'agujero' ? 'agujero' : 'viaje')) return; audio.efecto('toque'); esc.ir(camaras.inicio); return true; }
       if (k === 'viajar') {
         if (val.v < .01) { audio.efecto('error'); avisar('Casi sin velocidad no llegas nunca. Sube la velocidad y vuelve a intentarlo.', 5); return; }

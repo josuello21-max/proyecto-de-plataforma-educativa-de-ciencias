@@ -224,24 +224,26 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     // detalles propios
     if (val.monomero === 'etileno') { const t = new THREE.Mesh(new THREE.CylinderGeometry(.215, .215, .14, 32, 6), std(0x1f7fd6, { roughness: .35 })); t.geometry.translate(0, 1.76, 0); partes.push({ m: t, base: Float32Array.from(t.geometry.attributes.position.array), k: 1 }); t.castShadow = true; objeto.add(t); }
     if (val.monomero !== 'cloruro de vinilo') {
-      const y = { etileno: .74, estireno: .7, 'ácido láctico': .85 }[val.monomero], r = { etileno: .578, estireno: .478, 'ácido láctico': .537 }[val.monomero], dr = { etileno: 0, estireno: .053, 'ácido láctico': .06 }[val.monomero];
+      const y = { etileno: .74, estireno: .7, 'ácido láctico': .85 }[val.monomero], r = { etileno: .578, estireno: .485, 'ácido láctico': .541 }[val.monomero], dr = { etileno: 0, estireno: .023, 'ácido láctico': .027 }[val.monomero];
       const tx = lienzo(1024, 160, (g, w, h) => { g.fillStyle = { etileno: '#1f7fd6', estireno: '#d8453a', 'ácido láctico': '#2f9a4a' }[val.monomero]; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '800 54px Figtree,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const t = { etileno: 'AGUA  ♺ 2 HDPE', estireno: '♺ 6 PS', 'ácido láctico': '❧ PLA ♺ 7' }[val.monomero]; g.fillText(t, w * .25, h / 2); g.fillText(t, w * .75, h / 2); });
       const e = new THREE.Mesh(new THREE.CylinderGeometry(r + dr + .006, r - dr + .006, .36, 72, 10, true, -Math.PI / 2), new THREE.MeshStandardMaterial({ map: tx, roughness: .5, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .12 })); e.geometry.translate(0, y, 0); objeto.add(e); e.renderOrder = 3;
       partes.push({ m: e, base: Float32Array.from(e.geometry.attributes.position.array), k: 0 });
     }
     deforma = '';
   }
-  let deforma = '', fund = 0, largoO = 0, rotaV = 0, quedaV = 0, temblor = 0;
+  let deforma = '', fund = 0, rotaV = 0, quedaV = 0;
+  // lo que se funde o se rompe no se arregla solo: hace falta otra pieza (cambiar monómero, largo o entrecruces)
+  let fundida = false, rota = false;
+  function nuevaPieza() { quedaV = largoV = fund = rotaV = 0; fundida = rota = false; val.estirar = 0; deforma = ''; }
   function pintarObjeto(t, dt) {
     const est = P.estiramiento(val.monomero, val.n, val.entrecruzar, val.T, val.estirar), e = estado(), k = Math.min(1, dt * 3);
     // lo que ya se deformó no vuelve solo (salvo que sea elástico)
     if (e === 'fundido') quedaV = Math.max(quedaV, est.queda * .6); else if (est.queda > quedaV) quedaV = est.queda; else if (P.elastico(val.monomero, val.n, val.entrecruzar, val.T)) quedaV += -quedaV * k;
     if (val.estirar > .001 || e === 'fundido') largoV += (Math.max(est.largo, quedaV) - largoV) * k; else largoV += (quedaV - largoV) * Math.min(1, dt * 5);
-    fund += ((e === 'fundido' ? 1 : 0) - fund) * Math.min(1, dt * 1.1); rotaV += ((est.rota ? 1 : 0) - rotaV) * Math.min(1, dt * 7);
+    fund += ((e === 'fundido' || fundida ? 1 : 0) - fund) * Math.min(1, dt * 1.1); rotaV += ((rota ? 1 : 0) - rotaV) * Math.min(1, dt * 7);
     const blando = e === 'flexible' ? lim(1 - P.rigidez(val.monomero, val.n, val.entrecruzar, val.T) + (P.elastico(val.monomero, val.n, val.entrecruzar, val.T) ? .1 : -.15), 0, 1) : 0;
     const vaiven = esc.quieto ? 0 : Math.sin(t * 2.2) * .07 * blando * (1 - lim(val.estirar * 4, 0, 1));
     const largo = largoV * (1 - fund), clave = [fund.toFixed(3), largo.toFixed(3), rotaV.toFixed(3), vaiven.toFixed(3), blando.toFixed(2)].join();
-    temblor = Math.max(0, temblor - dt * 3);
     const H = alto * (1 + largo * .6) * (1 - fund * .84);
     pinza.visible = val.estirar > .001 && fund < .3; const alturaPinza = val.estirar > .001 && fund < .3 ? Y0 + H - .1 + rotaV * .25 : Y0 + alto + .55 + fund * .1;
     pinza.position.y += (alturaPinza - pinza.position.y) * Math.min(1, dt * 9); pinza.position.x = OX; pinza.position.z = OZ;
@@ -252,7 +254,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       for (let i = 0; i < p.count; i++) {
         let x = b[i * 3], y = b[i * 3 + 1], z = b[i * 3 + 2]; const u = y / alto, a = Math.atan2(x, z);
         const cintura = 1 - largo * .34 * Math.sin(Math.PI * lim(u, 0, 1)), panza = 1 + blando * .07 * Math.sin(Math.PI * lim(u * 1.3, 0, 1));
-        const charco = 1 + fund * (1.05 * (1 - u) * (1 - u) + .3 + .22 * Math.sin(a * 3 + 1) + .12 * Math.sin(a * 7));
+        const charco = 1 + fund * (.82 * (1 - u) * (1 - u) + .22 + .22 * Math.sin(a * 3 + 1) + .12 * Math.sin(a * 7));
         x *= cintura * panza * charco; z *= cintura * panza * charco;
         x += vaiven * u * u + fund * .14 * u;
         y = y * (1 + largo * .6 - blando * .05 * (1 - largo)) * (1 - fund * (.84 + .07 * Math.sin(a * 2 + u * 9)));
@@ -269,7 +271,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     g.fillStyle = 'rgba(8,16,28,.92)'; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 30); g.fill(); g.strokeStyle = c; g.lineWidth = 5; g.stroke();
     g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 42px Figtree,sans-serif'; g.fillText(nombre().objeto + ' de ' + nombre().sigla, w / 2, 62, w - 30);
     g.fillStyle = c; g.font = '800 66px Figtree,sans-serif'; g.fillText(e.toUpperCase(), w / 2, 142);
-    g.fillStyle = '#cfe0f8'; g.font = '600 34px Figtree,sans-serif'; g.fillText(val.entrecruzar >= P.ENTRE_MIN ? (P.elastico(val.monomero, val.n, val.entrecruzar, val.T) ? 'elástico: recupera su forma' : 'entrecruzado: no se funde') : 'Tg ≈ ' + fmt(P.tg(val.monomero, val.n, val.entrecruzar), 0) + ' °C', w / 2, 204, w - 30);
+    g.fillStyle = '#cfe0f8'; g.font = '600 34px Figtree,sans-serif'; g.fillText(rota ? 'se rompió: es frágil' : fundida && e !== 'fundido' ? 'se enfrió con otra forma' : val.entrecruzar >= P.ENTRE_MIN ? (P.elastico(val.monomero, val.n, val.entrecruzar, val.T) ? 'elástico: recupera su forma' : 'entrecruzado: no se funde') : 'Tg ≈ ' + fmt(P.tg(val.monomero, val.n, val.entrecruzar), 0) + ' °C', w / 2, 204, w - 30);
     g.fillStyle = P.biodegradable(val.monomero, val.entrecruzar) ? '#7dffa0' : '#ffb59a'; g.fillText(P.biodegradable(val.monomero, val.entrecruzar) ? 'compostable en planta industrial' : 'no es biodegradable', w / 2, 260, w - 30);
   });
   ficha.position.set(3.95, 1.78, .45); ficha.rotation.y = -.3;
@@ -287,22 +289,26 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   }
   function unirUno() {
     if (val.n >= P.N_MAX) { avisar('La cadena del modelo llega hasta 60 monómeros. Las reales tienen miles.'); audio.efecto('error'); return; }
-    val.n++; vuelo = esc.quieto ? 1 : 0; todoCadena(); armarRed(); todoTexto(); avisaEstado();
+    val.n++; nuevaPieza(); vuelo = esc.quieto ? 1 : 0; todoCadena(); armarRed(); todoTexto(); avisaEstado();
     audio.tono?.(300 + val.n * 9, { d: .16, v: .1, hasta: 460 + val.n * 9 }); audio.efecto('clic');
     unaVez('unir', val.monomero === 'ácido láctico' ? 'Cada unión suelta una molécula de agua: es una polimerización por condensación.' : 'El doble enlace del monómero se abre y forma dos enlaces sencillos con sus vecinos.', 5);
   }
   function poner(k, v) {
     if (k === 'unir') { unirUno(); refrescar(); return false; }
     if (!(k in val)) return false;
-    if (k === 'monomero') { if (!P.MONOMEROS[v]) return false; val.monomero = v; quedaV = largoV = fund = rotaV = 0; val.estirar = 0; vuelo = 1; armarMonomero(); armarObjeto(); todoCadena(); armarRed(); audio.efecto('toque'); }
-    else if (k === 'n') { val.n = lim(Math.round(v), P.N_MIN, P.N_MAX); vuelo = 1; todoCadena(); armarRed(); }
-    else if (k === 'entrecruzar') { const x = lim(v, 0, 1); if (x >= P.ENTRE_MIN && val.entrecruzar < P.ENTRE_MIN) { audio.efecto('chispa'); quedaV = 0; unaVez('x', 'Los puentes dorados atan unas cadenas con otras: ya no pueden resbalar ni fundirse.'); } val.entrecruzar = x; armarRed(); }
-    else if (k === 'T') { val.T = lim(v, -50, 200); if (val.T < P.tf(val.monomero, val.n) && estado() !== 'fundido' && antes === 'fundido') { quedaV = 0; fund *= 1; } }
+    if (k === 'monomero') { if (!P.MONOMEROS[v]) return false; val.monomero = v; nuevaPieza(); vuelo = 1; armarMonomero(); armarObjeto(); todoCadena(); armarRed(); audio.efecto('toque'); }
+    else if (k === 'n') { val.n = lim(Math.round(v), P.N_MIN, P.N_MAX); nuevaPieza(); vuelo = 1; todoCadena(); armarRed(); }
+    else if (k === 'entrecruzar') { const x = lim(v, 0, 1); if (x >= P.ENTRE_MIN && val.entrecruzar < P.ENTRE_MIN) { audio.efecto('chispa'); unaVez('x', 'Los puentes dorados atan unas cadenas con otras: ya no pueden resbalar ni fundirse.'); } val.entrecruzar = x; nuevaPieza(); armarRed(); }
+    else if (k === 'T') {
+      val.T = lim(v, -50, 200);
+      if (estado() === 'fundido') fundida = true;
+      else if (fundida) unaVez('frio', 'Se enfrió con la forma del charco: un termoplástico se puede volver a moldear. Elige el monómero para una pieza nueva.', 6);
+    }
     else if (k === 'estirar') {
       const x = lim(v, 0, 1), est = P.estiramiento(val.monomero, val.n, val.entrecruzar, val.T, x);
-      if (est.rota && !P.estiramiento(val.monomero, val.n, val.entrecruzar, val.T, val.estirar).rota) { audio.efecto('error'); audio.golpe?.({ f: 1500, d: .2, v: .4 }); avisar('¡Se rompió! Por debajo de Tg el material es rígido y frágil.'); }
+      if (est.rota && !rota) { rota = true; audio.efecto('error'); audio.golpe?.({ f: 1500, d: .2, v: .4 }); avisar(estado() === 'rígido' ? '¡Se rompió! Por debajo de Tg el material es rígido y frágil.' : '¡Se rompió! Con tantos entrecruces el material ya no cede.'); }
       else if (x > val.estirar + .1) audio.efecto('compuerta');
-      val.estirar = x;
+      val.estirar = x; if (estado() === 'flexible') quedaV = Math.max(quedaV, est.queda);
     } else return false;
     todoTexto(); avisaEstado(); return false;
   }
@@ -342,7 +348,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     poner,
     estado: () => {
       const e = estado(), est = P.estiramiento(val.monomero, val.n, val.entrecruzar, val.T, val.estirar);
-      return { ...val, masa: P.masa(val.monomero, val.n), estado: e, Tg: P.tg(val.monomero, val.n, val.entrecruzar), Tf: P.tf(val.monomero, val.n), biodegradable: P.biodegradable(val.monomero, val.entrecruzar), elastico: P.elastico(val.monomero, val.n, val.entrecruzar, val.T), cadenas: red.moleculas, rota: est.rota, deformacion: est.queda };
+      return { ...val, masa: P.masa(val.monomero, val.n), estado: e, Tg: P.tg(val.monomero, val.n, val.entrecruzar), Tf: P.tf(val.monomero, val.n), biodegradable: P.biodegradable(val.monomero, val.entrecruzar), elastico: P.elastico(val.monomero, val.n, val.entrecruzar, val.T), cadenas: red.moleculas, rota, fundida, deformacion: Math.max(est.queda, quedaV) };
     },
     lecturas() {
       return [['Polímero', nombre().sigla], ['Masa molar de la cadena', fmt(P.masa(val.monomero, val.n), 0) + ' g/mol'], ['Estado', estado()], ['Transición vítrea (Tg)', '≈ ' + fmt(P.tg(val.monomero, val.n, val.entrecruzar), 0) + ' °C'], ['Funde o fluye', val.entrecruzar >= P.ENTRE_MIN ? 'no se funde' : '≈ ' + fmt(P.tf(val.monomero, val.n), 0) + ' °C'], ['Moléculas en la muestra', String(red.moleculas)], ['Biodegradable', P.biodegradable(val.monomero, val.entrecruzar) ? 'sí (compostaje industrial)' : 'no']];
@@ -356,6 +362,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     tick(dt, t) {
       t0 ??= t; if (t - t0 > 1.5) unaVez('intro', 'Átomos enormemente ampliados. En la muestra, cada bolita es un eslabón y las cadenas reales son miles de veces más largas.', 6);
       motas.userData.u.t.value = t; if (vuelo < 1) vuelo = Math.min(1, vuelo + dt * 1.3);
+      // en pantallas verticales la ficha sube encima del objeto para no salirse
+      if (esc.w < esc.h) { ficha.position.set(OX + .15, 2.5, .5); ficha.rotation.y = 0; } else { ficha.position.set(3.95, 1.78, .45); ficha.rotation.y = -.3; }
       pintarObjeto(t, dt); pintarMoleculas(t); pintarRed(t, dt);
       const caliente = lim((val.T - 40) / 160, 0, 1), frio = lim((10 - val.T) / 60, 0, 1);
       resist.emissiveIntensity = caliente * 1.5; anillos.forEach(a => a.material.emissiveIntensity = caliente * 3.2); glowP.material.opacity = caliente * .42;

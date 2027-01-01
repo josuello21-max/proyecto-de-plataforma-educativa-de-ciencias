@@ -331,7 +331,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
         tArmado = 0; destinos(); esc.ir(camaras.esqueleto); audio.efecto('logro'); avisar(`¡Un gonfoterio! Pariente de los elefantes, vivió en el Istmo hace miles de años. No es un dinosaurio: en Panamá no se han hallado, y ellos desaparecieron 66 millones de años atrás.${dano(E) > 0 ? ' Quedó con grietas por la pala.' : ''}`, 10); return true;
       }
       if (k === 'capa') { const i = CAPAS.findIndex(c => c.id === v); if (i < 0) return; val.capa = v; uSel.value = i; audio.efecto('toque'); esc.ir(camaras.capas); avisar(`${CAPAS[i].n} (${NOTA_CAPA[i]}): ${CAPAS[i].que}. Era ${CAPAS[i].ambiente}.`, 6); return true; }
-      if (k === 'reiniciar') { Object.assign(E, inicial(), { herramienta: E.herramienta }); val.profundidad = 0; dicho = {}; tArmado = -1; uSel.value = -1; for (const l of Object.values(partes)) for (const q of l) { q.m.visible = false; q.d = null; } for (const o of otros) { o.m.visible = false; o.d = null; } destinos(); audio.efecto('toque'); esc.ir(camaras.inicio); return true; }
+      if (k === 'reiniciar') { Object.assign(E, inicial(), { herramienta: E.herramienta }); val.profundidad = 0; val.capa = 'holoceno'; dicho = {}; tArmado = -1; uSel.value = -1; for (const l of Object.values(partes)) for (const q of l) { q.m.visible = false; q.d = null; } for (const o of otros) { o.m.visible = false; o.d = null; } destinos(); audio.efecto('toque'); esc.ir(camaras.inicio); return true; }
     },
     estado: () => ({ ...val, excavados: E.hallados.length, profundidad: E.profundidad, edad: edad(E.profundidad), dano: dano(E), armado: E.armado, huesos: huesos(E), epoca: epoca(E.profundidad) }),
     lecturas() {

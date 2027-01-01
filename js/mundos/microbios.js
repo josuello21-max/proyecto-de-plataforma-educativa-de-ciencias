@@ -60,7 +60,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
 
   // ——— Microbios sobre la mano ———
   const formaBact = () => { const l = [{ geo: new THREE.CapsuleGeometry(.34, .75, 5, 10), m: matriz(0, 0, 0, 0, 0, Math.PI / 2) }]; for (const s of [-.14, .14]) { const p = []; for (let i = 0; i <= 8; i++) p.push(V(-.7 - i * .16, Math.sin(i * 1.3) * .14 + s * i * .25, s * i * .3)); l.push({ geo: new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 16, .045, 4) }); } return unir(l); };
-  const formaVirus = () => { const l = [{ geo: new THREE.IcosahedronGeometry(.5, 1) }]; const ico = new THREE.IcosahedronGeometry(1, 0).attributes.position, vistos = []; for (let i = 0; i < ico.count; i++) { a.fromBufferAttribute(ico, i); if (vistos.some(v => v.distanceTo(a) < .1)) continue; vistos.push(a.clone()); q.setFromUnitVectors(Y, a.normalize()); l.push({ geo: new THREE.CylinderGeometry(.13, .04, .42, 6), m: new THREE.Matrix4().compose(a.clone().multiplyScalar(.65), q, V(1, 1, 1)) }); } return unir(l); };
+  const formaVirus = () => { const l = [{ geo: new THREE.IcosahedronGeometry(.5, 1) }]; const ico = new THREE.IcosahedronGeometry(1, 0).attributes.position, vistos = []; for (let i = 0; i < ico.count; i++) { a.fromBufferAttribute(ico, i); if (vistos.some(v => v.distanceTo(a) < .1)) continue; vistos.push(a.clone()); q.setFromUnitVectors(Y, a.normalize()); l.push({ geo: new THREE.CylinderGeometry(.13, .04, .42, 5, 1, true), m: new THREE.Matrix4().compose(a.clone().multiplyScalar(.65), q, V(1, 1, 1)) }); } return unir(l); };
   const formaHongo = () => unir([{ geo: new THREE.SphereGeometry(.55, 14, 10), m: matriz(0, 0, 0, 0, 0, 0, 1.15, 1, 1) }, { geo: new THREE.SphereGeometry(.34, 12, 9), m: matriz(.68, .18, .1) }, { geo: new THREE.SphereGeometry(.2, 10, 8), m: matriz(1.06, .3, .16) }]);
   const NG = 240, colorT = { bacteria: 0x7ed321, virus: 0xd94cc8, hongo: 0xe8b52a };
   const matG = Object.fromEntries(Object.entries(colorT).map(([k, c]) => [k, organico(c, { borde: 0xffffd0, fb: .8, brillo: .5, rug: .3 })]));
@@ -72,7 +72,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
   })();
 
   // ——— Espuma ———
-  const NE = 330, espuma = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .05, transparent: true, opacity: .5, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.25, emissive: 0x4a5a66, depthWrite: false }), NE); espuma.frustumCulled = false; espuma.renderOrder = 5; mano.add(espuma);
+  const NE = 330, espuma = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 7), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .05, transparent: true, opacity: .5, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.25, emissive: 0x4a5a66, depthWrite: false }), NE); espuma.frustumCulled = false; espuma.renderOrder = 5; mano.add(espuma);
   const burb = Array.from({ length: NE }, (_, k) => { const s = sitios[k % NG]; return { p: s.p.clone().add(V((R() - .5) * .16, .01 + R() * .07, (R() - .5) * .16)), r: .016 + R() ** 3 * .1, f: R() * 6 }; });
   const NGO = 80, gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(.035, 8, 6), fis(0xbfe8ff, { transparent: true, opacity: .7, emissive: 0x204050 }), NGO); gotas.frustumCulled = false; escena.add(gotas);
 
@@ -82,10 +82,10 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
   const agar = std(0xb9702a, { roughness: .22, emissive: 0x2a1202 }); pon(new THREE.CylinderGeometry(RP, RP, .14, 96), agar, 0, .07, 0, placa);
   pon(torno([[0, -.02], [RP + .08, -.02], [RP + .1, .42], [RP + .16, .42], [RP + .16, .38], [RP + .13, 0], [RP + .08, -.06], [0, -.06]], 96), vidrio(0xdff6ff, .14), 0, 0, 0, placa, false);
   pon(new THREE.TorusGeometry(RP + .13, .025, 8, 96).rotateX(Math.PI / 2), fis(0xcfeaf5, { transparent: true, opacity: .6 }), 0, .42, 0, placa, false);
-  const NC = 175, domoG = new THREE.SphereGeometry(1, 20, 10, 0, 6.3, 0, Math.PI / 2); { const p = domoG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = 1 + ruido(x * 3, z * 3) * .16; p.setX(i, x * k); p.setZ(i, z * k); } domoG.computeVertexNormals(); }
+  const NC = 175, domoG = new THREE.SphereGeometry(1, 16, 7, 0, 6.3, 0, Math.PI / 2); { const p = domoG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = 1 + ruido(x * 3, z * 3) * .16; p.setX(i, x * k); p.setZ(i, z * k); } domoG.computeVertexNormals(); }
   const colMat = fis(0xffffff, { roughness: .25, emissive: 0x181408 }), domos = new THREE.InstancedMesh(domoG, colMat, NC); domos.receiveShadow = true; domos.frustumCulled = false; placa.add(domos);
   const muertas = new THREE.InstancedMesh(new THREE.TorusGeometry(1, .14, 5, 20).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe0b0, transparent: true, opacity: .22, depthWrite: false }), NC); muertas.frustumCulled = false; placa.add(muertas);
-  const pelusaG = (() => { const l = [{ geo: domoG, m: matriz(0, 0, 0, 0, 0, 0, .55, .4, .55) }], r = azar(9); for (let i = 0; i < 90; i++) { const an = r() * 6.3, d = .35 + r() * .65, h = (1 - d) * .45 + r() * .12; a.set(0, .05, 0); b.set(Math.cos(an) * d, h, Math.sin(an) * d); q.setFromUnitVectors(Y, b.clone().sub(a).normalize()); l.push({ geo: new THREE.CylinderGeometry(.006, .02, b.distanceTo(a), 3), m: new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), q, V(1, 1, 1)) }); } return unir(l); })();
+  const pelusaG = (() => { const l = [{ geo: new THREE.SphereGeometry(1, 10, 4, 0, 6.3, 0, Math.PI / 2), m: matriz(0, 0, 0, 0, 0, 0, .55, .4, .55) }], r = azar(9); for (let i = 0; i < 44; i++) { const an = r() * 6.3, d = .35 + r() * .65, h = (1 - d) * .45 + r() * .12; a.set(0, .05, 0); b.set(Math.cos(an) * d, h, Math.sin(an) * d); q.setFromUnitVectors(Y, b.clone().sub(a).normalize()); l.push({ geo: new THREE.CylinderGeometry(.008, .026, b.distanceTo(a), 3, 1, true), m: new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(.5), q, V(1, 1, 1)) }); } return unir(l); })();
   const pelusa = new THREE.InstancedMesh(pelusaG, std(0xffffff, { roughness: .9, emissive: 0x1a2a22 }), NC); pelusa.frustumCulled = false; placa.add(pelusa);
   const halo = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texturaPunto(), transparent: true, depthWrite: false, opacity: .8 }), NC); halo.frustumCulled = false; placa.add(halo);
   const rotPlaca = etiqueta(.46); rotPlaca.position.set(PX, .36, 2.75);
@@ -151,7 +151,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
       a.y = .145; halo.setMatrixAt(i, M.compose(a, q.identity(), tam.setScalar(dom * 1.9 + pel * 1.35)));
       if (c) { domos.setColorAt(i, col.setHex(c.res ? 0xff2f7a : 0xf7e7a8)); halo.setColorAt(i, col.setHex(tipo === 'hongo' ? 0x9fd8b8 : c.res ? 0xff6aa0 : 0xfff0b8)); pelusa.setColorAt(i, col.setHex(c.v > .5 ? 0x8fc9a0 : 0xd8e6d0)); }
     }
-    for (const m of [domos, muertas, pelusa, halo]) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    domos.visible = tipo === 'bacteria'; muertas.visible = anti; pelusa.visible = tipo === 'hongo'; halo.visible = tipo !== 'virus';
+    for (const m of [domos, muertas, pelusa, halo]) { m.count = semillas.length; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     const n = colonias(semillas, val.horas, val.antibiotico, tipo);
     rotPlaca.escribe(`${fmt(val.horas, 0)} h a 37 °C · ${n} colonia${n === 1 ? '' : 's'}`);
     rotVirus.escribe(tipo === 'virus' ? 'Los virus no crecen en agar: necesitan células' : '');
@@ -165,6 +166,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
   };
 
   const camaras = { inicio: { pos: [.1, 6.2, 12.4], mira: [-.1, 1.8, -.2], fov: 42, ampMax: 2 }, mano: { pos: [-2.3, 5.4, 6.4], mira: [-2.8, 1.15, .2], fov: 40 }, placa: { pos: [2.45, 5.9, 5.8], mira: [2.45, .95, .6], fov: 40 }, jabon: { pos: [0, JY + .8, 10.4], mira: [0, JY - .15, 0], fov: 40 } };
+  if (esc.w < esc.h) camaras.inicio.fov = 48;
 
   return {
     ambiente: 'fluido', camaras, valores: val, sueloCamara: p => p.y > -20 ? .6 : -99,

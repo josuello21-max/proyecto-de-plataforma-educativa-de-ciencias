@@ -7,6 +7,7 @@ export const DEMO = {
     p('futbol', '¿Por qué un balón puede doblar en el aire? Un estudiante patea y el resto apuesta.', 'Abre la pista y mete un gol. Después golpea el balón de lado.', 3),
     p('esclusas', 'Miles de toneladas suben veintiséis metros sin una sola bomba. Así funciona nuestro Canal.', 'Pulsa «Siguiente paso» hasta que el barco entre a la primera cámara.', 3),
     p('arrecife', 'Este arrecife está vivo. Veamos qué pasa si el mar se calienta.', 'Sube la temperatura a 32 grados y avanza los días hasta que se ponga blanco.', 2),
+    p('reciclaje', 'Una playa necesita ayuda. ¿Quién tiene mejor puntería?', 'Que pasen tres estudiantes a lanzar objetos a su contenedor. Cierra adelantando cien años.', 2),
     p('flor', 'De una flor de papo a una planta nueva, en menos de un minuto.', 'Pulsa «Polinizar» y avanza los días hasta el final.', 2),
     p('sonido', 'Todo sonido es algo que tiembla. Escuchen y miren el aire.', 'Toca la guitarra, acorta la cuerda y vuelve a tocar. Cierra con la campana de vacío.', 3) ] },
   premedia: { n: 'Premedia', lema: 'Panamá explicada con ciencia', paradas: [
@@ -15,12 +16,14 @@ export const DEMO = {
     p('rayo', '¿A qué distancia cayó ese rayo? Se puede saber contando.', 'Sube la carga a 20, espera el rayo y cuenta los segundos hasta el trueno.'),
     p('reacciones', 'Nada se pierde: contemos los átomos antes y después.', 'Forma agua y luego combina sodio con cloro. Pregunta qué se formó.', 3),
     p('defensa', 'Una infección, una vacuna y dos resultados distintos.', 'Reinicia, vacuna, espera unos días e infecta. Compara las curvas.', 3),
+    p('sismo', '¿Aguantará este edificio? Voten antes de sacudirlo.', 'Inicia el sismo sobre relleno. Luego cambia a roca, agrega refuerzo y repite.', 2),
     p('cohete', 'Tres leyes de Newton en un solo despegue.', 'Lanza en la Tierra y repite en la Luna.', 3),
     p('gota', 'El agua del Canal y la del grifo hacen el mismo viaje.', 'Sigue a la gota y baja la cobertura del bosque.', 2) ] },
   media: { n: 'Bachillerato', lema: 'Modelos reales, no animaciones', paradas: [
     p('atomo', 'Los electrones no giran como planetas. Esto es lo que dice la mecánica cuántica.', 'Elige «Nube cuántica». Después construye sodio en «Capas». Quita un electrón y léelo como ion.'),
     p('futbol', 'El efecto Magnus calculado dos mil veces por segundo… y se puede meter gol.', 'Usa la pista del gol curvo y repite sin aire para comparar las trayectorias.', 3),
     p('biotec', 'Así se fabrica la insulina que usan millones de personas.', 'Corta, pega, introduce y cultiva. Repite con la enzima equivocada.', 3),
+    p('relatividad', 'Este anillo no es un dibujo: es luz que la gravedad dobló.', 'Cambia al modo agujero y acércate. Compara los dos relojes.', 2),
     p('ondas', 'Este patrón no está dibujado: la tarjeta gráfica resuelve la ecuación de onda en vivo.', 'Elige dos rendijas y cambia la frecuencia.', 2),
     p('equilibrio', 'Le Châtelier con color: calienten y predigan qué pasará.', 'Pide una predicción antes de subir la temperatura a 355 kelvin.', 3),
     p('origen', 'Del polvo a los planetas, con el momento angular a la vista.', 'Avanza el tiempo hasta 60 millones de años y provoca el gran impacto.', 2),

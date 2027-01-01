@@ -40,18 +40,19 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   pon(new THREE.CircleGeometry(1.25, 64).rotateX(-Math.PI / 2), std(0xffffff, { map: guia, transparent: true, roughness: .3, depthWrite: false }), 0, .074, PZ, escena, false);
 
   // ————————————————— Recetas: cada una devuelve una porción apoyada en y = 0 —————————————————
-  const esf = new THREE.SphereGeometry(1, 8, 6), tmpC = new THREE.Color();
+  const esf = new THREE.SphereGeometry(1, 8, 6);
   const monticulo = (rx, ry, rz, color, ruid = .12) => { const g = new THREE.SphereGeometry(1, 36, 16, 0, Math.PI * 2, 0, Math.PI / 2), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + fbm(v.x * 3, v.y * 3, v.z * 3) * ruid * 2; p.setXYZ(i, v.x * rx * k, v.y * ry * k, v.z * rz * k); } g.computeVertexNormals(); return { geo: g, mat: std(color, { roughness: .8 }) }; };
   /** Punto al azar sobre un montículo, con su normal. */
   const sobre = (rx, ry, rz, k = 1) => { const a = R() * 6.283, h = Math.acos(1 - R() * .97), n = V(Math.sin(h) * Math.cos(a), Math.cos(h), Math.sin(h) * Math.sin(a)); return [V(n.x * rx * k, n.y * ry * k, n.z * rz * k), n]; };
 
   // Arroz: granos sueltos sobre un montículo
-  const arrozM = fis(0xffffff, { roughness: .42, clearcoat: .35, emissive: 0x201a0e, emissiveIntensity: .2 }), base = monticulo(.42, .27, .37, 0xb7a676, .1);
-  const granos = (() => { const g = grupo(); g.removeFromParent(); pon(base.geo, base.mat, 0, 0, 0, g); const q = new THREE.Quaternion(), e = new THREE.Euler(), s = V(.019, .019, .05); const im = instancias(esf, arrozM, 950, (i, m) => { const [p] = sobre(.43, .28, .38, .99 + R() * .07); q.setFromEuler(e.set((R() - .5) * .9, R() * 6.3, (R() - .5) * .9)); return m.compose(p, q, s); }, { sombra: false }); colorear(im, (i, c) => c.setHSL(.115, .4 + R() * .3, .66 + R() * .2)); g.add(im); for (let i = 0; i < 14; i++) { const [p] = sobre(.45, .3, .39); pon(new THREE.BoxGeometry(.03, .008, .02), std(0x3f7d2a), p.x, p.y, p.z, g, false).rotation.set(R(), R() * 6, R()); } return g; })();
+  const arrozM = fis(0xffffff, { flatShading: false, roughness: .42, clearcoat: .35, emissive: 0x201a0e, emissiveIntensity: .2 }), base = monticulo(.42, .27, .37, 0xb7a676, .1);
+  const granoG = new THREE.IcosahedronGeometry(1, 0); { const p = granoG.attributes.position, n = granoG.attributes.normal; for (let i = 0; i < p.count; i++) n.setXYZ(i, p.getX(i), p.getY(i), p.getZ(i)); }
+  const granos = (() => { const g = grupo(); g.removeFromParent(); pon(base.geo, base.mat, 0, 0, 0, g); const q = new THREE.Quaternion(), e = new THREE.Euler(), s = V(.019, .019, .05); const im = instancias(granoG, arrozM, 950, (i, m) => { const [p] = sobre(.43, .28, .38, .99 + R() * .07); q.setFromEuler(e.set((R() - .5) * .9, R() * 6.3, (R() - .5) * .9)); return m.compose(p, q, s); }, { sombra: false }); colorear(im, (i, c) => c.setHSL(.115, .4 + R() * .3, .66 + R() * .2)); g.add(im); for (let i = 0; i < 14; i++) { const [p] = sobre(.45, .3, .39); pon(new THREE.BoxGeometry(.03, .008, .02), std(0x3f7d2a), p.x, p.y, p.z, g, false).rotation.set(R(), R() * 6, R()); } return g; })();
 
   // Frijoles: granos en forma de riñón en su salsa
   const porotos = (() => {
-    const g = new THREE.Group(), pg = new THREE.SphereGeometry(1, 14, 10), p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x * .07, y * .04, (z + .55 * (x * x - .4)) * .044); } pg.computeVertexNormals();
+    const g = new THREE.Group(), pg = new THREE.SphereGeometry(1, 9, 6), p = pg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); p.setXYZ(i, x * .07, y * .04, (z + .55 * (x * x - .4)) * .044); } pg.computeVertexNormals();
     const salsa = monticulo(.43, .07, .37, 0x571a10, .1); salsa.mat = fis(0x53180e, { roughness: .12, clearcoat: 1 }); pon(salsa.geo, salsa.mat, 0, 0, 0, g);
     const q = new THREE.Quaternion(), e = new THREE.Euler(), s = V();
     const im = instancias(pg, fis(0xffffff, { roughness: .22, clearcoat: .9 }), 170, (i, m) => { const [pos] = sobre(.38, .18, .33, i < 55 ? .65 : .97); q.setFromEuler(e.set((R() - .5) * .8, R() * 6.3, (R() - .5) * .8)); return m.compose(pos, q, s.setScalar(.7 + R() * .2)); }, { sombra: false });
@@ -63,7 +64,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const g = new THREE.Group();
     const f = (x, y, z) => { let d = caps(x, y, z, [-.24, .11, 0], [.02, .13, 0], .052, .1); d = smin(d, elip(x, y, z, .14, .15, 0, .25, .15, .19), .12); return d + fbm(x * 12, y * 12, z * 12, 3) * .012; };
     const claro = C(0xd98a2c), medio = C(0xb55a16), tost = C(0x5a2606);
-    pon(mallaSDF(f, [-.36, -.04, -.25], [.45, .34, .25], .0165, (x, y, z) => { const n = fbm(x * 8, y * 8, z * 8, 4), c = medio.clone().lerp(claro, lim(n * 2.4 + .3, 0, 1)); const raya = Math.abs(((x * .8 + z * .6) * 7.5 % 1 + 1) % 1 - .5); if (raya < .11 && y > .15) c.lerp(tost, .85 * suave(.11, .04, raya)); c.lerp(tost, lim(-n * 2 - .1, 0, .6)); return c; }), fis(0xffffff, { vertexColors: true, roughness: .27, clearcoat: .8 }), 0, 0, 0, g);
+    pon(mallaSDF(f, [-.36, -.04, -.25], [.45, .34, .25], .022, (x, y, z) => { const n = fbm(x * 8, y * 8, z * 8, 4), c = medio.clone().lerp(claro, lim(n * 2.4 + .3, 0, 1)); const raya = Math.abs(((x * .8 + z * .6) * 7.5 % 1 + 1) % 1 - .5); if (raya < .11 && y > .15) c.lerp(tost, .85 * suave(.11, .04, raya)); c.lerp(tost, lim(-n * 2 - .1, 0, .6)); return c; }), fis(0xffffff, { vertexColors: true, roughness: .27, clearcoat: .8 }), 0, 0, 0, g);
     const hueso = std(0xf3e9d2, { roughness: .45 }); const h = pon(new THREE.CylinderGeometry(.027, .032, .16, 12), hueso, -.31, .1, 0, g); h.rotation.z = Math.PI / 2 - .1;
     for (const z of [-.027, .027]) pon(new THREE.SphereGeometry(.037, 12, 10), hueso, -.395, .092, z, g);
     for (let i = 0; i < 16; i++) pon(new THREE.BoxGeometry(.018, .004, .012), std(0x3e6a1c), .02 + R() * .28, .29 - R() * .03, (R() - .5) * .2, g, false).rotation.y = R() * 6;
@@ -81,7 +82,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const g = new THREE.Group();
     const f = (x, y, z) => { let d = elip(x, y, z, .04, .075, 0, .4, .085, .21); d = smin(d, elip(x, y, z, .33, .07, .01, .19, .07, .13), .09); d = smin(d, caps(x, y, z, [-.3, .06, 0], [-.46, .045, 0], .07, .035), .08); const corte = Math.abs(((x - z * .55) * 6.5 % 1 + 1) % 1 - .5); if (x > -.28 && x < .2 && y > .1) d += .016 * suave(.14, 0, corte); return d; };
     const dorado = C(0xd5862a), rojo = C(0xb23c18), carne = C(0xf0c27a), tost = C(0x6a2f0a);
-    pon(mallaSDF(f, [-.56, -.03, -.25], [.56, .19, .25], .013, (x, y, z) => { const n = fbm(x * 10, y * 10, z * 10, 4), c = dorado.clone().lerp(rojo, suave(0, -.16, z) * .8 + suave(.22, .4, x) * .5); c.lerp(tost, lim(-n * 2.2, 0, .7)); const corte = Math.abs(((x - z * .55) * 6.5 % 1 + 1) % 1 - .5); if (x > -.28 && x < .2 && y > .1) c.lerp(carne, suave(.1, .01, corte)); const ag = Math.abs(Math.hypot(x - .2, (z - .0) * 1.1) - .11); if (x < .26 && ag < .012) c.multiplyScalar(.6); return c; }), fis(0xffffff, { vertexColors: true, roughness: .3, clearcoat: .8 }), 0, 0, 0, g);
+    pon(mallaSDF(f, [-.56, -.03, -.25], [.56, .19, .25], .017, (x, y, z) => { const n = fbm(x * 10, y * 10, z * 10, 4), c = dorado.clone().lerp(rojo, suave(0, -.16, z) * .8 + suave(.22, .4, x) * .5); c.lerp(tost, lim(-n * 2.2, 0, .7)); const corte = Math.abs(((x - z * .55) * 6.5 % 1 + 1) % 1 - .5); if (x > -.28 && x < .2 && y > .1) c.lerp(carne, suave(.1, .01, corte)); const ag = Math.abs(Math.hypot(x - .2, (z - .0) * 1.1) - .11); if (x < .26 && ag < .012) c.multiplyScalar(.6); return c; }), fis(0xffffff, { vertexColors: true, roughness: .3, clearcoat: .8 }), 0, 0, 0, g);
     const aleta = (pts, y) => { const s = new THREE.Shape(); pts.forEach(([x, z], i) => i ? s.lineTo(x, -z) : s.moveTo(x, -z)); const m = pon(new THREE.ExtrudeGeometry(s, { depth: .012, bevelEnabled: true, bevelSize: .007, bevelThickness: .006, bevelSegments: 1 }).rotateX(-Math.PI / 2), fis(0xa8390f, { roughness: .45 }), 0, y, 0, g); return m; };
     aleta([[-.43, 0], [-.62, -.17], [-.58, -.08], [-.55, 0], [-.58, .08], [-.62, .17]], .038);
     aleta([[.18, -.18], [.12, -.29], [.07, -.23], [.02, -.3], [-.03, -.23], [-.09, -.29], [-.13, -.22], [-.22, -.24], [-.27, -.13]], .05);
@@ -133,10 +134,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   // Frituras: patacones y carimañola
   const fritos = (() => {
     const g = new THREE.Group(), oro = C(0xf0b532), tost = C(0x9a5410);
-    const pat = (r, sem) => mallaSDF((x, y, z) => { const a = Math.atan2(z, x), rr = r * (1 + .1 * Math.sin(a * 5 + sem) + .06 * Math.sin(a * 11 + sem)); const q = Math.hypot(x, z) - rr + .03, w = Math.abs(y - .04) - .013; return Math.min(Math.max(q, w), 0) + Math.hypot(Math.max(q, 0), Math.max(w, 0)) - .027 + ruido(x * 30 + sem, y * 30, z * 30) * .008; }, [-r * 1.3, -.02, -r * 1.3], [r * 1.3, .1, r * 1.3], .0125, (x, y, z) => { const n = fbm(x * 14 + sem, y * 14, z * 14, 4); return oro.clone().lerp(tost, lim(suave(r * .7, r * 1.05, Math.hypot(x, z)) * .75 - n * 1.6, 0, 1)); });
+    const pat = (r, sem) => mallaSDF((x, y, z) => { const a = Math.atan2(z, x), rr = r * (1 + .1 * Math.sin(a * 5 + sem) + .06 * Math.sin(a * 11 + sem)); const q = Math.hypot(x, z) - rr + .03, w = Math.abs(y - .04) - .013; return Math.min(Math.max(q, w), 0) + Math.hypot(Math.max(q, 0), Math.max(w, 0)) - .027 + ruido(x * 30 + sem, y * 30, z * 30) * .008; }, [-r * 1.3, -.02, -r * 1.3], [r * 1.3, .1, r * 1.3], .018, (x, y, z) => { const n = fbm(x * 14 + sem, y * 14, z * 14, 4); return oro.clone().lerp(tost, lim(suave(r * .7, r * 1.05, Math.hypot(x, z)) * .75 - n * 1.6, 0, 1)); });
     const mat = fis(0xffffff, { vertexColors: true, roughness: .35, clearcoat: .6 }), a = pat(.17, 1), b = pat(.16, 4);
     for (const [geo, x, y, z, rz] of [[a, -.15, 0, .08, 0], [b, .16, .01, .1, .1], [a, -.02, .08, -.02, -.14], [b, -.17, .02, -.15, .06]]) { const m = pon(geo, mat, x, y, z, g); m.rotation.set((R() - .5) * .2, R() * 6, rz); }
-    const car = pon(mallaSDF((x, y, z) => caps(x, y, z, [-.17, 0, 0], [0, 0, 0], .025, .095) < caps(x, y, z, [0, 0, 0], [.17, 0, 0], .095, .025) ? caps(x, y, z, [-.17, 0, 0], [0, 0, 0], .025, .095) + ruido(x * 25, y * 25, z * 25) * .008 : caps(x, y, z, [0, 0, 0], [.17, 0, 0], .095, .025) + ruido(x * 25, y * 25, z * 25) * .008, [-.22, -.13, -.13], [.22, .13, .13], .013, (x, y, z) => oro.clone().lerp(tost, lim(.35 - fbm(x * 15, y * 15, z * 15, 4) * 2, 0, 1))), mat, .13, .15, -.09, g); car.rotation.set(0, -.6, .15);
+    const car = pon(mallaSDF((x, y, z) => caps(x, y, z, [-.17, 0, 0], [0, 0, 0], .025, .095) < caps(x, y, z, [0, 0, 0], [.17, 0, 0], .095, .025) ? caps(x, y, z, [-.17, 0, 0], [0, 0, 0], .025, .095) + ruido(x * 25, y * 25, z * 25) * .008 : caps(x, y, z, [0, 0, 0], [.17, 0, 0], .095, .025) + ruido(x * 25, y * 25, z * 25) * .008, [-.22, -.13, -.13], [.22, .13, .13], .018, (x, y, z) => oro.clone().lerp(tost, lim(.35 - fbm(x * 15, y * 15, z * 15, 4) * 2, 0, 1))), mat, .13, .15, -.09, g); car.rotation.set(0, -.6, .15);
     return g;
   })();
 
@@ -158,6 +159,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     else if (id === 'soda') for (const [a, b] of [[-.18, -.08], [.2, .06]]) { const v = lata.clone(); v.position.set(a, 0, b); v.scale.setScalar(.92); g.add(v); }
     else if (id === 'frituras') { canasta(g, .78); const m = MODELO[id].clone(); m.scale.setScalar(.85); m.position.y = .04; g.add(m); }
     else { pon(torno([[0, 0], [.27, 0], [.31, .02], [.46, .2], [.47, .235], [.44, .235]], 36), cuenco, 0, 0, 0, g); pon(torno([[.44, .235], [.4, .19], [.27, .07], [0, .065]], 36), cuencoIn, 0, 0, 0, g); const m = MODELO[id].clone(); m.scale.setScalar({ pescado: .74, pollo: 1, ensalada: .88, fruta: .88, arroz: .82, frijol: .82 }[id]); m.position.y = id === 'pescado' ? .19 : .08; if (id === 'pescado') m.rotation.y = .5; g.add(m); }
+    g.traverse(o => { o.castShadow = o.isMesh && o.geometry.type === 'LatheGeometry'; });
     const e = etiqueta('+ ' + ALIMENTOS[id].n, { alto: .21 }); e.position.set(x, .06, z + .55);
     const d = pon(new THREE.CylinderGeometry(.5, .5, .9, 12), new THREE.MeshBasicMaterial({ visible: false }), x, .4, z, escena, false); d.userData.id = id; dianas.push(d); fuentes[id] = { g, p: V(x, 0, z), salto: 0 };
   });
@@ -191,7 +193,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const luzOk = pon(new THREE.SphereGeometry(.1, 20, 14), std(0x333333, { emissive: 0x000000 }), 0, 2.72, 0, bal);
   const platillo = () => { const g = grupo(0, 0, 0, bal); pon(torno([[0, 0], [.6, .04], [.74, .14], [.72, .16], [.58, .07], [0, .04]], 40), laton, 0, 0, 0, g); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, p = V(Math.cos(a) * .72, .15, Math.sin(a) * .72), t = V(0, 1.2, 0), d = t.clone().sub(p); const c = pon(new THREE.CylinderGeometry(.012, .012, d.length(), 6), laton, 0, 0, 0, g); c.position.addVectors(p, t).multiplyScalar(.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), d.normalize()); } return g; };
   const platoI = platillo(), platoD = platillo();
-  const fichas = (padre, color, em) => { const im = instancias(new THREE.SphereGeometry(.13, 16, 12), fis(color, { emissive: em, emissiveIntensity: .45, roughness: .25 }), 40, () => false); padre.add(im); im.frustumCulled = false; return im; };
+  const fichas = (padre, color, em) => { const im = instancias(new THREE.SphereGeometry(.13, 10, 8), fis(color, { emissive: em, emissiveIntensity: .45, roughness: .25 }), 40, () => false); padre.add(im); im.castShadow = false; im.frustumCulled = false; return im; };
   const fComida = fichas(platoI, 0xff9a1f, 0xa04400), fAct = fichas(platoD, 0x38b6ff, 0x005a90);
   const llenar = (im, n) => { let i = 0; const m = new THREE.Matrix4(); for (let c = 0; i < 40; c++) { const lado = Math.max(1, 4 - c), paso = .25; for (let a = 0; a < lado && i < 40; a++) for (let b = 0; b < lado && i < 40; b++, i++) im.setMatrixAt(i, i < n ? m.makeTranslation((a - (lado - 1) / 2) * paso, .17 + c * .19, (b - (lado - 1) / 2) * paso) : matriz(0, -50, 0)); } im.instanceMatrix.needsUpdate = true; };
   const eCom = etiqueta('', { alto: .3, color: '#ffd59a', padre: bal }), eAct = etiqueta('', { alto: .3, color: '#a8e2ff', padre: bal }), eBal = etiqueta('Balanza de energía', { alto: .3, padre: bal }), eAyuda = etiqueta('1 esfera ≈ 50 kcal', { alto: .21, padre: bal }); eBal.position.set(0, 3.15, 0); eAyuda.position.set(0, .16, 1);
@@ -240,7 +242,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const dentro = p => p.z > -1.15 && Math.abs(p.x) < 4.2 && p.z < 3.4;
   const tocarPorcion = ray => { const h = ray.intersectObjects(IDS.flatMap(k => porciones[k].filter(m => m.visible)), true)[0]; if (!h) return null; let o = h.object; while (o && !o.userData.id) o = o.parent; return o; };
 
-  const camaras = { inicio: { pos: [0, 5.3, 5.15], mira: [0, 0, -.12], fov: 41, ampMax: 2.3 }, plato: { pos: [0, 3.5, 3.15], mira: [0, 0, PZ + .05], fov: 42, ampMax: 2.3 }, balanza: { pos: [BX + .4, 3, 6.4], mira: [BX + .35, 1.45, 0], fov: 40 } };
+  const camaras = { inicio: { pos: [0, 5.3, 5.15], mira: [0, 0, -.12], get fov() { return esc.w < esc.h ? 55 : 41; }, ampMax: 2.3 }, plato: { pos: [0, 3.5, 3.15], mira: [0, 0, PZ + .05], fov: 42, ampMax: 2.3 }, balanza: { pos: [BX + .4, 3, 6.4], mira: [BX + .35, 1.45, 0], fov: 40 } };
   const pto = (id, n, g, def) => ({ id, n, cam: 'plato', p: () => { const k = Object.keys(GRUPO).find(q => GRUPO[q] === g && cuenta[q]); return k ? [porciones[k][0].position.x, .6, porciones[k][0].position.z] : def; } });
 
   return {
