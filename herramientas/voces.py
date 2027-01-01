@@ -6,7 +6,7 @@ import numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
 g = json.load(open(sys.argv[1])); parte, total = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
 raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'voz', 'clips'); os.makedirs(raiz + '/indice', exist_ok=True)
-VOZ = {m: 'ef_dora' for m in 'bosque adn corazon reacciones ph ondas solar digestion defensa seleccion flor luz disolucion respirar movimiento arbol embrion iman carbono clima crias hormonas ciclo sopa'.split()}
+VOZ = {m: 'ef_dora' for m in 'bosque adn corazon reacciones ph ondas solar digestion defensa seleccion flor luz disolucion respirar movimiento arbol embrion iman carbono clima crias hormonas ciclo sopa fotosintesis gota sonido mezclas nucleo'.split()}
 k = Kokoro(sys.argv[2], sys.argv[3])
 for i, (id, t) in enumerate(g.items()):
     if i % total != parte: continue

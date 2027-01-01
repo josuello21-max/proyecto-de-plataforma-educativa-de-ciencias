@@ -3,6 +3,7 @@ import { P, Q, F, N } from './formato.js';
 import { SEGUNDA } from './lecciones-2.js';
 import { TERCERA } from './lecciones-3.js';
 import { CUARTA } from './lecciones-4.js';
+import { QUINTA } from './lecciones-5.js';
 export const MATERIAS = { bio: { n: 'Biología', color: '#7fd18b' }, fis: { n: 'Física', color: '#74b9ff' }, qui: { n: 'Química', color: '#ff8fb3' }, nat: { n: 'Ciencias naturales', color: '#ffc45c' } };
 export const MUNDOS = [
 { id: 'bosque', titulo: 'El bosque que se sostiene solo', materia: 'nat', resumen: 'Camina por un bosque húmedo panameño y altera su cadena alimentaria.',
@@ -254,7 +255,8 @@ export const MUNDOS = [
   docente: { pregunta: '¿Cómo pudo un país tan pequeño cambiar dos océanos?', actividad: 'En una bandeja con agua, forma con arcilla un arco de islas y ciérralo poco a poco. Usa colorante a un lado y observa cuándo deja de cruzar.', materiales: 'Bandeja, arcilla, agua y colorante.', evaluacion: 'El estudiante ordena cuatro etapas de la formación del istmo y explica una consecuencia biológica.' } },
   ...SEGUNDA,
   ...TERCERA,
-  ...CUARTA
+  ...CUARTA,
+  ...QUINTA
 ];
 const ORDEN = ['primaria', 'premedia', 'media'];
 for (const m of MUNDOS) m.niveles.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id));
