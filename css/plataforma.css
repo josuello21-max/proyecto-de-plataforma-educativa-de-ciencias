@@ -367,3 +367,10 @@ section[aria-labelledby="resp-h"] { margin-top: 32px; }
   .sendero .hito .nodo { margin-left: calc(var(--x) / 2 + 6px); margin-right: calc(35px - var(--x) / 2); }
   .tramo { width: 30px; }
 }
+
+/* Calidad de imagen */
+.grupo-calidad { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.grupo-calidad button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .08); color: var(--marfil); font: inherit; font-weight: 600; cursor: pointer; }
+.grupo-calidad button[aria-pressed=true] { background: var(--marfil); color: var(--tinta); }
+@media (max-width: 760px) { .barra .solo-ancho { display: none; } }
+.bloque + .bloque { margin-top: 16px; }

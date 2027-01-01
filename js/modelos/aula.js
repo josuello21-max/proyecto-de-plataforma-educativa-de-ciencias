@@ -55,9 +55,10 @@ export function migrar(crudo) {
     e = { version: 2, mudo: !!r.mudo, actual: r.actual, perfiles };
   } else {
     // formato antiguo: { mundos, mudo, nivel, grado } — todo lo demás pasa al primer perfil
-    const { mudo, version, ...datos } = r;
+    const { mudo, version, calidad, ...datos } = r;
     e = { version: 2, mudo: !!mudo, actual: null, perfiles: [perfilNuevo({ grado: datos.grado, datos })] };
   }
+  e.calidad = ['alta', 'ligera'].includes(r.calidad) ? r.calidad : 'auto'; // del equipo, no del perfil
   if (!e.perfiles.length) e.perfiles.push(perfilNuevo());
   if (!e.perfiles.some(p => p.id === e.actual)) e.actual = e.perfiles[0].id;
   const d = esObjeto(r.docente) ? r.docente : {};

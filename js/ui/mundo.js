@@ -1,9 +1,10 @@
 // Vista de un mundo: carga, barra superior, paneles y bucle de interfaz.
 import * as THREE from 'three';
-import { h, icono, progreso, guardar, avisar, grados } from './comun.js';
+import { h, icono, estado, progreso, guardar, avisar, grados } from './comun.js';
 import { crearLeccion } from './leccion.js';
 import { crearControles } from './controles.js';
 import { crearRotulos } from './rotulos.js';
+import { CALIDADES } from '../motor/efectos.js';
 
 const ORBITA = '<svg viewBox="0 0 80 80" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="40" cy="40" rx="34" ry="13"/><ellipse cx="40" cy="40" rx="34" ry="13" transform="rotate(60 40 40)"/><ellipse cx="40" cy="40" rx="34" ry="13" transform="rotate(-60 40 40)"/></g><circle cx="40" cy="40" r="5" fill="currentColor"/></svg>';
 
@@ -38,6 +39,10 @@ export function vistaMundo(ctx, M) {
   const pintarSonido = () => { bSonido.replaceChildren(icono(audio.activo ? 'sonido' : 'mudo')); const t = audio.activo ? 'Silenciar' : 'Activar el sonido'; bSonido.setAttribute('aria-label', t); bSonido.title = t; };
   pintarSonido();
   const bPantalla = document.fullscreenEnabled ? bi('pantalla', 'Pantalla completa', () => { try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())?.catch(() => avisar('Este navegador no permite la pantalla completa aquí.')); } catch { } }) : null;
+  const bCalidad = bi('calidad', '', () => { const k = Object.keys(CALIDADES); ctx.ponerCalidad(k[(k.indexOf(estado().calidad) + 1) % k.length]); pintarCalidad(); avisar(`Calidad de imagen: ${CALIDADES[estado().calidad].n}.`); });
+  const pintarCalidad = () => { const t = `Calidad de imagen: ${CALIDADES[estado().calidad].n}. Cambiar`; bCalidad.setAttribute('aria-label', t); bCalidad.title = t; };
+  pintarCalidad();
+  bCalidad.classList.add('solo-ancho');
   const bOcultar = bi('ojo', 'Ocultar paneles', () => {
     ocultos = !ocultos;
     raiz.classList.toggle('sin-paneles', ocultos);
@@ -54,7 +59,7 @@ export function vistaMundo(ctx, M) {
     h('div', { class: 'segunda' }, niveles,
       M.modelo ? info('modelo', 'El modelo', 'Cómo funciona el modelo', () => abrirPanel('modelo')) : null,
       M.docente ? info('docente', 'Docentes', 'Para docentes', () => abrirPanel('docente')) : null),
-    h('div', { class: 'herramientas' }, bSonido, bPantalla, bOcultar));
+    h('div', { class: 'herramientas' }, bSonido, bCalidad, bPantalla, bOcultar));
 
   // ---------- panel de controles y pestañas móviles ----------
   const recordatorio = h('p', { class: 'recordatorio' });

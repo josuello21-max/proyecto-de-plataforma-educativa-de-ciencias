@@ -112,6 +112,10 @@ Cada mundo declara sus ecuaciones, supuestos y límites en la ficha «Cómo func
 
 No hay servidor ni cuentas. Los datos quedan en el navegador de cada equipo: si se borran sus datos, se pierden, salvo que exista un código de respaldo. Los códigos detectan errores de copiado, pero no impiden hacer trampa.
 
+## Calidad de imagen
+
+`js/motor/efectos.js` reúne los efectos comunes a todos los mundos: oclusión ambiental, sombras con penumbra y acabado de bordes. Hay tres niveles, que se eligen en la barra de cada mundo o en `#perfil`: **Automática** (si el equipo va lento, apaga primero los efectos y luego baja la resolución), **Alta** y **Ligera**.
+
 ## Estructura
 
 - `js/modelos/`: ciencia pura, sin gráficos, con pruebas.

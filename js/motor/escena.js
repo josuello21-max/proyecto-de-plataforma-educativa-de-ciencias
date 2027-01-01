@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { UnrealBloomPass } from '../../vendor/three/addons/postprocessing/UnrealBloomPass.js';
 import { lim, mez } from './util.js';
+import { FS_AO, FS_UNIR, FS_ACABADO, CALIDADES, suavizarSombras } from './efectos.js';
+suavizarSombras();
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const FS_DOF = /* glsl */`
@@ -13,7 +15,7 @@ void main(){vec4 c=texture2D(tC,vUv);float d=z(vUv),r0=coc(d);vec3 s=c.rgb;float
   float di=z(u),ci=coc(di);if(di>d)ci=min(ci,r0*1.6);float k=smoothstep(r*1.-.12,r+.12,ci);vec3 q=texture2D(tC,u).rgb;s+=min(q,vec3(14.))*k;w+=k;}}
  gl_FragColor=vec4(min(s/w,vec3(9.)),1.);}`;
 const FS_FIN = /* glsl */`
-varying vec2 vUv;uniform sampler2D tC,tD;uniform float uT,uExp,uVin,uGrano,uRayos,uFade,uSat;uniform vec2 uSol,uRes;uniform vec3 uTinte,uColRayos;
+varying vec2 vUv;uniform sampler2D tC,tD;uniform float uT,uExp,uVin,uGrano,uGranoF,uRayos,uFade,uSat;uniform vec2 uSol,uRes;uniform vec3 uTinte,uColRayos;
 vec3 aces(vec3 v){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
  v=a*v;v=(v*(v+.0245786)-.000090537)/(v*(.983729*v+.432951)+.238081);return clamp(b*v,0.,1.);}
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uT)*43758.5453);}
@@ -24,28 +26,37 @@ void main(){vec2 q=vUv-.5;float r2=dot(q,q);vec2 ca=q*r2*.006;
  c*=uExp*uTinte;c*=1.-uVin*smoothstep(.12,.75,r2*1.7);c=aces(c*1.35);
  float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,uSat);
  c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
- c+=(h(gl_FragCoord.xy*.71)-.5)*uGrano;gl_FragColor=vec4(c*uFade,1.);}`;
+ c+=(h(gl_FragCoord.xy*.71)-.5)*uGrano*uGranoF;gl_FragColor=vec4(c*uFade,1.);}`;
 
 export class Escenario {
-  constructor(lienzo) {
-    this.lienzo = lienzo; this.margen = [0, 0]; const r = this.r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
+  constructor(lienzo, calidad = 'auto') {
+    this.q = CALIDADES[calidad] ?? CALIDADES.auto; this.lienzo = lienzo; this.margen = [0, 0]; const r = this.r = new THREE.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' });
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.autoClear = true;
+    THREE.Texture.DEFAULT_ANISOTROPY = Math.min(8, r.capabilities.getMaxAnisotropy()); // textos y suelos nítidos vistos de lado
     this.pmrem = new THREE.PMREMGenerator(r); this.camara = new THREE.PerspectiveCamera(45, 1, .1, 400);
     this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.rt2 = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .4, .6, 1);
     const Q = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
     this.dof = Q(FS_DOF, { tC: { value: null }, tD: { value: null }, uPx: { value: new THREE.Vector2() }, uFoco: { value: 10 }, uAp: { value: 0 }, uNear: { value: .1 }, uFar: { value: 400 } });
-    this.fin = Q(FS_FIN, { tC: { value: null }, tD: { value: null }, uT: { value: 0 }, uExp: { value: 1 }, uVin: { value: .55 }, uGrano: { value: .022 }, uRayos: { value: 0 }, uFade: { value: 0 }, uSat: { value: 1.06 }, uSol: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2() }, uTinte: { value: new THREE.Color(1, 1, 1) }, uColRayos: { value: new THREE.Color(1, .85, .6) } });
+    this.fin = Q(FS_FIN, { tC: { value: null }, tD: { value: null }, uT: { value: 0 }, uExp: { value: 1 }, uVin: { value: .55 }, uGrano: { value: .022 }, uGranoF: { value: 1 }, uRayos: { value: 0 }, uFade: { value: 0 }, uSat: { value: 1.06 }, uSol: { value: new THREE.Vector2() }, uRes: { value: new THREE.Vector2() }, uTinte: { value: new THREE.Color(1, 1, 1) }, uColRayos: { value: new THREE.Color(1, .85, .6) } });
+    const V2 = () => ({ value: new THREE.Vector2() }), T = () => ({ value: null }), blanco = { depthBuffer: false };
+    this.rtA = new THREE.WebGLRenderTarget(4, 4, blanco); this.rtU = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }); this.rtL = new THREE.WebGLRenderTarget(4, 4, blanco);
+    this.ao = Q(FS_AO, { tD: T(), uTam: V2(), uInv: { value: new THREE.Matrix4() }, uPx: V2(), uR: { value: 1 }, uEsc: { value: 1 } }); this.ao.defines = { MUESTRAS: 14 };
+    this.unir = Q(FS_UNIR, { tC: T(), tD: T(), tA: T(), uPx: V2(), uNear: { value: .1 }, uFar: { value: 400 }, uFuerza: { value: 1 } });
+    this.acabado = Q(FS_ACABADO, { tC: T(), tD: T(), uNear: this.unir.uniforms.uNear, uFar: this.unir.uniforms.uFar, uPx: V2(), uT: this.fin.uniforms.uT, uGrano: this.fin.uniforms.uGrano, uNitidez: { value: .17 } });
     this.qs = new THREE.Scene(); this.qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.dof); this.qm.frustumCulled = false; this.qs.add(this.qm); this.qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.escala = 1; this.lento = 0; this.t = 0; this.quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.orb = { th: 0, ph: 1.2, d: 10, m: new THREE.Vector3() }; this.obj = { th: 0, ph: 1.2, d: 10, m: new THREE.Vector3(), fov: 45 }; this.vuelo = 1; this.lims = {}; this.ocio = 0;
     this.escuchar(); this.medir(); new ResizeObserver(() => this.medir()).observe(lienzo.parentElement);
     this.ray = new THREE.Raycaster(); this.reloj = performance.now();
   }
+  /** Cambia la calidad al vuelo: 'auto', 'alta' o 'ligera'. */
+  calidad(k) { this.q = CALIDADES[k] ?? CALIDADES.auto; this.sinAO = false; this.escala = 1; this.tope = this.cuenta = 0; this.media = .016; this.medir(); }
   medir() {
-    const w = this.lienzo.parentElement.clientWidth || 1, h = this.lienzo.parentElement.clientHeight || 1, pr = Math.min(devicePixelRatio || 1, 2) * this.escala; this.w = w; this.h = h;
+    const w = this.lienzo.parentElement.clientWidth || 1, h = this.lienzo.parentElement.clientHeight || 1, pr = Math.min(Math.max(devicePixelRatio || 1, this.q.sobre), this.q.pr) * this.escala; this.w = w; this.h = h;
     this.r.setPixelRatio(pr); this.r.setSize(w, h, false); const W = Math.max(2, Math.floor(w * pr)), H = Math.max(2, Math.floor(h * pr));
+    const W2 = W >> 1 || 1, H2 = H >> 1 || 1; this.rtA.setSize(W2, H2); this.rtU.setSize(W, H); this.rtL.setSize(W, H); this.ao.uniforms.uPx.value.set(1 / W, 1 / H); this.ao.uniforms.uTam.value.set(W, H); this.unir.uniforms.uPx.value.set(1 / W2, 1 / H2); this.acabado.uniforms.uPx.value.set(1 / W, 1 / H);
     this.rt.setSize(W, H); this.rt2.setSize(W, H); this.bloom.setSize(W, H); this.dof.uniforms.uPx.value.set(H / 900 / W, H / 900 / H); this.fin.uniforms.uRes.value.set(W, H); this.camara.aspect = w / h; this.desplazar();
   }
   /** Desplaza el centro óptico para que los paneles no tapen el sujeto. */
@@ -57,7 +68,7 @@ export class Escenario {
   }
   montar(crear, api) {
     this.desmontar(); const esc = this.escena = new THREE.Scene(); this.basura = [];
-    Object.assign(this.fin.uniforms.uRayos, { value: 0 }); this.fin.uniforms.uExp.value = 1; this.fin.uniforms.uTinte.value.set(1, 1, 1); this.fin.uniforms.uSat.value = 1.06; this.fin.uniforms.uVin.value = .55; this.dof.uniforms.uAp.value = 0; this.bloom.strength = .35; this.bloom.radius = .6; this.bloom.threshold = 1; this.sol = null; this.lims = {}; this.camara.near = .1; this.camara.far = 400;
+    Object.assign(this.fin.uniforms.uRayos, { value: 0 }); this.fin.uniforms.uExp.value = 1; this.fin.uniforms.uTinte.value.set(1, 1, 1); this.fin.uniforms.uSat.value = 1.06; this.fin.uniforms.uVin.value = .55; this.dof.uniforms.uAp.value = 0; this.bloom.strength = .35; this.bloom.radius = .6; this.bloom.threshold = 1; this.sol = null; this.oclusion = .9; this.radioAO = undefined; this.lims = {}; this.camara.near = .1; this.camara.far = 400;
     this.mundo = crear({ THREE, escena: esc, camara: this.camara, esc: this, ...api }); this.fin.uniforms.uFade.value = 0; this.ir(this.mundo.camaras?.inicio, true); return this.mundo;
   }
   desmontar() {
@@ -111,14 +122,22 @@ export class Escenario {
     const { r, camara: c } = this, D = this.dof.uniforms, F = this.fin.uniforms;
     r.setRenderTarget(this.rt); r.clear(); r.render(this.escena, c);
     if (this.sol) { const v = this.sol.clone().project(c), d = c.getWorldDirection(new THREE.Vector3()).dot(this.sol.clone().sub(c.position).normalize()); F.uSol.value.set(v.x * .5 + .5, v.y * .5 + .5); F.uRayos.value = (this.rayos ?? .6) * lim(d * 2.2, 0, 1); }
-    let lee = this.rt; if (D.uAp.value > 0) { D.tC.value = this.rt.texture; D.tD.value = this.rt.depthTexture; D.uNear.value = c.near; D.uFar.value = c.far; D.uFoco.value = this.mundo.foco?.() ?? this.orb.d; this.qm.material = this.dof; r.setRenderTarget(this.rt2); r.render(this.qs, this.qc); lee = this.rt2; }
+    let lee = this.rt; const q = this.q, pase = (m, a) => { this.qm.material = m; r.setRenderTarget(a); r.render(this.qs, this.qc); };
+    if (q.ao && !this.sinAO && this.oclusion > 0) {
+      const A = this.ao.uniforms, U = this.unir.uniforms; A.tD.value = U.tD.value = this.rt.depthTexture; A.uInv.value.copy(c.projectionMatrixInverse); A.uR.value = (this.radioAO ?? .11) * this.orb.d; A.uEsc.value = c.projectionMatrix.elements[5] * .5; pase(this.ao, this.rtA);
+      U.tC.value = this.rt.texture; U.tA.value = this.rtA.texture; U.uNear.value = c.near; U.uFar.value = c.far; U.uFuerza.value = this.oclusion; pase(this.unir, this.rtU); lee = this.rtU;
+    }
+    if (D.uAp.value > 0 && q.dof) { D.tC.value = lee.texture; D.tD.value = this.rt.depthTexture; D.uNear.value = c.near; D.uFar.value = c.far; D.uFoco.value = this.mundo.foco?.() ?? this.orb.d; this.qm.material = this.dof; r.setRenderTarget(this.rt2); r.render(this.qs, this.qc); lee = this.rt2; }
     if (this.bloom.strength > 0) this.bloom.render(r, null, lee, 0, false);
-    F.tC.value = lee.texture; F.tD.value = this.rt.depthTexture; this.qm.material = this.fin; r.setRenderTarget(null); r.render(this.qs, this.qc);
+    F.tC.value = lee.texture; F.tD.value = this.rt.depthTexture; const fino = q.acabado && !this.sinAO; F.uGranoF.value = fino ? 0 : 1; pase(this.fin, fino ? this.rtL : null);
+    if (fino) { const A = this.acabado.uniforms; A.tC.value = this.rtL.texture; A.tD.value = this.rt.depthTexture; A.uNear.value = c.near; A.uFar.value = c.far; pase(this.acabado, null); }
   }
   /** Ajusta la resolución al equipo: fluido en un celular, nítido en una estación de trabajo. */
   adaptar(real) {
     if (real > .5) return; this.media = mez(this.media ?? .016, real, .05); this.cuenta = (this.cuenta ?? 0) + 1; if (this.cuenta < 75) return;
-    const v = this.media > .029 ? this.escala * .85 : this.media < .0175 && this.escala < 1 && (this.tope ?? 0) < 3 ? this.escala * 1.08 : this.escala, e = lim(v, .45, 1);
+    const v = this.media > .029 ? this.escala * .85 : this.media < .0175 && this.escala < 1 && (this.tope ?? 0) < 3 ? this.escala * 1.08 : this.escala, e = lim(v, this.q.min, 1);
+    // en automático, lo primero que se sacrifica son los efectos, no la resolución
+    if (v < this.escala && this.q === CALIDADES.auto && !this.sinAO) { this.sinAO = true; this.cuenta = 0; this.media = .016; return; }
     if (Math.abs(e - this.escala) > .01) { if (e > this.escala) this.tope = (this.tope ?? 0) + 1; this.escala = e; this.medir(); } this.cuenta = 0;
   }
 }

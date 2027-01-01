@@ -22,6 +22,7 @@ const P = {
   bien: '<path d="M5 12.500l4.500 4.500L19 7.500"/>', mal: '<path d="M7 7l10 10M17 7L7 17"/>', reto: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/>',
   modelo: '<path d="M4 20V4M4 20h16M7 16c3 0 3-9 6-9s3 5 6 5"/>', docente: '<path d="M2 9l10-5 10 5-10 5L2 9zM6 11.500V17c3.500 2.700 8.500 2.700 12 0v-5.500M22 9v6"/>',
   controles: '<path d="M4 8h10M18 8h2M4 16h2M10 16h10"/><circle cx="16" cy="8" r="2.200"/><circle cx="8" cy="16" r="2.200"/>', libro: '<path d="M12 6C9.500 4.500 6.500 4.500 3 5.500v13c3.500-1 6.500-1 9 .5 2.500-1.500 5.500-1.500 9-.5v-13c-3.500-1-6.500-1-9 .5zM12 6v13"/>',
+  calidad: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M8 13l3-4 2.5 2.500L15 9.500l2 3.500"/>',
   fuera: '<path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"/>',
   inicio: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', ruta: '<circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.5 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/>',
   prueba: '<path d="M9 4h6v3H9zM8 5H5v16h14V5h-3M8.5 14l2.5 2.5 4.5-5"/>', grado: '<path d="M4 6h16M4 12h16M4 18h10"/>',

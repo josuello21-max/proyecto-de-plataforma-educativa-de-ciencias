@@ -27,13 +27,15 @@ function escenario() {
   if (esc !== undefined) return esc;
   try {
     if (!document.createElement('canvas').getContext('webgl2')) throw new Error('sin WebGL 2');
-    esc = new Escenario(lienzo);
+    esc = new Escenario(lienzo, estado().calidad);
   } catch (e) { console.warn(e); esc = null; document.body.classList.add('sin-webgl'); }
   return esc;
 }
 
 const ctx = {
   MATERIAS, MUNDOS, GRADOS, audio, lienzo, escenario, alDibujar: null,
+  /** Calidad de imagen de este equipo: 'auto', 'alta' o 'ligera'. */
+  ponerCalidad(k) { estado().calidad = k; guardar(); esc?.calidad(k); },
   alternarSonido() {
     audio.iniciar();
     const mudo = audio.activo;

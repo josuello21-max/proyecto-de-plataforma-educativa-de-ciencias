@@ -1,6 +1,7 @@
 // Perfiles del dispositivo, con respaldo en texto. No se piden datos personales.
 import { h, icono, boton, estado, progreso, guardar, avisar, barraSitio, avatar, nombreDe, confirmar, cajaCodigo, pegarCodigo } from './comun.js';
 import { COLORES, FIGURAS, MAX_PERFILES, crearPerfil, borrarPerfil, esAnonimo, sinProgreso, codigoRespaldo, leerRespaldo, restaurar, limpiar, rutaDe } from '../modelos/aula.js';
+import { CALIDADES } from '../motor/efectos.js';
 
 const NOMBRE_COLOR = ['rojo', 'ámbar', 'verde', 'azul', 'lila', 'rosado'];
 const NOMBRE_FIGURA = { hoja: 'hoja', gota: 'gota', estrella: 'estrella', sol: 'sol', luna: 'luna', atomo: 'átomo' };
@@ -74,11 +75,14 @@ export function vistaPerfil(ctx) {
       progreso(); guardar(); repintar(); avisar(`Respaldo restaurado: ${nombreDe(x.perfil)}.`);
     } }));
 
+  const imagen = () => h('section', { class: 'bloque', 'aria-labelledby': 'cal-h' }, h('h2', { id: 'cal-h' }, 'Calidad de imagen'),
+    h('p', { class: 'suave' }, 'Vale para todo este equipo. Si los mundos se traban, elige Ligera; para proyectar en un buen equipo, Alta.'),
+    h('div', { class: 'grupo-calidad', role: 'group', 'aria-labelledby': 'cal-h' }, Object.entries(CALIDADES).map(([k, c]) => h('button', { type: 'button', 'aria-pressed': String((e.calidad ?? 'auto') === k), onclick: ev => { ctx.ponerCalidad(k); for (const b of ev.currentTarget.parentNode.children) b.setAttribute('aria-pressed', String(b === ev.currentTarget)); } }, c.n))));
   const enForm = editando === 'nuevo' ? formulario(null) : editando ? formulario(e.perfiles.find(p => p.id === editando)) : inicial ? formulario(null) : null;
   return h('div', { class: 'pagina' }, barraSitio(ctx, 'perfil'), h('main', { class: 'estrecho' },
     h('header', { class: 'cab-pagina' }, h('h1', null, 'Perfiles'), h('p', { class: 'intro' }, 'Cada quien con su avance en el mismo equipo. No pedimos correo, cédula, fecha de nacimiento ni foto: todo se guarda solo aquí.')),
     enForm,
     !inicial ? h('ul', { class: 'perfiles' }, e.perfiles.map(tarjetaPerfil)) : null,
     !inicial && !editando && e.perfiles.length < MAX_PERFILES ? h('div', { class: 'fila-b' }, boton('Agregar perfil', () => { editando = 'nuevo'; repintar('#apodo'); }, { ic: 'mas' })) : null,
-    respaldo));
+    respaldo, imagen()));
 }
