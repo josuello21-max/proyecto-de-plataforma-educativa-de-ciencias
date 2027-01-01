@@ -59,7 +59,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
       float luz=.34+1.05/(1.+r*r*.085)-.35*exp(-r*r*.3);vec3 c=tono(r)*luz*(.25+1.35*neb)*(.45+1.1*surco)*(.6+.8*fino);c=mix(c,c*vec3(.45,.3,.24),smoothstep(.5,.72,texture(uRuido,p*.21+.6).r)*.85);
       c+=vec3(.3,.55,1.)*exp(-pow((r-uRh)/.17,2.))*(.15+1.1*neb*neb);
       for(int i=0;i<8;i++){float e=(r-uGapR[i]-(.13+.02*uGapR[i]))/.05;c+=tono(r)*uGap[i]*exp(-e*e)*.7;}
-      float alfa=clamp(d*borde*(.35+.65*max(uGas,uPolvo)),0.,.93)*uCol*mix(1.,.16,uClar);gl_FragColor=vec4(c*mix(.4,1.,uLuz.r),alfa);}`, u, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+      float alfa=clamp(d*borde*(.35+.65*max(uGas,uPolvo)),0.,.93)*uCol*mix(1.,.16,uClar)*(.3+.7*smoothstep(.8,4.5,distance(vW,cameraPosition)));gl_FragColor=vec4(c*mix(.4,1.,uLuz.r),alfa);}`, u, { transparent: true, depthWrite: false, side: THREE.DoubleSide }));
   disco.renderOrder = 1; escena.add(disco);
 
   // ——— Gas y polvo volumétrico ———
@@ -103,7 +103,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
       vC=mix(cn,cd*mix(.4,1.,uLuz.r),c);
       vA=mix(.34,.62*mix(1.,g,c),c)*mix(1.,uPolvo*(1.-uClar*.7),c)+(1.-uPolvo)*.035*c;
       vec4 mv=modelViewMatrix*vec4(p,1.);float tam=s.w<.015?.11:.018+.03*s.w*s.w;
-      gl_PointSize=clamp(tam*uPx/-mv.z,1.,uPx*.011);vA*=min(1.,tam*uPx/-mv.z+.35)*(.35+.65*smoothstep(3.,16.,-mv.z))*(.4+.6*smoothstep(.9,3.2,rr));gl_Position=projectionMatrix*mv;}`,
+      gl_PointSize=clamp(tam*uPx/-mv.z,1.,uPx*.011);vA*=(.15+.85*smoothstep(.8,4.,-mv.z))*min(1.,tam*uPx/-mv.z+.35)*(.35+.65*smoothstep(3.,16.,-mv.z))*(.4+.6*smoothstep(.9,3.2,rr));gl_Position=projectionMatrix*mv;}`,
     'varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float k=smoothstep(.5,.12,length(d));gl_FragColor=vec4(vC,vA*k);}', u, { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   polvo.frustumCulled = false; polvo.renderOrder = 4; escena.add(polvo);
 
@@ -161,6 +161,13 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
     return { g, m, r: vis(a), a: [2.2, 3.9, .75, 5.3, 3.3, 5.8, 1.9, .2][i], k: 0, radio: RADIOS[i] };
   });
   const tierra = planetas[2];
+
+  // Semilla de la Tierra: en su cámara, antes de que exista el planeta, se ven las rocas que lo irán formando
+  const embrion = new THREE.Group(); escena.add(embrion); embrion.visible = false;
+  { const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, flatShading: true, emissive: 0x4a2008 }), n = 90;
+    const im = instancias(roca, mat, n, () => null, { sombra: false, recibe: false });
+    for (let i = 0; i < n; i++) { const u = R() * 2 - 1, a = R() * TAU, k = Math.sqrt(1 - u * u), d = i ? .05 + Math.pow(R(), 1.6) * .42 : 0; im.setMatrixAt(i, new THREE.Matrix4().compose(V(k * Math.cos(a) * d, u * d * .45, k * Math.sin(a) * d), new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6, R() * 6, 0)), V().setScalar(i ? .008 + Math.pow(R(), 3) * .045 : .09))); im.setColorAt(i, new THREE.Color(0xd0a890).multiplyScalar(.7 + R() * .8)); }
+    embrion.add(im); const brillo = sprite(0xff8a3c, .3, texturaPunto()); brillo.scale.setScalar(.75); embrion.add(brillo); }
 
   // ——— Choque gigante y Luna ———
   const teia = new THREE.Mesh(esfera, matPlaneta(0, 0x6a5a50, 0x3a2c28, 0x9a7a60)); teia.material.uniforms.calor.value = .5; teia.visible = false; escena.add(teia);
@@ -279,6 +286,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar }) {
     });
     // choque gigante y Luna
     const pt = tierra.g.position;
+    const ke = (1 - suave(.25, .7, tierra.k)) * col;
+    embrion.visible = camActual === 'tierra' && ke > .05 && impacto < 0; if (embrion.visible) { embrion.position.copy(pt); embrion.scale.setScalar(ke); embrion.rotation.y = reloj * .25; }
     const fuera = pt.clone().normalize(), lado = V(-fuera.z, 0, fuera.x), rt = tierra.radio * 1.0;
     teia.visible = false;
     if (impacto >= 0) {

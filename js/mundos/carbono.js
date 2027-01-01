@@ -19,6 +19,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const laton = new THREE.MeshStandardMaterial({ color: 0xc99d57, metalness: 1, roughness: .28 }), turq = new THREE.MeshStandardMaterial({ color: 0x3fd0c8, emissive: 0x1f9a94, emissiveIntensity: .9, roughness: .3 });
   const disco = new THREE.Mesh(torno([[0, -.3], [5.6, -.3], [5.75, -.15], [5.6, 0], [0, 0]], 6 * 16), new THREE.MeshPhysicalMaterial({ color: 0x0a1618, roughness: .16, metalness: .4, clearcoat: 1 })); disco.position.y = -1.6; disco.receiveShadow = true; escena.add(disco);
   for (const [r, g, y, m] of [[5.7, .05, -1.74, laton], [5, .016, -1.593, turq], [2.6, .01, -1.593, laton]]) { const t = new THREE.Mesh(new THREE.TorusGeometry(r, g, 10, 160), m); t.rotation.x = Math.PI / 2; t.position.y = y; escena.add(t); }
+  // rótulo con el ancho justo de su texto: los largos ya no salen apretados
+  const ancho = (txt, { tam, fondo, color }) => { const g0 = document.createElement('canvas').getContext('2d'); g0.font = '700 62px Figtree,sans-serif'; const w = Math.ceil(g0.measureText(txt).width) + 60;
+    const t = lienzo(w, 128, g => { g.fillStyle = fondo; g.beginPath(); g.roundRect(4, 22, w - 8, 84, 40); g.fill(); g.font = '700 62px Figtree,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(txt, w / 2, 67); });
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(tam * w / 128, tam, 1); return s; };
   const tp = lienzo(1024, 260, () => { }), placa = new THREE.Group(); placa.position.set(0, -.78, 4.3); placa.rotation.x = -.42; escena.add(placa);
   const marco = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.4, .12), laton); marco.castShadow = true;
   const cara = new THREE.Mesh(new THREE.PlaneGeometry(5.06, 1.285), new THREE.MeshBasicMaterial({ map: tp })); cara.position.z = .062; placa.add(marco, cara);
@@ -40,13 +44,15 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   let rotT = null, nivel = yT(-161.5);
   function rotularTermo(M) {
     if (rotT) { termo.remove(rotT); rotT.material.map.dispose(); rotT.material.dispose(); }
-    rotT = rotulo(M.Teb !== null ? `${fmt(M.Teb, 1)} °C` : M.clave === 'glucosa' ? 'no hierve' : 'sin dato', { tam: .72, fondo: 'rgba(8,30,34,.95)', color: '#ffb8a8' }); rotT.position.set(.1, HT + 1.35, 0); termo.add(rotT);
+    rotT = ancho(M.Teb !== null ? `${fmt(M.Teb, 1)} °C` : M.clave === 'glucosa' ? 'no hierve' : 'sin dato', { tam: .72, fondo: 'rgba(8,30,34,.95)', color: '#ffb8a8' }); rotT.position.set(.1, HT + 1.35, 0); termo.add(rotT);
   }
 
   // ——— Molécula ———
   const mol = new THREE.Group(); mol.position.copy(CEN); escena.add(mol);
   const esfera = new THREE.SphereGeometry(1, 40, 28), cil = new THREE.CylinderGeometry(1, 1, 1, 16, 1, true);
   const esmalte = Object.fromEntries(Object.entries(COLOR).map(([k, c]) => [k, new THREE.MeshPhysicalMaterial({ color: c, roughness: .16, clearcoat: 1, clearcoatRoughness: .06, metalness: k === 'C' ? .35 : .05, emissive: c, emissiveIntensity: k === 'O' ? .06 : .015 })]));
+  // borde iluminado: recorta cada átomo contra el fondo y da volumen al carbono oscuro
+  for (const m of Object.values(esmalte)) m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=diffuseColor.rgb*fr*.45+vec3(.2,.75,.72)*fr*fr*.2;}'); };
   const palo = new THREE.MeshPhysicalMaterial({ color: 0xd6e6e8, roughness: .08, metalness: .25, clearcoat: 1, envMapIntensity: 1.5 }), luzLinea = new THREE.MeshStandardMaterial({ color: 0xbdf7f0, emissive: 0x3fd0c8, emissiveIntensity: .9, roughness: .3 });
   const uN = { uA: { value: 0 }, uT: { value: 0 } };
   const nube = color => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...uN, c: { value: new THREE.Color(color) } }, vertexShader: 'uniform float uT;varying vec3 n,w;void main(){vec3 p=position*(1.+.025*sin(uT*2.2+position.y*5.+position.x*4.));n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(p,1.);w=m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float uA;uniform vec3 c;varying vec3 n,w;void main(){vec3 N=normalize(n),v=normalize(-w);float f=pow(max(1.-abs(dot(N,v)),0.),1.8),h=pow(max(dot(N,normalize(vec3(-.4,.7,.6))),0.),24.);gl_FragColor=vec4(c*(.8+f)+h*.7,(.13+f*.55+h*.2)*uA);}' });
@@ -103,7 +109,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const c = atomos.get(ref.c).a, u = atomos.get(ref.i).a.clone().sub(c).normalize(), v = atomos.get(ref.j).a.clone().sub(c).normalize(), ang = u.angleTo(v), eje = u.clone().cross(v); if (eje.lengthSq() < 1e-4) eje.set(0, 0, 1); eje.normalize();
     const pts = Array.from({ length: 32 }, (_, i) => u.clone().applyAxisAngle(eje, ang * i / 31).multiplyScalar(.82).add(c));
     grupoA.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, .03, 8), laton));
-    const s = rotulo(`${fmt(M.angulo, M.angulo % 1 ? 1 : 0)}° · ${HIB[M.hibridacion]}`, { tam: .8, fondo: 'rgba(46,32,8,.94)', color: '#ffe3a0' }); s.userData.p = u.clone().applyAxisAngle(eje, ang / 2).multiplyScalar(1.1).add(c); s.userData.c = c; escena.add(s); rots.push(s);
+    const s = ancho(`${fmt(M.angulo, M.angulo % 1 ? 1 : 0)}° · ${HIB[M.hibridacion]}`, { tam: .7, fondo: 'rgba(46,32,8,.94)', color: '#ffe3a0' }); s.userData.p = u.clone().applyAxisAngle(eje, ang / 2).multiplyScalar(1.1).add(c); s.userData.c = c; escena.add(s); rots.push(s);
   }
 
   const camaras = { inicio: { pos: [.4, 4.4, 13.8], mira: [.35, 1.1, .3], fov: 40, ampMax: 1.7 }, cerca: { pos: [2.9, 4.4, 10.2], mira: [0, 2, 0], fov: 40 }, enlace: { pos: [1, 3, 5], mira: [0, 2.1, 0], fov: 38 } };

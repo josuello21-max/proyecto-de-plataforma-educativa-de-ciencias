@@ -37,16 +37,25 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Iones ———
   const esfera = new THREE.SphereGeometry(1, 48, 32), cil = new THREE.CylinderGeometry(1, 1, 1, 14).translate(0, .5, 0), mats = new Map();
-  const esmalte = (col, extra = {}) => { const k = col + JSON.stringify(extra); if (!mats.has(k)) mats.set(k, new THREE.MeshPhysicalMaterial({ color: col, roughness: .2, clearcoat: 1, clearcoatRoughness: .08, emissive: col, emissiveIntensity: .05, ...extra })); return mats.get(k); };
+  // barniz con borde iluminado: separa cada átomo del fondo sin parecer plástico
+  const conBorde = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.6);totalEmissiveRadiance+=diffuseColor.rgb*fr*.75+vec3(.35,.55,1.)*fr*fr*.16;diffuseColor.rgb*=1.-.22*fr;}'); }; return m; };
+  const esmalte = (col, extra = {}) => { const k = col + JSON.stringify(extra); if (!mats.has(k)) mats.set(k, conBorde(new THREE.MeshPhysicalMaterial({ color: col, roughness: .34, clearcoat: 1, clearcoatRoughness: .06, emissive: col, emissiveIntensity: .04, sheen: .4, sheenColor: new THREE.Color(col).lerp(new THREE.Color(0xffffff), .6), sheenRoughness: .35, ...extra }))); return mats.get(k); };
+  // nube electrónica difusa alrededor de cada ion (más tenue cuando ya forman la red)
+  const uHalo = { value: .55 }, halos = new Map();
+  const halo = col => { if (!halos.has(col)) halos.set(col, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: new THREE.Color(col) }, k: uHalo },
+    vertexShader: 'varying vec3 n,v;void main(){n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=-q.xyz;gl_Position=projectionMatrix*q;}',
+    fragmentShader: 'uniform vec3 c;uniform float k;varying vec3 n,v;void main(){float f=abs(dot(normalize(n),normalize(v)));gl_FragColor=vec4(c,pow(f,3.)*k);}' })); return halos.get(col); };
+  const esferaHalo = new THREE.SphereGeometry(1, 24, 16);
+  const vestirIon = (g, col, r) => { const h = new THREE.Mesh(esferaHalo, halo(col)); h.scale.setScalar(r * 1.55); h.renderOrder = 2; g.add(h); return g; };
   const enlaceM = new THREE.MeshPhysicalMaterial({ color: 0xe9eef5, roughness: .15, metalness: .15, clearcoat: 1 }), cascara = vidrio(0xffe9a8, .07);
   const palo = (a, b, r, mat = enlaceM) => { const m = new THREE.Mesh(cil, mat), v = b.clone().sub(a); m.position.copy(a); m.scale.set(r, v.length(), r); m.quaternion.setFromUnitVectors(Y, v.normalize()); return m; };
   const bola = (r, mat, p) => { const m = new THREE.Mesh(esfera, mat); m.scale.setScalar(r); if (p) m.position.copy(p); m.castShadow = true; return m; };
   const ATPOLI = { O: 0xe8443a, S: 0xf2c530, N: 0x4a78f0, C: 0x3d424c, H: 0xf4f6f8 };
   function ion(id) {
     const g = new THREE.Group(), C = CATIONES[id];
-    if (C) { const r = C.r * ESC; g.add(bola(r, esmalte(C.col, { metalness: .55, roughness: .22 }))); g.userData = { r, cat: true, id }; return g; }
+    if (C) { const r = C.r * ESC; g.add(bola(r, esmalte(C.col, { metalness: .55, roughness: .24 }))); g.userData = { r, cat: true, id }; return vestirIon(g, C.col, r); }
     const An = ANIONES[id], r = An.r * ESC; g.userData = { r, cat: false, id };
-    if (!An.poli) { g.add(bola(r, esmalte(An.col))); return g; }
+    if (!An.poli) { g.add(bola(r, esmalte(An.col))); return vestirIon(g, An.col, r); }
     const ox = bola.bind(null, r * .42, esmalte(ATPOLI.O));
     if (id === 'OH') { const o = bola(r * .8, esmalte(ATPOLI.O), V(-r * .12, 0, 0)), h = bola(r * .46, esmalte(ATPOLI.H), V(r * .7, r * .18, 0)); g.add(o, h, palo(o.position, h.position, r * .14)); return g; }
     const dirs = id === 'SO4' ? [[0, 1, 0], [.943, -.333, 0], [-.471, -.333, .816], [-.471, -.333, -.816]] : [[0, 1, 0], [.866, -.5, 0], [-.866, -.5, 0]];
@@ -161,7 +170,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     if (an.tipo === 'covalente polar') M.at.forEach(([e], i) => { const s = rotulo(an.q[i] < 0 ? 'δ−' : 'δ+', { tam: .48, color: an.q[i] < 0 ? '#ff9a8a' : '#9cc4ff' }); const fuera = P[i].lengthSq() > .1 ? P[i].clone().normalize() : V(0, 1, 0); if (id === 'CO2' && i === 0) fuera.set(0, 1, 0); if (id === 'NH3' && i === 0) fuera.set(.8, .5, 0).normalize(); if (id === 'H2O' && i === 0) fuera.set(.9, .45, 0).normalize(); s.position.copy(P[i]).addScaledVector(fuera, NUBE[e] + .2); s.position.z += .5; mol.add(s); });
     if (M.angulo !== 180 && id !== 'N2') { const [i, j] = [1, id === 'CH4' ? 2 : 2]; arco(P[i].clone().sub(P[0]), P[j].clone().sub(P[0]), id === 'CH4' ? 1.35 : 1.3, `${fmt(M.angulo, 1)}°`); mol.children.slice(-2).forEach(o => o.position.add(P[0])); }
     else if (id === 'CO2') { const s = rotulo('180°', { tam: .44, fondo: 'rgba(40,28,6,.9)', color: '#ffe3a0' }); s.position.set(0, -1.7, .6); mol.add(s); }
-    if (an.polar) { const d = V(...an.dipolo).normalize(), fl = flecha(0xffc34a, .055), o = V(0, id === 'HCl' ? -2.05 : -2.45, .8).addScaledVector(d, id === 'HCl' ? -1 : -.75); if (Math.abs(d.y) > .7) o.set(2.9, -.8 * Math.sign(d.y), 0); fl.poner(o, d.clone().multiplyScalar(id === 'HCl' ? 2 : 1.6)); mol.add(fl); const s = rotulo('dipolo', { tam: .36, color: '#ffd98a' }); s.position.copy(o).addScaledVector(d, Math.abs(d.y) > .7 ? .7 : .8); s.position.x += Math.abs(d.y) > .7 ? .65 : 0; s.position.y += Math.abs(d.y) > .7 ? 0 : -.33; mol.add(s); }
+    if (an.polar) { const d = V(...an.dipolo).normalize(), fl = flecha(0xffc34a, .055), o = V(0, id === 'HCl' ? -2.05 : -2.45, .8).addScaledVector(d, id === 'HCl' ? -1 : -.75); if (Math.abs(d.y) > .7) o.set(3.5, -.8 * Math.sign(d.y), 0); fl.poner(o, d.clone().multiplyScalar(id === 'HCl' ? 2 : 1.6)); mol.add(fl); const s = rotulo('dipolo', { tam: .36, color: '#ffd98a' }); s.position.copy(o).addScaledVector(d, Math.abs(d.y) > .7 ? .7 : .8); s.position.x += Math.abs(d.y) > .7 ? .65 : 0; s.position.y += Math.abs(d.y) > .7 ? 0 : -.33; mol.add(s); }
     rotularPlaca();
   }
 
@@ -213,7 +222,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     },
     sobre(ray) { return !!this.tocar(ray); },
     tick(dt, t) {
-      mot.userData.u.t.value = t; uN.uT.value = t;
+      mot.userData.u.t.value = t; uN.uT.value = t; uHalo.value = mez(.55, .07, armado ? suave(0, 1.4, ta) : 0);
       if (val.modo === 'ionico') {
         const c = comp(); let n = 0;
         if (armado) {

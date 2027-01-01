@@ -1,5 +1,5 @@
 // Sistema solar: órbitas de Kepler, estaciones (luz en Panamá) y fases de la Luna.
-import { azar, lim, mez, suave, fmt, lienzo, instancias, colorear, matriz, rotulo, flecha, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
+import { azar, lim, mez, suave, fmt, lienzo, instancias, colorear, matriz, flecha, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
 import { kepler, periodo, horasLuz } from '../modelos/fisica.js';
 
 export async function precargar(base) { const r = await fetch(base + 'tierra-110m.json'); if (!r.ok) throw new Error('tierra-110m ' + r.status); return r.json(); }
@@ -143,14 +143,23 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
     return { id, n, a, e, peri, L0, r, rr, g, m, anillo, eje, om, Ro, dist: a, radio: r };
   });
   const porId = Object.fromEntries(pl.map(p => [p.id, p]));
-  // cinturón de asteroides
-  const roca = new THREE.IcosahedronGeometry(1, 0), cint = instancias(roca, new THREE.MeshStandardMaterial({ roughness: .95, flatShading: true, transparent: true }), 2400, () => { const a = R() * 2 * PI, d = 7.15 + (R() + R() + R() - 1.5) * .75, s = .012 + R() ** 4 * .07; return matriz(Math.cos(a) * d, (R() - .5) * .35 * R(), Math.sin(a) * d, R() * 6, R() * 6, R() * 6, s, s * (.6 + R() * .6), s); }, { sombra: false, recibe: false }); colorear(cint, (i, c) => c.setHSL(.07 + R() * .04, .2, .25 + R() * .3)); sistema.add(cint);
+  // cinturón de asteroides: rocas irregulares, no poliedros; las grandes con más detalle
+  const roca = det => { const g = new THREE.IcosahedronGeometry(1, det), p = g.attributes.position, v = V(), suma = new Map(), clave = i => `${p.getX(i).toFixed(3)},${p.getY(i).toFixed(3)},${p.getZ(i).toFixed(3)}`;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + .42 * Math.sin(v.x * 3.1 + 1) * Math.sin(v.y * 2.7 + 2) * Math.sin(v.z * 3.7 + .5) + .2 * Math.sin(v.x * 6.3 + v.y * 5.1) * Math.sin(v.z * 5.7 + v.x)); p.setXYZ(i, v.x, v.y * .82, v.z); }
+    g.computeVertexNormals(); const n = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) { const k = clave(i); if (!suma.has(k)) suma.set(k, V()); suma.get(k).add(v.fromBufferAttribute(n, i)); }
+    for (let i = 0; i < p.count; i++) { const m = suma.get(clave(i)).clone().normalize().lerp(v.fromBufferAttribute(n, i), .2).normalize(); n.setXYZ(i, m.x, m.y, m.z); } return g; };
+  const rocaM = new THREE.MeshStandardMaterial({ roughness: .95, transparent: true }), lotes = [[], []];
+  for (let i = 0; i < 2400; i++) { const a = R() * 2 * PI, d = 7.15 + (R() + R() + R() - 1.5) * .75, s = .012 + R() ** 4 * .07; lotes[+(s > .045)].push(matriz(Math.cos(a) * d, (R() - .5) * .35 * R(), Math.sin(a) * d, R() * 6, R() * 6, R() * 6, s, s * (.6 + R() * .6), s)); }
+  const cint = new THREE.Group(); lotes.forEach((l, j) => { const im = instancias(roca(j), rocaM, l.length, i => l[i], { sombra: false, recibe: false }); colorear(im, (i, c) => c.setHSL(.07 + R() * .04, .2, .25 + R() * .3)); cint.add(im); }); cint.material = rocaM; sistema.add(cint);
 
   // ——— Vista Tierra: eje, terminador, paralelos y Panamá ———
   const RT = 3, solT = V(-1e4, 0, 0), tg = new THREE.Group(), giro = globo(solT); tg.scale.setScalar(RT); tg.add(giro); vTierra.add(tg);
   const ejeM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 1.5, 1.7) });
   const palo = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 2.7, 10), ejeM); tg.add(palo);
-  const etiqueta = (txt, color, tam, x, y, z, padre, fondo = 'rgba(6,14,30,.72)') => { const s = rotulo(txt, { color, tam, fondo }); s.position.set(x, y, z); padre.add(s); return s; };
+  const etiqueta = (txt, color, tam, x, y, z, padre, fondo = 'rgba(6,14,30,.72)') => { // lienzo del ancho del texto: «Luz del Sol» ya no sale apretado
+    const g0 = document.createElement('canvas').getContext('2d'); g0.font = '700 62px Figtree,sans-serif'; const w = Math.max(128, Math.ceil(g0.measureText(txt).width) + 56);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: lienzo(w, 128, g => { g.fillStyle = fondo; g.beginPath(); g.roundRect(4, 24, w - 8, 80, 40); g.fill(); g.font = '700 62px Figtree,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(txt, w / 2, 67); }), transparent: true, depthWrite: false })); s.scale.set(tam * w / 128, tam, 1); s.position.set(x, y, z); padre.add(s); return s; };
   etiqueta('Polo N', '#dfe9ff', .15, 0, 1.45, 0, tg);
   const solDir = { value: V(-1, 0, 0) };
   const paralelo = (lat, grosor, dia, noche) => { const m = sh('uniform vec3 s,a,b;void main(){float d=dot(normalize(vW),s);gl_FragColor=vec4(mix(b,a,smoothstep(-.012,.012,d)),1.);}', { s: solDir, a: { value: V(...dia) }, b: { value: V(...noche) } }); const t = new THREE.Mesh(new THREE.TorusGeometry(Math.cos(lat * RAD) * 1.022, grosor, 8, 240), m); t.rotation.x = PI / 2; t.position.y = Math.sin(lat * RAD) * 1.022; tg.add(t); return t; };

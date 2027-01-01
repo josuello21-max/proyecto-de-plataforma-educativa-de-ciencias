@@ -1,14 +1,15 @@
 // Sombras y mareas: Sol, Tierra y Luna con sus conos de sombra, y la costa donde la Luna mueve el mar.
 // Tamaños y distancias NO están a escala; ángulos, fases, coberturas y mareas salen de js/modelos/sombras.js.
-import { azar, fbm, lim, mez, suave, fmt, matriz, unir, lienzo, instancias, colorear, detallar, texturaPunto, rotulo, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
+import { azar, fbm, lim, mez, suave, fmt, matriz, unir, lienzo, instancias, colorear, detallar, texturaPunto, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
 import { SINODICO, R_SOL, R_LUNA, R_UMBRA, R_PENUMBRA, PARALAJE, elongacion, latitud, nombreFase, eclipse, marea, amplitud, viva, tendencia, PUERTOS } from '../modelos/sombras.js';
 
 export async function precargar(base) { const r = await fetch(base + 'tierra-110m.json'); if (!r.ok) throw new Error('tierra-110m ' + r.status); return r.json(); }
 
 const PI = Math.PI, RAD = PI / 180;
 const RT = 1.5, RL = .45, DL = 6.5;               // radios y distancia dibujados
-/** Altura dibujada de la Luna según su latitud real: exagerada, pero las sombras se tocan justo cuando hay eclipse. */
-const alturaLuna = b => { const a = Math.abs(b), t = [[0, 0], [.96, 1.12], [1.47, 2.05], [5.2, 3.5]]; let i = 0; while (i < 2 && a > t[i + 1][0]) i++; const [x0, y0] = t[i], [x1, y1] = t[i + 1]; return Math.sign(b) * mez(y0, y1, (a - x0) / (x1 - x0)); };
+/** Altura dibujada de la Luna según su latitud real: exagerada, pero las sombras se tocan justo cuando hay eclipse.
+ * Curva monótona y suave (Hermite) que pasa exactamente por esos puntos: sin quiebres en la órbita dibujada. */
+const alturaLuna = b => { const a = Math.min(Math.abs(b), 5.2), X = [0, .96, 1.47, 5.2], Y = [0, 1.12, 2.05, 3.5], M = [1.1, 1.42, .68, .12]; let i = 0; while (i < 2 && a > X[i + 1]) i++; const h = X[i + 1] - X[i], t = (a - X[i]) / h, t2 = t * t, t3 = t2 * t; return Math.sign(b) * ((2 * t3 - 3 * t2 + 1) * Y[i] + (t3 - 2 * t2 + t) * h * M[i] + (3 * t2 - 2 * t3) * Y[i + 1] + (t3 - t2) * h * M[i + 1]); };
 
 /** Textura de tierra firme (R) y mar somero (G) a partir del TopoJSON. */
 function mapaTierra(topo) {
@@ -27,7 +28,9 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   const sh = (fs, uniforms = {}, extra = {}) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: `varying vec3 vO,vN,vW;varying vec2 vU;\n${GLSL_RUIDO}\n${fs}`, uniforms, ...extra });
   const espacio = new THREE.Group(), costa = new THREE.Group(); escena.add(espacio, costa);
   const pon = (geo, mat, x = 0, y = 0, z = 0, padre = costa, sombra = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = sombra; m.receiveShadow = true; padre.add(m); return m; };
-  const etiqueta = (txt, color, tam, padre) => { const s = rotulo(txt, { color, tam }); s.material.depthTest = false; s.renderOrder = 30; padre.add(s); return s; };
+  const etiqueta = (txt, color, tam, padre) => { // lienzo del ancho del texto: las palabras largas ya no salen apretadas
+    const g0 = document.createElement('canvas').getContext('2d'); g0.font = '700 62px Figtree,sans-serif'; const w = Math.ceil(g0.measureText(txt).width) + 24;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: lienzo(w, 96, g => { g.font = '700 62px Figtree,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,10,.75)'; g.strokeText(txt, w / 2, 51); g.fillStyle = color; g.fillText(txt, w / 2, 51); }), transparent: true, depthWrite: false })); s.scale.set(tam * .75 * w / 96, tam * .75, 1); s.material.depthTest = false; s.renderOrder = 30; padre.add(s); return s; };
 
   // ══════════════════════════ ESPACIO ══════════════════════════
   const estrellas = new THREE.Mesh(new THREE.SphereGeometry(200, 48, 32), sh(`
@@ -103,18 +106,19 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   const largoU = DL * 1.5, uTierra = cono(RT, RT * (1 - 1.5 * (1 - UMB)), largoU, conoM(0x6a4cff, .55), espacio), pTierra = cono(RT, RT + (2.75 - RT) * 1.5, largoU, conoM(0xff9a38, .3), espacio);
   const sombraLuna = new THREE.Group(); espacio.add(sombraLuna);
   const uMoon = cono(RL, .1, 1, conoM(0x8a6cff, .8), sombraLuna), pMoon = cono(RL, .62, 1, conoM(0xffa84a, .45), sombraLuna);
-  const eU = etiqueta('umbra', '#d8ceff', .6, espacio); eU.position.set(DL * 1.28, 0, 0);
-  const eP = etiqueta('penumbra', '#ffd29a', .65, espacio); eP.position.set(DL * 1.25, -2.15, 0);
+  const eU = etiqueta('umbra', '#d8ceff', .9, espacio); eU.position.set(DL * 1.02, 0, 0);
+  const eP = etiqueta('penumbra', '#ffd29a', .95, espacio); eP.position.set(DL * 1.25, -2.15, 0);
 
   // ——— Órbitas: la eclíptica y la órbita inclinada de la Luna con sus nodos ———
-  const linea = (n, color, op) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })); espacio.add(l); return l; };
-  const eclip = linea(181, 0xffd27a, .4); { const p = eclip.geometry.attributes.position; for (let i = 0; i <= 180; i++) p.setXYZ(i, Math.cos(i / 90 * PI) * DL, 0, Math.sin(i / 90 * PI) * DL); }
-  const orbita = linea(181, 0x9fc4ff, .9);
+  /** Línea de órbita como tubo delgado: con un píxel de grosor se veía dentada y quebrada. */
+  const linea = (color, op, radio) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false })); m.frustumCulled = false; espacio.add(m); m.trazar = pts => { m.geometry.dispose(); m.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 240, radio, 6, true); }; return m; };
+  linea(0xffd27a, .4, .011).trazar(Array.from({ length: 96 }, (_, i) => V(Math.cos(i / 48 * PI) * DL, 0, Math.sin(i / 48 * PI) * DL)));
+  const orbita = linea(0x9fc4ff, .85, .02);
   const plano = new THREE.Mesh(new THREE.RingGeometry(RT + .3, DL, 96).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc866, transparent: true, opacity: .045, side: THREE.DoubleSide, depthWrite: false })); espacio.add(plano);
-  for (const z of [DL, -DL]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: C(2.2, 1.6, .5) })); m.position.set(0, 0, z); espacio.add(m); etiqueta('nodo', '#ffe0a0', .48, espacio).position.set(0, -.36, z); }
+  for (const z of [DL, -DL]) { const m = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), new THREE.MeshBasicMaterial({ color: C(2.2, 1.6, .5) })); m.position.set(0, 0, z); espacio.add(m); etiqueta('nodo', '#ffe0a0', .7, espacio).position.set(0, -.44, z); }
   const posLuna = (dia, nodo, v) => { const e = elongacion(dia) * RAD; return v.set(-DL * Math.cos(e), alturaLuna(latitud(dia, nodo)), DL * Math.sin(e)); };
-  const pintarOrbita = () => { const p = orbita.geometry.attributes.position, v = V(); for (let i = 0; i <= 180; i++) { posLuna(i / 180 * SINODICO, val.nodo, v); p.setXYZ(i, v.x, v.y, v.z); } p.needsUpdate = true; orbita.geometry.computeBoundingSphere(); };
-  const flechaSol = etiqueta('luz →', '#ffd98a', .7, espacio); flechaSol.position.set(-10.6, -2.6, 0);
+  const pintarOrbita = () => orbita.trazar(Array.from({ length: 180 }, (_, i) => posLuna(i / 180 * SINODICO, val.nodo, V())));
+  const flechaSol = etiqueta('luz →', '#ffd98a', .95, espacio); flechaSol.position.set(-10.6, -2.6, 0);
 
   // ——— Lo que se ve desde la Tierra ———
   const uI = { tipo: { value: 0 }, dx: { value: 0 }, dy: { value: 0 }, cob: { value: 0 }, el: { value: 0 }, t: tiempo, borde: { value: 0 } };
@@ -263,11 +267,11 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   // ——— Personas ———
   const persona = (camisa, pant, sombrero) => {
     const g = new THREE.Group(), piel = std({ color: [0x8a5a3c, 0xb57e58, 0x6a422c][Math.abs(camisa) % 3], roughness: .7 }), torso = new THREE.Group(); torso.position.y = .86; g.add(torso);
-    pon(new THREE.CapsuleGeometry(.19, .42, 4, 10), std({ color: camisa, roughness: .8 }), 0, .34, 0, torso); pon(new THREE.SphereGeometry(.16, 16, 12), piel, 0, .85, 0, torso);
+    pon(new THREE.LatheGeometry([[0, -.03], [.135, 0], [.15, .1], [.128, .22], [.165, .4], [.2, .53], [.17, .62], [.075, .68], [0, .69]].map(([r, y]) => new THREE.Vector2(r, y)), 16), std({ color: camisa, roughness: .8 }), 0, 0, 0, torso).scale.z = .72; pon(new THREE.CylinderGeometry(.06, .07, .12, 8), piel, 0, .72, 0, torso); pon(new THREE.SphereGeometry(.16, 16, 12), piel, 0, .85, 0, torso);
     if (sombrero) { pon(new THREE.CylinderGeometry(.3, .3, .03, 18), std({ color: 0xe8d59a }), 0, .95, 0, torso); pon(new THREE.CylinderGeometry(.13, .16, .15, 14), std({ color: 0xe8d59a }), 0, 1.03, 0, torso); }
     else pon(new THREE.SphereGeometry(.17, 14, 10, 0, PI * 2, 0, PI * .55), std({ color: 0x1c140f }), 0, .88, -.01, torso);
-    const brazos = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .25, .55, 0); torso.add(b); pon(new THREE.CapsuleGeometry(.055, .46, 3, 8), piel, 0, -.27, 0, b); return b; });
-    const piernas = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .11, .86, 0); g.add(b); pon(new THREE.CapsuleGeometry(.085, .66, 3, 8), std({ color: pant, roughness: .85 }), 0, -.43, 0, b); return b; });
+    const brazos = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .25, .55, 0); torso.add(b); pon(new THREE.CapsuleGeometry(.05, .42, 3, 8), piel, 0, -.25, 0, b); pon(new THREE.CapsuleGeometry(.066, .12, 3, 8), std({ color: camisa, roughness: .8 }), 0, -.07, 0, b); pon(new THREE.SphereGeometry(.065, 10, 8), piel, 0, -.52, 0, b); return b; });
+    const piernas = [-1, 1].map(s => { const b = new THREE.Group(); b.position.set(s * .11, .86, 0); g.add(b); pon(new THREE.CapsuleGeometry(.085, .66, 3, 8), std({ color: pant, roughness: .85 }), 0, -.43, 0, b); pon(new THREE.SphereGeometry(.09, 10, 8), std({ color: 0x2a1e16, roughness: .8 }), 0, -.82, .05, b).scale.set(.95, .55, 1.6); return b; });
     g.userData = { torso, brazos, piernas }; return g;
   };
   const paseantes = [[-6, 0xd23c2c, 0x243a5c, 0, .7], [4, 0x2c8ad2, 0x3a3a3a, 1, -.55], [9, 0xf2c230, 0x5a4a38, 0, .45], [-16, 0x3ca05a, 0x22303c, 1, .6], [15, 0xe8e4da, 0x384a6a, 0, -.8]].map(([x, c, p, s, v], i) => { const g = persona(c, p, s); g.position.set(x, 4.12, -1.5 - (i % 2) * .9); costa.add(g); return { g, v, x0: x, f: i * 2 }; });
@@ -294,7 +298,8 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
   const torreM = [0x9fb4c4, 0xd8d2c4, 0x6f8ea6, 0xc4c9cc].map(c => std({ color: c, map: fachada, roughness: .35, metalness: .45, emissive: 0xffffff, emissiveMap: ventanas, emissiveIntensity: 0 }));
   { const R = azar(21); for (let i = 0; i < 38; i++) { const x = -112 + i * 2.2 + R() * 2, z = 92 + R() * 22 - Math.abs(i - 19) * .2, h = 7 + R() * R() * 24 * (1 - Math.abs(i - 19) / 24), w = 1.6 + R() * 1.4; const m = pon(new THREE.BoxGeometry(w, h, w), torreM[i % 4], x + 128, h / 2 - .5, z, ciudad, false); if (R() < .4) pon(new THREE.ConeGeometry(w * .6, 2.4, 4).rotateY(PI / 4), torreM[(i + 1) % 4], m.position.x, h + .7, z, ciudad, false); } }
   const verdeM = detallar(std({ color: 0x35622c, roughness: 1 }), { escala: 9, color2: 0x1c3a1c, contraste: 2.4, relieve: .06 });
-  const loma = (x, z, rx, ry, rz, padre, mat = verdeM) => { const g = new THREE.SphereGeometry(1, 72, 40), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + fbm(v.x * 2.2 + x, v.y * 2.2, v.z * 2.2, 4) * .5 + fbm(v.x * 9, v.y * 9 + x, v.z * 9, 3) * .14); p.setXYZ(i, v.x, Math.max(-.1, v.y), v.z); } g.computeVertexNormals(); const m = pon(g, mat, x, -.6, z, padre, false); m.scale.set(rx, ry, rz); return m; };
+  const loma = (x, z, rx, ry, rz, padre, mat = verdeM) => { const g = new THREE.SphereGeometry(1, 72, 40), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + fbm(v.x * 2.2 + x, v.y * 2.2, v.z * 2.2, 4) * .5 + fbm(v.x * 9, v.y * 9 + x, v.z * 9, 3) * .14); // el pie baja recto hasta el fondo del mar: con marea baja la isla ya no flota
+      if (v.y < 0) { const a = Math.min(1, -v.y * 6), h = Math.max(.35, Math.hypot(v.x, v.z)), k = 1 + (Math.max(1, .98 / h) - 1) * a; p.setXYZ(i, v.x * k, -a * 6 / ry, v.z * k); } else p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); const m = pon(g, mat, x, -.6, z, padre, false); m.scale.set(rx, ry, rz); return m; };
   loma(-62, 78, 24, 10, 14, ciudad); loma(-88, 88, 24, 6, 12, ciudad); loma(74, 104, 60, 2.6, 14, ciudad);
   for (const [x, z, r, h] of [[-26, 190, 20, 9], [14, 240, 12, 5], [40, 210, 7, 3]]) loma(x, z, r, h, r * .6, costa, std({ color: 0x47686a, roughness: 1 }));
   pon(new THREE.CylinderGeometry(.12, .16, 8, 8), std({ color: 0xdddddd }), -62, 11.5, 78, ciudad, false);

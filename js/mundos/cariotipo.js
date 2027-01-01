@@ -105,12 +105,12 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       if (dif) { const h = g.createRadialGradient(X(x), Y(z + .15), 10, X(x), Y(z + .15), PX * 1.15); h.addColorStop(0, 'rgba(255,190,70,.75)'); h.addColorStop(1, 'rgba(255,190,70,0)'); g.fillStyle = h; g.beginPath(); g.ellipse(X(x), Y(z + .15), PX * .9, PX * 1.15, 0, 0, 7); g.fill(); }
       g.setLineDash([7, 9]); g.strokeStyle = 'rgba(80,100,150,.34)'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(x - ancho / 2), Y(z)); g.lineTo(X(x + ancho / 2), Y(z)); g.stroke(); g.setLineDash([]);
       g.strokeStyle = puesto ? '#3a2a78' : 'rgba(60,80,120,.5)'; g.lineWidth = puesto ? 5 : 3; g.beginPath(); g.moveTo(X(x - ancho / 2 + .18), y - 30); g.lineTo(X(x + ancho / 2 - .18), y - 30); g.stroke();
-      g.fillStyle = puesto ? '#22164e' : '#5a6a8a'; g.font = '800 40px Figtree, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = puesto ? '#180c44' : '#2c3a62'; g.font = '800 50px Figtree, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(k < 22 ? String(k + 1) : [...new Set(CASOS[val.caso].sexo)].length > 1 ? 'X  Y' : 'X', X(x), y);
     });
-    g.fillStyle = 'rgba(40,60,100,.55)'; g.textAlign = 'left'; g.font = '700 30px Figtree, sans-serif';
+    g.fillStyle = 'rgba(30,45,85,.85)'; g.textAlign = 'left'; g.font = '700 36px Figtree, sans-serif';
     for (const [t, fila, x] of GRUPOS) g.fillText(t === 'sexuales' ? 'sexuales' : t, X(x), Y(FILAS[fila] - [.9, .42, .3, .42][fila]));
-    g.font = '700 27px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText(`${n} de 23 pares`, W - 30, H - 30); g.textAlign = 'left'; g.fillText(`${total(val.caso)} cromosomas`, 30, H - 30);
+    g.font = '700 34px Figtree, sans-serif'; g.textAlign = 'right'; g.fillText(`${n} de 23 pares`, W - 30, H - 30); g.textAlign = 'left'; g.fillText(`${total(val.caso)} cromosomas`, 30, H - 30);
     hoja.needsUpdate = true;
   };
 

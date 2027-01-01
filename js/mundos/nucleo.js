@@ -58,11 +58,11 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   pon(D, new THREE.TorusGeometry(2.62, .03, 10, 120).rotateX(Math.PI / 2), acero, 0, .6, 0);
   const gN = new THREE.SphereGeometry(1, 12, 9);
   const vivos = new THREE.InstancedMesh(gN, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .22, metalness: .15, envMapIntensity: .5, emissive: 0xffffff, emissiveIntensity: .25 }), MAXN);
-  vivos.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)\ntotalEmissiveRadiance=vColor.rgb*(.1+.62*smoothstep(.35,.9,max(vColor.r,max(vColor.g,vColor.b))));\n#endif'); };
+  vivos.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#if defined(USE_COLOR) || defined(USE_INSTANCING_COLOR)\nfloat cara=clamp(dot(normal,normalize(vViewPosition)),0.,1.),vivo=smoothstep(.35,.9,max(vColor.r,max(vColor.g,vColor.b)));totalEmissiveRadiance=vColor.rgb*(.06+.5*vivo)*(.12+.88*cara*cara*cara)+vColor.rgb*pow(1.-cara,3.)*(.15+.5*vivo);diffuseColor.rgb*=.75;\n#endif'); };
   vivos.receiveShadow = true; vivos.frustumCulled = false; D.add(vivos);
   const posN = new Float32Array(MAXN * 3); let rn = .08, tiempos = N.muestra(MAXN, 1), semilla = 1, vivo = new Uint8Array(MAXN), sacude = new Float32Array(MAXN);
   const halos = new Float32Array(MAXN * 3), gH = new THREE.BufferGeometry(); gH.setAttribute('position', new THREE.BufferAttribute(halos, 3));
-  const halo = new THREE.Points(gH, new THREE.PointsMaterial({ map: texturaPunto(), color: 0xffffff, size: .42, transparent: true, opacity: .09, depthWrite: false, blending: THREE.AdditiveBlending })); halo.frustumCulled = false; D.add(halo);
+  const halo = new THREE.Points(gH, new THREE.PointsMaterial({ map: texturaPunto(), color: 0xffffff, size: .42, transparent: true, opacity: .05, depthWrite: false, blending: THREE.AdditiveBlending })); halo.frustumCulled = false; D.add(halo);
   function colocar() {
     rn = lim(1.45 / Math.sqrt(val.n0), .055, .17); const R0 = 2.32;
     for (let i = 0; i < val.n0; i++) { const r = R0 * Math.sqrt((i + .5) / val.n0), a = i * 2.39996; posN.set([Math.cos(a) * r, rn + .02, Math.sin(a) * r], i * 3); }
