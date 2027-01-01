@@ -282,7 +282,6 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   const TEXTO = { mar: 'La gota está en el mar.', vapor: 'El sol la evaporó: sube como vapor (invisible en la realidad).', nube: 'Se condensó en gotitas diminutas: ahora es nube.', lluvia: 'Las gotitas se juntaron y pesan: ¡llueve!', 'río': 'Escurre por la superficie hasta el río, el lago y el mar.', subsuelo: 'Se infiltró: viaja despacio por el acuífero.' };
   function cambio() {
     desde.copy(posG);
-    if (G.etapa === 'lluvia') { const r = reparto(val.bosque); destino = val.viento < -.08 ? 'mar' : 'tierra'; }
     camino();
     if (val.siguiendo) avisar(TEXTO[G.etapa], 3.5);
     audio.efecto(G.etapa === 'vapor' ? 'burbuja' : 'gota');

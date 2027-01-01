@@ -3,6 +3,12 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'pila-premedia-1': [['puente', true], ['cerrar', true], 1], 'pila-premedia-2': [['pintura', true], 1], 'pila-media-0': [['tiempo', 40], 1], 'pila-media-1': [['anodo', 'Mg'], 1], 'pila-media-2': [['anodo', 'Cu'], ['catodo', 'Zn'], 1],
+  'mezclas-primaria-0': [['separar'], 8], 'mezclas-primaria-1': [['separar'], 10], 'mezclas-primaria-2': [['separar'], 30], 'mezclas-media-1': [['separar'], 30], 'mezclas-media-2': [['separar'], 16],
+  'sentidos-primaria-0': [['luz', .1], 2], 'sentidos-primaria-2': [['vol', 100], 1], 'sentidos-media-0': [['dist', .2], 1], 'sentidos-media-1': [['lentes', 'divergente'], 2], 'sentidos-media-2': [['f', 100], 1],
+  'nucleo-media-0': [['tiempo', 1.1], 1], 'nucleo-media-1': [['tiempo', 2.2], 1], 'nucleo-media-2': [['rad', 'gamma'], ['blindaje', 'plomo'], 1], 'nucleo-media-3': [['moderar', .5], 1],
+  'sombras-primaria-0': [['dia', .1], 2], 'sombras-primaria-1': [['dia', 14.6], ['nodo', 1], 2], 'sombras-primaria-2': [['lugar', 'Colón'], 1], 'sombras-media-0': [['nodo', 1], 2], 'sombras-media-1': [['dia', 14.7], 1],
+  'gota-primaria-1': [25, ['llover'], 3], 'gota-primaria-2': [60], 'gota-premedia-1': [['bosque', .05], 2],
   'cohete-premedia-0': [['lanzar'], 4], 'cohete-premedia-1': [['masa', 2], ['empuje', 60], 1], 'cohete-media-0': [['lanzar'], 18], 'cohete-media-1': [['lanzar'], 18], 'cohete-media-2': [['lanzar'], 5],
   'sonido-primaria-0': [['golpe'], 1], 'sonido-primaria-1': [['golpe'], 1, ['largo', .5], ['golpe'], 1, ['largo', .35], ['golpe'], 1], 'sonido-primaria-2': [['vaso', true], 4], 'sonido-media-0': [['armonico', 3], 1], 'sonido-media-1': [['tension', 140], 1], 'sonido-media-2': [['vel', 30], 1],
   'crias-primaria-0': [['tiempo', .7], 2], 'crias-primaria-1': [['tiempo', 1], 2], 'crias-primaria-2': [['tiempo', .7], 2], 'crias-premedia-0': [['temp', 33], 2], 'crias-premedia-1': [['luces', true], 2], 'crias-premedia-2': [['tiempo', 1], 2, ['animal', 'rana'], ['tiempo', 1], 2],

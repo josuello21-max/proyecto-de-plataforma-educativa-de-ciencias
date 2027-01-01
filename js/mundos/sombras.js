@@ -372,6 +372,8 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
       { id: 'lugar', t: 'o', n: 'Puerto (mareas)', op: [['Balboa', 'Balboa'], ['Colón', 'Colón']] }
     ],
     poner(k, v) {
+      // imán suave en luna nueva y llena: la ventana real de un eclipse es de horas y el deslizador abarca un mes
+      if (k === 'dia') for (const q of [0, 14.75, 29.5]) if (Math.abs(v - q) < .22) { v = q; break; }
       if (k === 'vista') { if (v !== 'eclipses' && v !== 'mareas') return; const cambia = val.vista !== v; val.vista = v; vestir(); audio.efecto('toque'); if (cambia) { esc.ir(camaras.inicio, true); esc.fin.uniforms.uFade.value = 0; } return true; }
       if (k === 'lugar') { if (!PUERTOS[v]) return; val.lugar = v; vestir(); audio.efecto('gota'); if (val.vista !== 'mareas') avisar('Cambia a la vista de mareas para ver la costa.', 3); return; }
       val[k] = v; eventos();

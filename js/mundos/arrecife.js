@@ -55,11 +55,11 @@ export function crear({ THREE, escena, esc, audio, avisar }) {
   // ——— Fondo de arena y roca ———
   const monte = (x, z) => 1.15 * Math.exp(-(((x - .3) / 4.2) ** 2 + ((z + .6) / 3) ** 2)) + 1.5 * Math.exp(-(((x + 5.5) / 3) ** 2 + ((z + 4) / 3) ** 2)) + 1.3 * Math.exp(-(((x - 6.5) / 2.8) ** 2 + ((z + 3) / 3.5) ** 2));
   const suelo = (x, z) => monte(x, z) + fbm(x * .35, z * .35) * .7 + fbm(x * 1.4, z * 1.4) * .14;
-  { const g = new THREE.PlaneGeometry(70, 60, 190, 160).rotateX(-Math.PI / 2).translate(0, 0, -10), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
+  { const g = new THREE.PlaneGeometry(70, 60, 150, 128).rotateX(-Math.PI / 2).translate(0, 0, -10), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), m = monte(x, z), roca = suave(.12, .5, m + fbm(x * .9, z * .9) * .5); p.setY(i, suelo(x, z) + roca * Math.abs(fbm(x * 2.6, z * 2.6)) * .35 + (1 - roca) * Math.sin(x * 4 + fbm(x * .6, z * .6) * 9) * .025);
       c.set(0xbfae80).multiplyScalar(.8 + fbm(x * 1.2, z * 1.2) * .35); c.lerp(C(0x5d5a3c).lerp(C(0x8a4e68), suave(.1, .35, fbm(x * 1.8 + 7, z * 1.8))).lerp(C(0x50702c), suave(.12, .35, fbm(x * 2.2, z * 2.2 + 9))), roca); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); put(arr, g, mar(std({ vertexColors: true, roughness: .95 }), { grano: 11 }), 0, 0, 0, false); }
-  const rocaG = new THREE.SphereGeometry(1, 16, 11); { const p = rocaG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + fbm(x * 1.8, y * 1.8, z * 1.8) * .7 + fbm(x * 5, y * 5, z * 5) * .18; p.setXYZ(i, x * k, y * k, z * k); } rocaG.computeVertexNormals(); }
+  const rocaG = new THREE.SphereGeometry(1, 12, 9); { const p = rocaG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + fbm(x * 1.8, y * 1.8, z * 1.8) * .7 + fbm(x * 5, y * 5, z * 5) * .18; p.setXYZ(i, x * k, y * k, z * k); } rocaG.computeVertexNormals(); }
   const rocaM = mar(std({ roughness: .92 }), { coral: false, grano: 7 });
   { const im = instancias(rocaG, rocaM, 150, i => { const a = R() * 6.283, r = Math.sqrt(R()) * (i < 100 ? 5.5 : 14), x = Math.cos(a) * r + (i < 100 ? .3 : 0), z = Math.sin(a) * r * .65 - (i < 100 ? .6 : 3), e = (i < 100 ? .12 : .18) + R() * R() * .55; return matriz(x, suelo(x, z) + e * .05, z, R() * 3, R() * 6, R() * 3, e * 1.2, e * .7, e); }); im.castShadow = false; colorear(im, (i, c) => c.set([0x6a6444, 0x86506a, 0x5c7236, 0x9a8458, 0x55605a][i % 5]).multiplyScalar(.75 + R() * .45)); arr.add(im); }
 
@@ -79,14 +79,16 @@ export function crear({ THREE, escena, esc, audio, avisar }) {
   for (const [x, z, s, ry, g] of [[-6, -3.4, 1.35, 2, alce2], [5.6, -3.2, 1.2, 4, alce2], [2, -6.5, 1.5, 1, alce2], [-9, -8, 1.7, 3, alce2]]) { const m = put(arr, g, alceM, x, suelo(x, z) - .1, z); m.scale.setScalar(s); m.rotation.y = ry; }
 
   // ——— Coral cerebro (surcos sinuosos) ———
-  const cerebro = (nu, nv, frec) => { const g = new THREE.SphereGeometry(1, nu, nv, 0, Math.PI * 2, 0, Math.PI * .64), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), valle = C(0x3a3c14), cresta = C(0xc8963c), d = V();
-    for (let i = 0; i < p.count; i++) { d.fromBufferAttribute(p, i).normalize(); const wx = ruido(d.x * 3, d.y * 3, d.z * 3) * .22, wy = ruido(d.x * 3 + 9, d.y * 3, d.z * 3) * .22, n = ruido((d.x + wx) * frec, (d.y + wy) * frec, (d.z - wx) * frec), h = suave(.01, .24, Math.abs(((n * 4.2 % 1) + 1.5) % 1 - .5)), k = 1 + h * .045 + fbm(d.x * 2, d.y * 2, d.z * 2, 2) * .1; p.setXYZ(i, d.x * k, d.y * k * .82, d.z * k); c.copy(valle).lerp(cresta, h * h); col.set([c.r, c.g, c.b], i * 3); }
+  const cerebro = (nu, nv, K) => { const g = new THREE.SphereGeometry(1, nu, nv, 0, Math.PI * 2, 0, Math.PI * .64), p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color(), valle = C(0x3a3c14), cresta = C(0xc8963c), d = V();
+    // campo de ondas de igual longitud y direcciones al azar: sus ceros forman un laberinto de surcos parejos
+    const ondas = Array.from({ length: 16 }, (_, i) => { const y = 1 - (i + .5) / 16, r = Math.sqrt(1 - y * y), a = i * 2.4 + R() * .5; return [Math.cos(a) * r * K, y * K, Math.sin(a) * r * K, R() * 6.283]; });
+    for (let i = 0; i < p.count; i++) { d.fromBufferAttribute(p, i).normalize(); let f = 0; for (const [x, y, z, q] of ondas) f += Math.sin(d.x * x + d.y * y + d.z * z + q); const h = suave(.04, .36, Math.abs(f) / 2.83), k = 1 + h * .05 + fbm(d.x * 2, d.y * 2, d.z * 2, 2) * .1; p.setXYZ(i, d.x * k, d.y * k * .82, d.z * k); c.copy(valle).lerp(cresta, h * h); col.set([c.r, c.g, c.b], i * 3); }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); return g; };
   const cerM = mar(std({ vertexColors: true, roughness: .6 }), { coral: true, grano: 30 });
   const CB = [1.25, suelo(1.25, 1.1) + .42, 1.1];
-  const corB = put(arr, cerebro(230, 140, 3.4), cerM, ...CB); corB.scale.setScalar(1.25); corB.receiveShadow = false; corB.castShadow = false;
+  const corB = put(arr, cerebro(220, 136, 22), cerM, ...CB); corB.scale.setScalar(1.25); corB.receiveShadow = false; corB.castShadow = false;
   put(arr, new THREE.SphereGeometry(.98, 20, 14), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), CB[0], CB[1] - .05, CB[2]).scale.set(1.25, 1.02, 1.25);
-  const cer2 = cerebro(72, 46, 2.6); for (const [x, z, s, ry] of [[3.9, -1.1, .72, 2], [-1.1, -2.6, .9, 1], [-5, 1.5, .55, 4], [8, -5, 1.4, 3]]) { const m = put(arr, cer2, cerM, x, suelo(x, z) + s * .25, z); m.scale.setScalar(s); m.rotation.y = ry; }
+  const cer2 = cerebro(72, 46, 12); for (const [x, z, s, ry] of [[3.9, -1.1, .72, 2], [-1.1, -2.6, .9, 1], [-5, 1.5, .55, 4], [8, -5, 1.4, 3]]) { const m = put(arr, cer2, cerM, x, suelo(x, z) + s * .25, z); m.scale.setScalar(s); m.rotation.y = ry; }
 
   // ——— Cuerno de ciervo (ramas finas) ———
   { const seg = [], rama = (p, dir, l, r, n) => { const q = p.clone().addScaledVector(dir, l); seg.push([p, q, r]); if (n) for (let i = 0; i < 2; i++) rama(q, dir.clone().add(V((R() - .5) * 1.4, R() * .6, (R() - .5) * 1.4)).normalize(), l * .82, r * .72, n - 1); };
@@ -117,7 +119,7 @@ export function crear({ THREE, escena, esc, audio, avisar }) {
     const sitios = [[2.9, 2.3], [-3.9, 2.4], [2.1, 3.5]], l = []; for (const [x, z] of sitios) { const y = suelo(x, z); for (let i = 0; i < 90; i++) { const r = Math.sqrt(i / 90) * .34, a = i * 2.4; l.push(matriz(x + Math.cos(a) * r, y + .18, z + Math.sin(a) * r, Math.sin(a) * r * 2.6, -a, -Math.cos(a) * r * 2.6, .75 + R() * .4)); } put(arr, new THREE.CylinderGeometry(.34, .26, .3, 24), mar(std({ color: 0x7a3a50 }), { grano: 15 }), x, y + .06, z); }
     const im = instancias(g, mat, l.length, i => l[i], { sombra: false }); im.frustumCulled = false; arr.add(im); }
   const hojaG = (w, h, n = 5) => { const v = [], ix = []; for (let j = 0; j <= n; j++) { const t = j / n, an = w * Math.sin(Math.PI * (.12 + t * .86)); v.push(-an, t * h, 0, 0, t * h, an * .3, an, t * h, 0); if (j) for (let i = 0; i < 2; i++) { const a = (j - 1) * 3 + i; ix.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; };
-  { const im = instancias(hojaG(.035, .75), mar(std({ side: THREE.DoubleSide, roughness: .6, emissive: 0x10200a }), { mece: .3 }), 1500, i => { const g = Math.floor(i / 12), s = g % 2 ? 1 : -1, x = s * (2.2 + ((g * 7.31) % 1) * 9) + (R() - .5) * .4, z = 2.4 + ((g * 3.77) % 1) * 5 + (R() - .5) * .4; return matriz(x, suelo(x, z) - .03, z, (R() - .5) * .5, R() * 6, (R() - .5) * .5, .6 + R() * .7); }, { sombra: false }); colorear(im, (i, c) => c.set([0x4a8a2a, 0x6aa838, 0x8a9a38][i % 3]).multiplyScalar(.7 + R() * .5)); im.frustumCulled = false; arr.add(im); }
+  { const im = instancias(hojaG(.035, .75), mar(std({ side: THREE.DoubleSide, roughness: .6, emissive: 0x10200a }), { mece: .3 }), 1100, i => { const g = Math.floor(i / 12), s = g % 2 ? 1 : -1, x = s * (2.2 + ((g * 7.31) % 1) * 9) + (R() - .5) * .4, z = 2.4 + ((g * 3.77) % 1) * 5 + (R() - .5) * .4; return matriz(x, suelo(x, z) - .03, z, (R() - .5) * .5, R() * 6, (R() - .5) * .5, .6 + R() * .7); }, { sombra: false }); colorear(im, (i, c) => c.set([0x4a8a2a, 0x6aa838, 0x8a9a38][i % 3]).multiplyScalar(.7 + R() * .5)); im.frustumCulled = false; arr.add(im); }
 
   // ——— Macroalgas: crecen si faltan herbívoros; cubren el coral muerto ———
   const NAL = 900;
@@ -244,9 +246,10 @@ export function crear({ THREE, escena, esc, audio, avisar }) {
   // estado visual (se acerca suavemente al del modelo)
   const vis = { color: 1, muerto: 0, algas: .08, peces: .6 };
   const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), p3 = V(), s3 = V(), e3 = new THREE.Euler(0, 0, 0, 'YZX');
-  const matAlga = []; for (let i = 0; i < NAL; i++) { const m = new THREE.Matrix4(); algas.getMatrixAt(i, m); matAlga.push(m); }
+  // ordenadas por el momento en que aparecen: así solo se dibujan las visibles
+  const matAlga = []; for (let i = 0; i < NAL; i++) { const m = new THREE.Matrix4(); algas.getMatrixAt(i, m); const umbral = (i * .618034) % 1, encima = i % 5 === 0; matAlga.push({ m, umbral, encima, orden: umbral / (encima ? .8 : 1.15) }); } matAlga.sort((a, b) => a.orden - b.orden);
   let algaDib = -1, mordida = 0, tPez = 0, migaT = 9;
-  const ponerAlgas = () => { const a = lim(vis.algas, 0, 1); if (Math.abs(a - algaDib) < .004) return; algaDib = a; for (let i = 0; i < NAL; i++) { const umbral = ((i * .618034) % 1), encima = i % 5 === 0, k = lim((a * (encima ? (vis.muerto > .5 ? 1.2 : .7) : 1.15) - umbral) * 7 + (umbral < .05 ? .6 : 0), 0, 1) * (.55 + .75 * a); m4.copy(matAlga[i]).scale(s3.set(k, k, k)); algas.setMatrixAt(i, k > 0 ? m4 : matriz(0, -20, 0)); } algas.instanceMatrix.needsUpdate = true; };
+  const ponerAlgas = () => { const a = lim(vis.algas, 0, 1), cubre = vis.muerto > .5 ? 1.2 : .7; if (Math.abs(a + cubre - algaDib) < .004) return; algaDib = a + cubre; let n = 0; for (let i = 0; i < NAL; i++) { const q = matAlga[i], k = lim((a * (q.encima ? cubre : 1.15) - q.umbral) * 7 + (q.umbral < .05 ? .6 : 0), 0, 1) * (.65 + .8 * a); if (k > 0) n = i + 1; algas.setMatrixAt(i, m4.copy(q.m).scale(s3.set(k, k, k))); } algas.count = n; algas.instanceMatrix.needsUpdate = true; };
 
   const nadar = (g, x, y, z, yaw, pitch = 0) => { g.position.set(x, y, z); g.quaternion.setFromEuler(e3.set(0, yaw, pitch)); };
 
