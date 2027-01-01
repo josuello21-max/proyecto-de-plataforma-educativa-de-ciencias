@@ -414,9 +414,9 @@ function dioramaRana(THREE) {
     punto(id) {
       const h = heroe.position, sobre = (dx, dy) => [h.x + dx, h.y + dy, h.z];
       if (id === 'huevo') return [pos[0].x - .15, pos[0].y + .2, .3];
-      if (id === 'cria') return e.i === 1 ? sobre(-.25, .26) : [-.75, .08, 1.35];
-      if (id === 'cambio') return e.i === 2 ? sobre(.25, .32) : [.95, .08, 1.35];
-      return e.i >= 3 ? sobre(.05, .42 * tam) : [-1.35, HY + .2, .05];
+      if (id === 'cria') return e.i === 1 ? sobre(-.25, .26) : [-.8, .42, .9];
+      if (id === 'cambio') return e.i === 2 ? sobre(.25, .32) : [.55, .42, .9];
+      return e.i >= 3 ? sobre(.05, .42 * tam) : [-1.15, HY + .22, .05];
     },
     actualizar(estadoM, et) {
       m = estadoM; e = et; const p = ESC_P(); tam = p.tam; P = p;
@@ -512,7 +512,7 @@ function dioramaMariposa(THREE) {
   malla(domoG, organico(0xc8f0a0, { opaco: .42, borde: 0xeaffd0, fb: .5, rug: .08, capa: 1 }), huevo, false);
   const yema = malla(new THREE.SphereGeometry(.115, 28, 20), new THREE.MeshStandardMaterial({ color: 0x9ac84a, roughness: .5, emissive: 0x2a4a10 }), huevo);
   const orugita = new THREE.Group(); huevo.add(orugita); malla(F.cola([[-.06, -.02, .02], [0, .03, .07], [.07, .01, .01], [.01, -.03, -.06]], v => .035 * (1 - .4 * v), 24, 10), new THREE.MeshStandardMaterial({ color: 0x8c3018, emissive: 0x2a0a02 }), orugita);
-  for (const [r, y] of [[.17, .07], [.12, .125]]) { const a = malla(new THREE.TorusGeometry(r, .011, 10, 64).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc8401a, emissive: 0x801800 }), huevo, false); a.position.y = y; }
+  for (const [r, y] of [[.204, .068], [.16, .124]]) { const a = malla(new THREE.TorusGeometry(r, .011, 10, 64).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc8401a, emissive: 0x801800 }), huevo, false); a.position.y = y; }
 
   // ——— Oruga ———
   const oruga = new THREE.Group(); grupo.add(oruga); const segs = [];

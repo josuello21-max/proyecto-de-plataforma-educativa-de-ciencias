@@ -1,6 +1,6 @@
 # Istmo · Laboratorio vivo de ciencias
 
-Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 69 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
+Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 81 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
 
 > Proyecto independiente. No es un producto oficial de MEDUCA ni cuenta con su aval.
 
@@ -35,6 +35,9 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | Nada desaparece | Clasificación, degradación y compost |
 | | Cuando la tierra se mueve | Ondas P y S, suelo y resonancia |
 | | El bosque que camina sobre el agua | Mareas, carbono azul y oleaje |
+| | El gigante dormido | Sílice, gas y tipo de erupción |
+| | Enciende la ciudad | Combinación de fuentes y demanda |
+| | El ojo de la tormenta | Condiciones e intensidad de un huracán |
 | Biología | Dentro de una célula | Ósmosis (Boyle–van't Hoff) |
 | | La letra que cambia una vida | Transcripción, traducción y mutaciones del gen HBB |
 | | Cien mil latidos al día | Ciclo, gasto cardíaco y electrocardiograma |
@@ -57,6 +60,9 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | La cocina verde | Fotosíntesis y factor limitante |
 | | Ver y oír por dentro | Óptica del ojo y mapa de la cóclea |
 | | El mundo que no ves | Lavado de manos y resistencia a antibióticos |
+| | Cambiar de cuerpo | Etapas y temperatura en la metamorfosis |
+| | De una a dos | Mitosis, meiosis y puntos de control |
+| | El equilibrio del puma | Depredador y presa con capacidad de carga |
 | Química | Laboratorio de moléculas | Balance de átomos, reactivo limitante y entalpía |
 | | Constructor de átomos | Configuración electrónica y densidad radial |
 | | Sólido, líquido, gas | Dinámica molecular de 200 átomos de argón |
@@ -69,6 +75,9 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | Electricidad en un limón | Potenciales, Nernst y corrosión |
 | | Juntos pero no revueltos | Métodos de separación |
 | | Cadenas gigantes | Polímeros, Tg y entrecruzamiento |
+| | Un globo, una ley | Gas ideal y teoría cinética |
+| | Arquitectos de átomos | Redes cristalinas y tipos de enlace |
+| | El calor de una reacción | Calorimetría y energía de activación |
 | Física | El tiro libre imposible | Impulso, arrastre y efecto Magnus |
 | | El idioma de las ondas | Ecuación de onda resuelta en la GPU |
 | | El camino de los electrones | Análisis nodal, Ohm y Kirchhoff |
@@ -87,6 +96,9 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | Vida y muerte de una estrella | Masa, luminosidad y remanentes |
 | | La luz que arranca electrones | Efecto fotoeléctrico |
 | | El tiempo no es igual para todos | Dilatación temporal y agujero negro |
+| | Flotar o hundirse | Arquímedes y lastre |
+| | Caer para siempre | Gravitación de dos cuerpos |
+| | La guerra de la fricción | Plano inclinado con fricción |
 
 Cada mundo declara sus ecuaciones, supuestos y límites en la ficha «Cómo funciona», y trae una nota para el docente.
 

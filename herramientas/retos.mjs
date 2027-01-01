@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'cristales-premedia-0': [['crecer', 1], 9], 'cristales-premedia-1': [['sustancia', 'diamante'], 1], 'cristales-premedia-2': [['T', 300], 2], 'cristales-media-0': [['golpe', 1], 3], 'cristales-media-1': [['golpe', 1], 3], 'cristales-media-2': [['T', 1200], 2],
+  'calorimetro-media-0': [['mezclar', 1], 6], 'calorimetro-media-1': [['mezclar', 1], 5], 'calorimetro-media-2': [['agua', 400], ['mezclar', 1], 5], 'calorimetro-media-3': [['catalizador', true], 1],
   'orbita-media-0': [['lanzar', 1], 5], 'orbita-media-1': [['v', 7.67], ['lanzar', 1], 16], 'orbita-media-2': [['v', 11.2], ['lanzar', 1], 7], 'orbita-media-3': [['v', 3.07], ['lanzar', 1], 16],
   'rampa-premedia-0': [['angulo', 30], ['soltar', 1], 4], 'rampa-premedia-1': [['angulo', 40], ['soltar', 1], 4], 'rampa-media-0': [['angulo', 45], 1], 'rampa-media-1': [['angulo', 7], ['soltar', 1], 5], 'rampa-media-2': [['angulo', 50], ['soltar', 1], 4],
   'energia-primaria-1': [['hidro', 1], ['solar', 1], ['eolica', 1], 2], 'energia-primaria-2': [['termica', 0], ['hidro', 1], ['solar', 1], ['eolica', 1], 2], 'energia-premedia-0': [['viento', 25], 1], 'energia-premedia-1': [['lluvia', .1], ['termica', 1], ['solar', 1], 2], 'energia-premedia-2': [['termica', 1], ['hidro', 1], 2],
