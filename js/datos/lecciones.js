@@ -5,6 +5,7 @@ import { TERCERA } from './lecciones-3.js';
 import { CUARTA } from './lecciones-4.js';
 import { QUINTA } from './lecciones-5.js';
 import { SEXTA } from './lecciones-6.js';
+import { SEPTIMA } from './lecciones-7.js';
 export const MATERIAS = { bio: { n: 'Biología', color: '#7fd18b' }, fis: { n: 'Física', color: '#74b9ff' }, qui: { n: 'Química', color: '#ff8fb3' }, nat: { n: 'Ciencias naturales', color: '#ffc45c' } };
 export const MUNDOS = [
 { id: 'bosque', titulo: 'El bosque que se sostiene solo', materia: 'nat', resumen: 'Camina por un bosque húmedo panameño y altera su cadena alimentaria.',
@@ -258,7 +259,8 @@ export const MUNDOS = [
   ...TERCERA,
   ...CUARTA,
   ...QUINTA,
-  ...SEXTA
+  ...SEXTA,
+  ...SEPTIMA
 ];
 const ORDEN = ['primaria', 'premedia', 'media'];
 for (const m of MUNDOS) m.niveles.sort((a, b) => ORDEN.indexOf(a.id) - ORDEN.indexOf(b.id));
