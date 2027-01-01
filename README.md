@@ -1,6 +1,6 @@
 # Istmo · Laboratorio vivo de ciencias
 
-Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son decenas de mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
+Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 40 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
 
 > Proyecto independiente. No es un producto oficial de MEDUCA ni cuenta con su aval.
 
@@ -23,6 +23,8 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | El nacimiento del Istmo | Relieve en el tiempo, ondas sísmicas P y S |
 | | De la flor a la semilla | Crecimiento según agua y luz |
 | | La roca que nunca descansa | Ciclo de las rocas |
+| | Nacer del polvo | Momento angular y línea de hielo |
+| | La Tierra con fiebre | Balance de energía y forzamiento del CO₂ |
 | Biología | Dentro de una célula | Ósmosis (Boyle–van't Hoff) |
 | | La letra que cambia una vida | Transcripción, traducción y mutaciones del gen HBB |
 | | Cien mil latidos al día | Ciclo, gasto cardíaco y electrocardiograma |
@@ -31,11 +33,21 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | La batalla invisible | Respuesta inmune, memoria y vacuna |
 | | El huerto de Mendel | Cruces, meiosis y herencia ligada al X |
 | | Ojo de cazador | Selección natural con mutación |
+| | El aire que te mueve | Gas alveolar y saturación de oxígeno |
+| | El filtro perfecto | Balance de agua y concentración de orina |
+| | Palancas de hueso | Fuerza del bíceps como palanca |
+| | El pan que respira | Fermentación, temperatura y ATP |
+| | El árbol de todos | Linajes en el tiempo |
+| | Escribir en el ADN | Corte, unión y cultivo recombinante |
+| | Cuarenta semanas | Divisiones y crecimiento por semana |
 | Química | Laboratorio de moléculas | Balance de átomos, reactivo limitante y entalpía |
 | | Constructor de átomos | Configuración electrónica y densidad radial |
 | | Sólido, líquido, gas | Dinámica molecular de 200 átomos de argón |
 | | Gota a gota | Titulación exacta ácido–base |
 | | El azúcar que desaparece | Solubilidad, saturación y conductividad |
+| | El nombre de las cosas | Cargas, fórmulas y nombres |
+| | El gran constructor | Geometría y fórmulas orgánicas |
+| | Una reacción que va y viene | Kc, cinética y Le Châtelier |
 | Física | El tiro libre imposible | Impulso, arrastre y efecto Magnus |
 | | El idioma de las ondas | Ecuación de onda resuelta en la GPU |
 | | El camino de los electrones | Análisis nodal, Ohm y Kirchhoff |
@@ -44,6 +56,8 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | El latido de los relojes | Péndulo no lineal y resorte |
 | | La fuerza del ingenio | Palanca, polipasto y plano inclinado |
 | | Anatomía de un relámpago | Campo, Coulomb y retardo del trueno |
+| | El secreto del patinador | Inercia y momento angular |
+| | La fuerza que no se ve | Solenoide e inducción de Faraday |
 
 Cada mundo declara sus ecuaciones, supuestos y límites en la ficha «Cómo funciona», y trae una nota para el docente.
 

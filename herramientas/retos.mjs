@@ -3,6 +3,12 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'iman-primaria-2': [['vel', 2.5], ['vueltas', 200], 2], 'iman-media-0': [['nucleo', true], 1], 'iman-media-1': [['I', -2], 1], 'iman-media-2': [['vel', 3], ['vueltas', 300], 2],
+  'equilibrio-media-0': [18], 'equilibrio-media-1': [['T', 355], 6], 'equilibrio-media-2': [['catalizador', true], 4],
+  'movimiento-primaria-0': [['flexionar'], 5, ['flexionar'], 5, ['flexionar'], 5], 'movimiento-primaria-1': [['animal', 'ave'], 1], 'movimiento-media-0': [['carga', 10], 1], 'movimiento-media-1': [['insercion', 7], 1], 'movimiento-media-2': [['animal', 'ave'], 1, ['animal', 'rana'], 1],
+  'embrion-premedia-0': [['fecundar'], 3], 'embrion-premedia-1': [['semana', 6], 1], 'embrion-premedia-2': [['semana', 39], 1], 'embrion-media-0': [['fecundar'], 3], 'embrion-media-1': [['semana', 7], 1], 'embrion-media-2': [['semana', 26], 1],
+  'fermento-primaria-1': [['T', 35], ['tiempo', 90], 1], 'fermento-media-0': [['oxigeno', false], 1], 'fermento-media-1': [['tiempo', 60], 1], 'fermento-media-2': [['T', 55], 1],
+  'biotec-premedia-1': [['cortar'], 4, ['pegar'], 4], 'biotec-premedia-2': [['introducir'], 4, ['cultivar'], 9], 'biotec-media-0': [['cortar'], 2], 'biotec-media-1': [['cortar'], 2],
   'arbol-primaria-1': null, 'arbol-media-0': [['tiempo', -3000], 1], 'arbol-media-1': null, 'arbol-media-2': null,
   'clima-premedia-1': [['co2', 560], 10], 'clima-premedia-2': [['anio', 2100], 2], 'clima-media-0': [['co2', 560], 2], 'clima-media-1': [['albedo', .22], 2], 'clima-media-2': [['escenario', 'bajo'], 2],
   'compuestos-media-0': [['armar'], 1], 'compuestos-media-1': [['x', 2], ['y', 3], 1], 'compuestos-media-2': ['Na', 'K', 'Al', 'Ca', 'Mg', 'Fe3'].flatMap(c => [['cation', c], ['anion', 'O'], ['x', { Na: 2, K: 2, Al: 2, Fe3: 2 }[c] ?? 1], ['y', { Al: 3, Fe3: 3 }[c] ?? 1], ['armar']]), 'compuestos-premedia-1': [1], 'compuestos-premedia-2': [['molecula', 'CH4'], 1],
