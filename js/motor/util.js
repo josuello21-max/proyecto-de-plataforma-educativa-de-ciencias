@@ -124,3 +124,18 @@ export function organico(color, { rug = .38, borde = null, fb = .5, opaco = 1, b
   m.customProgramCacheKey = () => 'org' + (opaco < 1) + relieve + '|' + escala; return m;
 }
 export function rotulo(txt, { color = '#fff', tam = .5, fondo = null } = {}) { const t = lienzo(256, 128, (g, w, h) => { if (fondo) { g.fillStyle = fondo; g.beginPath(); g.roundRect(8, 24, w - 16, h - 48, 40); g.fill(); } g.font = '700 62px Figtree, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(txt, w / 2, h / 2 + 3, w - 30); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); s.scale.set(tam * 2, tam, 1); return s; }
+
+/** Traza en el lienzo `g` la tierra firme (TopoJSON, proyección equirrectangular). Los contornos que cruzan el meridiano 180 se despliegan para que no pinten franjas. */
+export function trazarTierra(g, topo, W, H) {
+  const { scale: [sx, sy], translate: [tx, ty] } = topo.transform, px = l => (l + 180) / 360 * W, py = l => (90 - l) / 180 * H;
+  const arcos = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
+  g.beginPath();
+  for (const geo of topo.objects.land.geometries ?? [topo.objects.land]) for (const pol of geo.type === 'MultiPolygon' ? geo.arcs : [geo.arcs]) for (const anillo of pol) {
+    const pts = anillo.flatMap(i => i < 0 ? arcos[~i].slice().reverse() : arcos[i]);
+    const cruza = pts.every(q => q[1] > -60) && pts.some((q, i) => i && Math.abs(q[0] - pts[i - 1][0]) > 180);
+    let previo = pts[0][0];
+    const u = pts.map(([lon, lat]) => { if (cruza) { while (lon - previo > 180) lon -= 360; while (previo - lon > 180) lon += 360; previo = lon; } return [lon, lat]; });
+    for (const off of cruza ? [-360, 0, 360] : [0]) { u.forEach(([lon, lat], i) => i ? g.lineTo(px(lon + off), py(lat)) : g.moveTo(px(lon + off), py(lat))); g.closePath(); }
+  }
+  g.fill('evenodd');
+}

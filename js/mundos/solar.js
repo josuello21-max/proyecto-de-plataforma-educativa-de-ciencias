@@ -1,5 +1,5 @@
 // Sistema solar: órbitas de Kepler, estaciones (luz en Panamá) y fases de la Luna.
-import { azar, lim, mez, suave, fmt, lienzo, instancias, colorear, matriz, rotulo, flecha, GLSL_RUIDO } from '../motor/util.js';
+import { azar, lim, mez, suave, fmt, lienzo, instancias, colorear, matriz, rotulo, flecha, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
 import { kepler, periodo, horasLuz } from '../modelos/fisica.js';
 
 export async function precargar(base) { const r = await fetch(base + 'tierra-110m.json'); if (!r.ok) throw new Error('tierra-110m ' + r.status); return r.json(); }
@@ -25,18 +25,8 @@ const cicloLunar = d => ((((d + 9861.5 - 5.26) / LUNA_SIN) % 1) + 1) % 1;
 
 /** Mapa equirrectangular: R = tierra firme, G = plataforma (mar somero), B = desiertos. */
 function mapaTierra(topo) {
-  const { scale: [sx, sy], translate: [tx, ty] } = topo.transform;
-  const arcos = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
-  const geos = topo.objects.land.geometries ?? [topo.objects.land];
-  const poligonos = geos.flatMap(g => g.type === 'MultiPolygon' ? g.arcs : [g.arcs]);
   const W = 2048, H = 1024, px = lon => (lon + 180) / 360 * W, py = lat => (90 - lat) / 180 * H;
-  const tierra = document.createElement('canvas'); tierra.width = W; tierra.height = H; const t = tierra.getContext('2d'); t.fillStyle = '#fff'; t.beginPath();
-  for (const pol of poligonos) for (const anillo of pol) {
-    let primero = true;
-    for (const i of anillo) { const a = i < 0 ? arcos[~i].slice().reverse() : arcos[i]; for (const [lon, lat] of a) { primero ? t.moveTo(px(lon), py(lat)) : t.lineTo(px(lon), py(lat)); primero = false; } }
-    t.closePath();
-  }
-  t.fill('evenodd');
+  const tierra = document.createElement('canvas'); tierra.width = W; tierra.height = H; const t = tierra.getContext('2d'); t.fillStyle = '#fff'; trazarTierra(t, topo, W, H);
   const canal = (dibujar) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); dibujar(g); return g.getImageData(0, 0, W, H).data; };
   const R = canal(g => g.drawImage(tierra, 0, 0)), G = canal(g => { g.filter = 'blur(9px)'; g.drawImage(tierra, 0, 0); });
   const B = canal(g => { g.filter = 'blur(22px)'; g.fillStyle = '#fff'; for (const [lon, lat, rx, ry] of [[10, 23, 24, 9], [-5, 21, 12, 8], [47, 22, 11, 9], [60, 33, 12, 6], [88, 42, 20, 6], [133, -25, 17, 9], [-69, -23, 3, 9], [-68, -44, 5, 8], [20, -23, 7, 7], [-110, 32, 8, 7], [70, 27, 5, 4], [65, 45, 14, 5], [45, 8, 6, 5]]) { g.beginPath(); g.ellipse(px(lon), py(lat), rx / 360 * W, ry / 180 * H, 0, 0, 7); g.fill(); } });

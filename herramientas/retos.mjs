@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'orbita-media-0': [['lanzar', 1], 5], 'orbita-media-1': [['v', 7.67], ['lanzar', 1], 16], 'orbita-media-2': [['v', 11.2], ['lanzar', 1], 7], 'orbita-media-3': [['v', 3.07], ['lanzar', 1], 16],
+  'rampa-premedia-0': [['angulo', 30], ['soltar', 1], 4], 'rampa-premedia-1': [['angulo', 40], ['soltar', 1], 4], 'rampa-media-0': [['angulo', 45], 1], 'rampa-media-1': [['angulo', 7], ['soltar', 1], 5], 'rampa-media-2': [['angulo', 50], ['soltar', 1], 4],
   'energia-primaria-1': [['hidro', 1], ['solar', 1], ['eolica', 1], 2], 'energia-primaria-2': [['termica', 0], ['hidro', 1], ['solar', 1], ['eolica', 1], 2], 'energia-premedia-0': [['viento', 25], 1], 'energia-premedia-1': [['lluvia', .1], ['termica', 1], ['solar', 1], 2], 'energia-premedia-2': [['termica', 1], ['hidro', 1], 2],
   'poblaciones-premedia-0': [['anios', 25], 1], 'poblaciones-premedia-1': [['anios', 35], 1], 'poblaciones-media-0': [['anios', 40], 1], 'poblaciones-media-1': [['anios', 40], 1], 'poblaciones-media-2': [['caza', 1], ['anios', 30], 1],
   'submarino-primaria-0': [['objeto', 'hierro'], ['soltar', 1], 4], 'submarino-primaria-1': [['soltar', 1], 8], 'submarino-primaria-2': [['lastre', 1], ['soltar', 1], 8], 'submarino-media-0': [['soltar', 1], 4], 'submarino-media-1': [['lastre', .66], ['soltar', 1], 7], 'submarino-media-2': [['liquido', 'agua de mar'], ['soltar', 1], 8],

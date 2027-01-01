@@ -1,6 +1,6 @@
 // Sombras y mareas: Sol, Tierra y Luna con sus conos de sombra, y la costa donde la Luna mueve el mar.
 // Tamaños y distancias NO están a escala; ángulos, fases, coberturas y mareas salen de js/modelos/sombras.js.
-import { azar, fbm, lim, mez, suave, fmt, matriz, unir, lienzo, instancias, colorear, detallar, texturaPunto, rotulo, GLSL_RUIDO } from '../motor/util.js';
+import { azar, fbm, lim, mez, suave, fmt, matriz, unir, lienzo, instancias, colorear, detallar, texturaPunto, rotulo, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
 import { SINODICO, R_SOL, R_LUNA, R_UMBRA, R_PENUMBRA, PARALAJE, elongacion, latitud, nombreFase, eclipse, marea, amplitud, viva, tendencia, PUERTOS } from '../modelos/sombras.js';
 
 export async function precargar(base) { const r = await fetch(base + 'tierra-110m.json'); if (!r.ok) throw new Error('tierra-110m ' + r.status); return r.json(); }
@@ -12,12 +12,8 @@ const alturaLuna = b => { const a = Math.abs(b), t = [[0, 0], [.96, 1.12], [1.47
 
 /** Textura de tierra firme (R) y mar somero (G) a partir del TopoJSON. */
 function mapaTierra(topo) {
-  const { scale: [sx, sy], translate: [tx, ty] } = topo.transform;
-  const arcos = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
-  const geos = topo.objects.land.geometries ?? [topo.objects.land], W = 1536, H = 768, px = l => (l + 180) / 360 * W, py = l => (90 - l) / 180 * H;
-  const t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#f00'; g.beginPath();
-  for (const pol of geos.flatMap(q => q.type === 'MultiPolygon' ? q.arcs : [q.arcs])) for (const anillo of pol) { let primero = true; for (const i of anillo) { const a = i < 0 ? arcos[~i].slice().reverse() : arcos[i]; for (const [lon, lat] of a) { primero ? g.moveTo(px(lon), py(lat)) : g.lineTo(px(lon), py(lat)); primero = false; } } g.closePath(); }
-  g.fill('evenodd');
+  const W = 1536, H = 768;
+  const t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#f00'; trazarTierra(g, topo, W, H);
   return lienzo(W, H, c => { c.drawImage(t, 0, 0); c.globalCompositeOperation = 'lighter'; c.filter = 'blur(7px) hue-rotate(120deg)'; c.drawImage(t, 0, 0); }, { color: false });
 }
 

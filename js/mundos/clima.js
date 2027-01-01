@@ -1,5 +1,5 @@
 // Clima: la Tierra con su atmósfera en corte (luz que entra, calor que sale) y una costa del Caribe donde sube el mar.
-import { azar, ruido, fbm, lim, mez, suave, fmt, lienzo, rotulo, tubo, unir, matriz, instancias, detallar, texturaPunto, GLSL_RUIDO } from '../motor/util.js'; import { cielo, polvo } from '../motor/cielo.js';
+import { azar, ruido, fbm, lim, mez, suave, fmt, lienzo, rotulo, tubo, unir, matriz, instancias, detallar, texturaPunto, GLSL_RUIDO, trazarTierra } from '../motor/util.js'; import { cielo, polvo } from '../motor/cielo.js';
 import { concentracion, objetivo, flujos, forzamiento, latitudHielo, serie, BASE, ALBEDO0, NUBES0 } from '../modelos/clima.js';
 
 export async function precargar(base) { const r = await fetch(base + 'tierra-110m.json'); if (!r.ok) throw new Error('tierra-110m ' + r.status); return r.json(); }
@@ -8,12 +8,9 @@ const RAD = Math.PI / 180, RT = 3, RA = 4.3, ESC_MAR = .015, PEND = .16, MOL = 1
 
 /** Mapa equirrectangular: R = tierra firme, G = costas (difuso), B = desiertos. */
 function mapaTierra(topo) {
-  const { scale: [sx, sy], translate: [tx, ty] } = topo.transform, arcos = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
   const W = 1024, H = 512, px = l => (l + 180) / 360 * W, py = l => (90 - l) / 180 * H, lz = (f) => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); f(g); return [c, g.getImageData(0, 0, W, H).data]; };
   const [tierra, R] = lz(g => {
-    g.fillStyle = '#fff'; g.beginPath();
-    for (const geo of topo.objects.land.geometries ?? [topo.objects.land]) for (const pol of geo.type === 'MultiPolygon' ? geo.arcs : [geo.arcs]) for (const anillo of pol) { let primero = true; for (const i of anillo) for (const [lon, lat] of i < 0 ? arcos[~i].slice().reverse() : arcos[i]) { primero ? g.moveTo(px(lon), py(lat)) : g.lineTo(px(lon), py(lat)); primero = false; } g.closePath(); }
-    g.fill('evenodd');
+    g.fillStyle = '#fff'; trazarTierra(g, topo, W, H);
   });
   const [, G] = lz(g => { g.filter = 'blur(5px)'; g.drawImage(tierra, 0, 0); });
   const [, B] = lz(g => { g.filter = 'blur(11px)'; g.fillStyle = '#fff'; for (const [lon, lat, rx, ry] of [[10, 23, 24, 9], [-5, 21, 12, 8], [47, 22, 11, 9], [60, 33, 12, 6], [88, 42, 20, 6], [133, -25, 17, 9], [-69, -23, 3, 9], [-68, -44, 5, 8], [20, -23, 7, 7], [-110, 32, 8, 7]]) { g.beginPath(); g.ellipse(px(lon), py(lat), rx / 360 * W, ry / 180 * H, 0, 0, 7); g.fill(); } });

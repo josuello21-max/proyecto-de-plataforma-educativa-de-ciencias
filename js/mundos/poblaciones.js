@@ -44,6 +44,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   }
 
   // ——— Hierba, flores y piedras ———
+  let rocaPuma;
   const uHierba = { alto: { value: 1 }, seco: { value: 0 } };
   const matHierba = (() => { const m = std(0xffffff, { roughness: .85, side: THREE.DoubleSide }); m.onBeforeCompile = s => { s.uniforms.t = tiempo; s.uniforms.uA = uHierba.alto; s.uniforms.uS = uHierba.seco; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float t,uA;varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH=position.y/.4;transformed.y*=uA;{vec3 o=instanceMatrix[3].xyz;float f=sin(t*1.6+o.x*.7+o.z*.5)+.4*sin(t*3.7+o.x*2.1);transformed.x+=f*.05*vH*vH;}'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uS;varying float vH;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb=mix(diffuseColor.rgb,vec3(.5,.36,.1),uS*.75);diffuseColor.rgb*=.5+.9*vH;').replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize((viewMatrix*vec4(0.,1.,.25,0.)).xyz);'); }; m.customProgramCacheKey = () => 'hierba'; return m; })();
   const mata = (() => { const P = [], I = []; for (let k = 0; k < 11; k++) { const a = k * 2.4, d = .025 + (k % 4) * .028, x = Math.cos(a) * d, z = Math.sin(a) * d, h = .13 + ((k * .618) % 1) * .17, dx = Math.cos(a) * h * .45, dz = Math.sin(a) * h * .45, ax = -Math.sin(a) * .014, az = Math.cos(a) * .014, b = P.length / 3; P.push(x - ax, 0, z - az, x + ax, 0, z + az, x + dx * .35 - ax * .7, h * .65, z + dz * .35 - az * .7, x + dx * .35 + ax * .7, h * .65, z + dz * .35 + az * .7, x + dx, h, z + dz); I.push(b, b + 1, b + 3, b, b + 3, b + 2, b + 2, b + 3, b + 4); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })();
@@ -53,8 +54,9 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const fl = instancias(flor, std(0xffffff, { vertexColors: true }), 240, (i, m) => { const cx = (R() - .5) * 20, cz = -5 + R() * 12, x = cx + (R() - .5), z = cz + (R() - .5); return m.copy(matriz(x, alt(x, z), z, 0, R() * 6, 0, .7 + R() * .7)); }, { sombra: false }); colorear(fl, (i, c) => c.set([0xffd23a, 0xfff4e0, 0xe86a9a, 0xff8a2a][Math.floor(R() * 4)])); escena.add(fl);
     const piedra = new THREE.IcosahedronGeometry(1, 2), p = piedra.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + ruido(v.x * 2, v.y * 2, v.z * 2) * .4); p.setXYZ(i, v.x, v.y, v.z); } piedra.computeVertexNormals();
     const pm = detallar(std(0x8d877a, { roughness: .92 }), { escala: 3, relieve: .12, color2: 0x5c5a4c, contraste: 1.6 });
-    const sitios = [[ROCA[0], ROCA[1], 1.25, .55], [ROCA[0] + 1.2, ROCA[1] - .5, .7, .45], [ROCA[0] - 1.1, ROCA[1] + .4, .45, .3]]; for (let i = 0; i < 34; i++) { const a = R() * 6.3, r = 2.4 + R() * .6; sitios.push([CHARCA[0] + Math.cos(a) * r * 1.2, CHARCA[1] + Math.sin(a) * r, .08 + R() * .24, null]); }
-    for (const [x, z, s, sy] of sitios) { const q = pon(piedra, pm, x, alt(x, z) + (sy ? sy * .2 : 0), z); q.scale.set(s, sy ?? s * .6, s * .8); q.rotation.y = R() * 6; }
+    const sitios = [[ROCA[0], ROCA[1], 1.4, .55], [ROCA[0] + 1.75, ROCA[1] - .8, .6, .35], [ROCA[0] - 1.6, ROCA[1] + .3, .42, .26]]; for (let i = 0; i < 34; i++) { const a = R() * 6.3, r = 2.4 + R() * .6; sitios.push([CHARCA[0] + Math.cos(a) * r * 1.2, CHARCA[1] + Math.sin(a) * r, .08 + R() * .24, null]); }
+    for (const [x, z, s, sy] of sitios) { const q = pon(piedra, pm, x, alt(x, z) + (sy ? sy * .2 : 0), z); q.scale.set(s, sy ?? s * .6, s * .8); q.rotation.y = R() * 6;
+      if (x === ROCA[0] && z === ROCA[1]) { const g = piedra.clone(), a = g.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, Math.min(a.getY(i), .72)); g.computeVertexNormals(); q.geometry = g; q.rotation.y = Math.PI + .37; q.updateMatrixWorld(); rocaPuma = q; } }
     // juncos de la orilla
     escena.add(instancias(unir([{ geo: new THREE.CylinderGeometry(.008, .014, .9, 4), m: matriz(0, .45, 0), color: 0x5d7f2a }, { geo: new THREE.CapsuleGeometry(.028, .13, 2, 6), m: matriz(0, .88, 0), color: 0x6a3f1e }]), std(0xffffff, { vertexColors: true }), 90, (i, m) => { const a = 1.6 + R() * 3.4, r = 2 + R() * .45, x = CHARCA[0] + Math.cos(a) * r * 1.2, z = CHARCA[1] + Math.sin(a) * r; return m.copy(matriz(x, alt(x, z) - .05, z, (R() - .5) * .25, 0, (R() - .5) * .25, .7 + R() * .6)); }));
   }
@@ -103,10 +105,37 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const cp = { lomo: C(0x9c6f3e), flanco: C(0xbd9260), crema: C(0xe8dcc0), negro: C(0x1a100a) };
   const colorPuma = (x, y, z) => { const n = ruido(x * 8, y * 8, z * 8) * .025; const c = cp.flanco.clone().lerp(cp.lomo, suave(.62, .76, y + n)); c.lerp(cp.crema, suave(.47, .39, y + n)); return c; };
   const pTorso = mallaSDF((x, y, z) => { let d = elip(x, y, z, 0, .565, .27, .16, .195, .25); d = smin(d, elip(x, y, z, 0, .575, -.31, .155, .18, .25), .2); d = smin(d, elip(x, y, z, 0, .55, -.03, .125, .15, .34), .12); d = smin(d, elip(Math.abs(x), y, z, .085, .66, .28, .06, .09, .11), .06); d = smin(d, elip(Math.abs(x), y, z, .085, .63, -.33, .065, .1, .13), .06); return smin(d, caps(x, y, z, [0, .61, .36], [0, .72, .54], .12, .083), .08); }, [-.24, .32, -.64], [.24, .84, .66], .043, colorPuma);
-  const pCabeza = mallaSDF((x, y, z) => { const X = Math.abs(x); let d = caps(x, y, z, [0, -.02, -.04], [0, .05, .09], .084, .074); d = smin(d, elip(x, y, z, 0, .085, .13, .095, .086, .095), .04); d = smin(d, elip(X, y, z, .034, .05, .215, .045, .038, .045), .02); d = smin(d, elip(x, y, z, 0, .022, .19, .042, .028, .048), .018); return smin(d, elip(X, y, z, .072, .165, .1, .033, .045, .018), .012); }, [-.14, -.11, -.14], [.14, .23, .28], .017, (x, y, z) => { const X = Math.abs(x); if (Math.hypot(X - .042, y - .108, z - .213) < .0135) return C(Math.hypot(X - .042, y - .108) < .006 ? 0x100a04 : 0xa87a24); if (Math.hypot(x, (y - .068) * 1.3, z - .258) < .022) return C(0x7a4a3a); const c = cp.flanco.clone().lerp(cp.lomo, suave(.08, .15, y)); if (y < .072 && z > .14) c.copy(cp.crema); if (y < .066 && y > .04 && X > .032 && X < .072 && z > .2) c.lerp(cp.negro, .65); if (y > .135 && X > .045 && z < .105) c.copy(cp.negro); if (y > .14 && X > .045 && z >= .105) c.set(0xc9ab8a); if (Math.hypot(X - .042, y - .108, z - .213) < .022) c.lerp(cp.negro, .5); return c; });
+  // cabeza: hocico corto y ancho, orejas redondas, nariz y manchas oscuras a los lados del hocico
+  const pCabeza = mallaSDF((x, y, z) => { const X = Math.abs(x); let d = caps(x, y, z, [0, -.02, -.04], [0, .05, .08], .086, .078); d = smin(d, elip(x, y, z, 0, .088, .12, .11, .092, .096), .04); d = smin(d, elip(X, y, z, .034, .05, .196, .05, .04, .042), .022); d = smin(d, elip(x, y, z, 0, .078, .2, .03, .03, .04), .025); d = smin(d, elip(x, y, z, 0, .018, .172, .046, .026, .044), .018); return smin(d, elip(X, y, z, .084, .166, .082, .042, .044, .022), .014); }, [-.15, -.11, -.14], [.15, .23, .27], .0105, (x, y, z) => {
+    const X = Math.abs(x), ojo = Math.hypot(X - .046, (y - .112) * 1.15, z - .208);
+    if (ojo < .017) return C(Math.hypot(X - .046, y - .112) < .0065 ? 0x0c0804 : 0xa8761e);
+    const c = cp.flanco.clone().lerp(cp.lomo, suave(.085, .16, y));
+    if (z > .15 && y < .072) c.lerp(cp.crema, suave(.085, .06, X) * suave(.072, .062, y));           // hocico y mentón claros
+    c.lerp(cp.negro, suave(.044, .055, X) * suave(.09, .074, X) * suave(.028, .038, y) * suave(.082, .068, y) * suave(.15, .175, z)); // manchas junto al hocico
+    if (z > .21 && y > .061 && y < .088 && X < .008 + (y - .061) * 1.05) c.set(0x5a2f28);           // nariz
+    if (z > .2 && X < .005 && y > .034 && y <= .061) c.copy(cp.negro);                               // surco
+    if (z > .17 && X < .042 && Math.abs(y - (.033 - X * .16)) < .0055) c.set(0x3a2016);             // boca
+    if (ojo < .025) c.lerp(cp.negro, .75);
+    if (Math.hypot(X - .044, y - .145, z - .2) < .017) c.lerp(cp.crema, .35);                          // ceja clara
+    if (y > .145 && X > .05) { if (z < .083) c.copy(cp.negro); else if (Math.hypot(X - .084, y - .168) < .027) c.set(0xcdb090); }
+    return c; });
+  // cuerpo echado en una sola malla: pecho en el suelo, antebrazos del hombro a la garra y patas traseras recogidas
+  const pEchado = mallaSDF((x, y, z) => { const X = Math.abs(x);
+    let d = elip(x, y, z, 0, .2, .26, .165, .19, .24); d = smin(d, elip(x, y, z, 0, .2, -.3, .16, .18, .25), .2); d = smin(d, elip(x, y, z, 0, .19, -.03, .14, .165, .33), .12);
+    d = smin(d, caps(x, y, z, [0, .24, .35], [0, .35, .53], .12, .082), .08);
+    d = smin(d, caps(X, y, z, [.105, .25, .3], [.152, .072, .25], .085, .058), .05);   // brazo: hombro → codo
+    d = smin(d, caps(X, y, z, [.152, .058, .25], [.13, .044, .68], .056, .04), .03);   // antebrazo sobre la roca
+    d = smin(d, elip(X, y, z, .128, .042, .73, .056, .043, .075), .025);              // garra
+    d = smin(d, elip(X, y, z, .118, .165, -.31, .092, .14, .17), .05);                // muslo
+    d = smin(d, caps(X, y, z, [.14, .17, -.28], [.19, .065, -.1], .085, .05), .04);
+    d = smin(d, caps(X, y, z, [.185, .045, -.37], [.2, .038, -.06], .045, .036), .03); // pie trasero
+    return smin(d, elip(X, y, z, .2, .036, -.02, .048, .036, .062), .02); }, [-.28, -.015, -.62], [.28, .47, .83], .023, (x, y, z) => {
+    const X = Math.abs(x), c = colorPuma(x, y + .37, z);
+    if (y < .14 && (z > .42 || X > .16)) { c.copy(cp.flanco).lerp(cp.crema, suave(.66, .74, z) * .5); if (z > .755 && (Math.abs(X - .11) < .009 || Math.abs(X - .146) < .009)) c.lerp(cp.negro, .6); }
+    return c; });
   const colaSeg = (r0, r1, largo, punta) => { const g = segmento(largo, r0, r1, 1, 0xae8250); if (punta) { const p = g.attributes.position, k = g.attributes.color, c = C(0x2a1a0e), d = C(0); for (let i = 0; i < p.count; i++) { d.setRGB(k.getX(i), k.getY(i), k.getZ(i)).lerp(c, suave(-largo * .35, -largo * .7, p.getY(i))); k.setXYZ(i, d.r, d.g, d.b); } } return g; };
   const PUM = {
-    torso: pTorso, cabeza: pCabeza, extra: null, paso: .72, duty: .68, escala: 1.02,
+    torso: pTorso, cabeza: pCabeza, echado: pEchado, extra: null, paso: .72, duty: .68, escala: 1.02,
     cuello: [0, .68, .5], cola: [[0, .62, -.53]], colas: [colaSeg(.05, .043, .3), colaSeg(.045, .04, .28), colaSeg(.042, .04, .27, true)],
     del: { p: [.105, .53, .3], a: .27, b: .3, z: .07, codo: -1, g: [segmento(.27, .076, .042, 1.35, 0xb48a56), segmento(.3, .046, .033, 1.1, 0xb48a56)] },
     tra: { p: [.11, .58, -.34], a: .29, b: .28, m: .18, z: -.04, g: [segmento(.29, .108, .052, 1.5, 0xb48a56), segmento(.28, .056, .032, 1.25, 0xb08450), segmento(.18, .033, .03, 1.1, 0xb48a56)] },
@@ -115,7 +144,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // Manadas: una InstancedMesh por parte del cuerpo
   const im = (g, n, sombra = false) => { const m = new THREE.InstancedMesh(g, piel, n); m.castShadow = sombra; m.receiveShadow = false; m.frustumCulled = false; escena.add(m); return m; };
-  const manada = (E, n) => ({ E, n, torso: im(E.torso, n, true), cabeza: im(E.cabeza, n, true), extra: E.extra ? im(E.extra, n) : null, cola: E.colas ? E.colas.map(g => im(g, n)) : [im(vCola, n)], del: E.del.g.map(g => im(g, n * 2)), tra: E.tra.g.map(g => im(g, n * 2)), pie: E.pie ? im(E.pie, n * 4) : null, todos: [] });
+  const manada = (E, n) => ({ E, n, ech: E.echado ? im(E.echado, n, true) : null, nEch: 0, torso: im(E.torso, n, true), cabeza: im(E.cabeza, n, true), extra: E.extra ? im(E.extra, n) : null, cola: E.colas ? E.colas.map(g => im(g, n)) : [im(vCola, n)], del: E.del.g.map(g => im(g, n * 2)), tra: E.tra.g.map(g => im(g, n * 2)), pie: E.pie ? im(E.pie, n * 4) : null, todos: [] });
   const ven = manada(VEN, NV), pum = manada(PUM, NP);
   // sombras de contacto suaves bajo cada animal
   const sombraT = lienzo(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
@@ -131,7 +160,20 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   for (let i = 0; i < NP; i++) pum.todos.push(nuevo(i, true));
   // los primeros, bien visibles
   Object.assign(ven.todos[0], { x: -1.6, z: 3.4, hx: -1.6, hz: 3.4, a: 1.35, macho: true, esc: 1.08 }); Object.assign(ven.todos[1], { x: .5, z: 2.4, hx: .5, hz: 2.4, a: -.9, macho: false }); Object.assign(ven.todos[2], { x: -3.6, z: 1.2, hx: -3.6, hz: 1.2, a: .6 });
-  Object.assign(pum.todos[0], { x: ROCA[0], z: ROCA[1], hx: ROCA[0], hz: ROCA[1], a: -1.2, est: 'echado', t: 1e9, echado: 1, roca: true }); Object.assign(pum.todos[1], { x: 3.6, z: 2.6, hx: 3.6, hz: 2.6, a: -1.5, est: 'anda', t: 5, v: .35, tx: -.5, tz: 3 });
+  Object.assign(pum.todos[0], { x: ROCA[0], z: ROCA[1], hx: ROCA[0], hz: ROCA[1], a: -1.2, sobre: .5, est: 'echado', t: 1e9, echado: 1, roca: true }); Object.assign(pum.todos[1], { x: 3.6, z: 2.6, hx: 3.6, hz: 2.6, a: -1.5, est: 'anda', t: 5, v: .35, tx: -.5, tz: 3 });
+
+  const colaRoca = (() => {
+    const q = pum.todos[0], k = q.esc * PUM.escala, ray = new THREE.Raycaster(), abajo = V(0, -1, 0), ca = Math.cos(q.a), sa = Math.sin(q.a);
+    const mundo = (x, z) => [q.x + (x * ca + z * sa) * k, q.z + (-x * sa + z * ca) * k];
+    const cima = (x, z) => { ray.set(V(x, 9, z), abajo); const h = ray.intersectObject(rocaPuma)[0]; return h ? Math.max(h.point.y, alt(x, z)) : alt(x, z); };
+    q.sobre = cima(q.x, q.z) - alt(q.x, q.z) - .012;
+    const y0 = alt(q.x, q.z) + q.sobre, pts = [V(...[mundo(0, -.44)].flatMap(([x, z]) => [x, y0 + .2 * k, z])), V(...[mundo(.05, -.62)].flatMap(([x, z]) => [x, y0 + .09, z]))];
+    // avanza hacia el borde más cercano a la cámara y cae por la cara de la piedra
+    for (let d = .12, y = y0 + .09; d < 1.8 && y > y0 - .42; d += .09) { const [x, z] = mundo(.05 + d * .93, -.62 - Math.sin(Math.min(d, 1) * Math.PI) * .14 + d * .16); y = Math.max(cima(x, z) + .046, y - .14); pts.push(V(x, y, z)); }
+    const curva = new THREE.CatmullRomCurve3(pts), N = 64, L2 = 8, P = [], K = [], I = [], marco = curva.computeFrenetFrames(N, false), c = C(0), oscuro = C(0x2a1a0e);
+    for (let i = 0; i <= N; i++) { const u = i / N, p = curva.getPointAt(u), rad = (u > .93 ? mez(.043, .012, (u - .93) / .07) : mez(.052, .041, u)) * k; c.set(0xae8250).lerp(oscuro, suave(.72, .84, u)); for (let j = 0; j < L2; j++) { const a = j / L2 * Math.PI * 2, n = marco.normals[i], b = marco.binormals[i], cx = Math.cos(a), cy = Math.sin(a); P.push(p.x + (n.x * cx + b.x * cy) * rad, p.y + (n.y * cx + b.y * cy) * rad, p.z + (n.z * cx + b.z * cy) * rad); K.push(c.r, c.g, c.b); } if (i) for (let j = 0; j < L2; j++) { const a = (i - 1) * L2 + j, b = (i - 1) * L2 + (j + 1) % L2; I.push(a, b, a + L2, b, b + L2, a + L2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); return pon(g, piel);
+  })();
 
   const giro = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   function pensar(q, puma, dt, quietos) {
@@ -167,9 +209,11 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const idx = [m.torso, m.cabeza, m.extra, ...m.cola];
     if (q.pres <= .001) { for (const o of idx) o?.setMatrixAt(i, nada); for (let l = 0; l < 2; l++) { m.del.forEach(o => o.setMatrixAt(i * 2 + l, nada)); m.tra.forEach(o => o.setMatrixAt(i * 2 + l, nada)); } if (m.pie) for (let l = 0; l < 4; l++) m.pie.setMatrixAt(i * 4 + l, nada); contacto.setMatrixAt(k, nada); return; }
     const corre = q.v > .8, fases = FASES[corre ? 1 : 0], duty = corre ? .48 : Es.duty, zancada = Es.paso * (corre ? 1.35 : 1), amp = lim(q.v / .2, 0, 1), ec = q.echado;
-    const suelo = alt(q.x, q.z) + (q.roca ? .64 : 0), bob = Math.sin(q.fase * Math.PI * 4) * (corre ? .035 : .012) * amp + Math.sin(t * 1.7 + i) * .004, bajo = (puma ? -.36 : -.5) * ec;
+    const suelo = alt(q.x, q.z) + (q.roca ? q.sobre : 0), bob = Math.sin(q.fase * Math.PI * 4) * (corre ? .035 : .012) * amp + Math.sin(t * 1.7 + i) * .004, bajo = (puma ? -.36 : -.5) * ec;
     B.compose(P1.set(q.x, suelo, q.z), Q.setFromEuler(E.set(0, q.a, 0, 'YXZ')), S1.set(s, s, s));
-    m.torso.setMatrixAt(i, local(0, bajo + bob, 0, 0));
+    const tendido = !!m.ech && ec > .65; // echado: una sola malla continua en lugar de torso y patas
+    if (tendido) m.ech.setMatrixAt(m.nEch++, local(0, (1 - ec) * .2 + Math.sin(t * 1.7 + i) * .004, 0, 0));
+    m.torso.setMatrixAt(i, tendido ? nada : local(0, bajo + bob, 0, 0));
     // cabeza y cuello
     const mastica = !puma && q.cab > 1.8 ? Math.sin(t * 9 + i) * .03 : 0, mira = q.est === 'alerta' || (puma && q.v < .05) ? Math.sin(t * .6 + i * 2) * .5 : 0;
     const cab = local(Es.cuello[0], Es.cuello[1] + bajo + bob, Es.cuello[2], q.cab + mastica + (puma ? 0 : Math.sin(q.fase * Math.PI * 4) * .04 * amp), mira * .6);
@@ -178,21 +222,23 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     if (puma) {
       // tres tramos encadenados: cae y se curva hacia arriba en la punta
       let y = Es.cola[0][1] + bajo + bob, z = Es.cola[0][2]; const largos = [.3, .28, .27], ondea = Math.sin(t * 1.3 + i) * .22;
-      [mez(.62, 1.35, ec), mez(.4, 1.5, ec), mez(1.15, 1.65, ec)].forEach((ang, j) => { const a = ang + (j === 2 ? ondea : ondea * .2); const xo = ec * j * j * .06; m.cola[j].setMatrixAt(i, local(xo, y, z, a, ec * j * .35)); y -= Math.cos(a) * largos[j] * .96; z -= Math.sin(a) * largos[j] * .96; });
+      [mez(.62, .78, ec), mez(.4, 1.56, ec), mez(1.15, 1.66, ec)].forEach((ang, j) => { const a = ang + (j === 2 ? ondea : ondea * .2) * (1 - ec * .85); const xo = ec * j * j * .06; m.cola[j].setMatrixAt(i, q.roca ? nada : local(xo, y, z, a, ec * j * .35)); y -= Math.cos(a) * largos[j] * .96; z -= Math.sin(a) * largos[j] * .96; });
     } else m.cola[0].setMatrixAt(i, local(0, Es.cola[0][1] + bajo + bob, Es.cola[0][2], q.cola * 2.5 + Math.max(0, Math.sin(t * 2.3 + i * 5)) * .12, Math.sin(t * 7 + i) * .15 * (q.cola > .5 ? 1 : .3)));
     // patas
     for (let l = 0; l < 4; l++) {
+      if (tendido) { const j = i * 2 + (l % 2); (l < 2 ? m.del : m.tra).forEach(o => o.setMatrixAt(j, nada)); m.pie.setMatrixAt(i * 4 + l, nada); continue; }
       const del = l < 2, lado = l % 2 ? -1 : 1, D = del ? Es.del : Es.tra, [hx, hy0, hz] = D.p, hy = hy0 + bajo + bob;
       const f = (q.fase + fases[l]) % 1, recorrido = zancada * duty; let fz = hz + D.z, fy = 0, vuelo = 0;
       if (f < duty) fz += recorrido * (.5 - f / duty) * amp;
       else { const u = (f - duty) / (1 - duty); vuelo = Math.sin(Math.PI * u) * amp; fz += recorrido * (suave(0, 1, u) - .5) * amp; fy = vuelo * (corre ? .17 : .075); }
-      fy += alt(q.x + Math.sin(q.a) * fz * s, q.z + Math.cos(q.a) * fz * s) + (q.roca ? .64 : 0) - suelo;
+      fy += alt(q.x + Math.sin(q.a) * fz * s, q.z + Math.cos(q.a) * fz * s) + (q.roca ? q.sobre : 0) - suelo;
       if (ec > 0) { fz = mez(fz, hz + (del ? .36 : .3), ec); fy = mez(fy, 0, ec); }
       const apoyo = fy / Math.max(s, .01), alza = Es.pie ? .03 : 0, x = hx * lado * (1 + ec * (del ? 0 : .5));
-      const par = lado > 0 ? 0 : 1;
+      const par = lado > 0 ? 0 : 1; let gz = fz, gy = apoyo;
       if (del) {
         const [u, v, kz, ky] = ik(hz, hy, fz, apoyo + alza, D.a, D.b, mez(D.codo, -1, ec));
         m.del[0].setMatrixAt(i * 2 + par, local(x, hy, hz, -u)); m.del[1].setMatrixAt(i * 2 + par, local(x, ky, kz, -v));
+        gz = kz + Math.sin(v) * D.b; gy = ky - Math.cos(v) * D.b - alza;
       } else {
         const beta = mez(.3 + vuelo * .55, 1.45, ec), jz = fz - Math.sin(beta) * D.m, jy = apoyo + alza + Math.cos(beta) * D.m;
         const [u, v, kz, ky] = ik(hz, hy, jz, jy, D.a, D.b, 1);
@@ -200,8 +246,9 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
         m.tra[0].setMatrixAt(i * 2 + par, local(x, hy, hz, -u)); m.tra[1].setMatrixAt(i * 2 + par, local(x, ky, kz, -v));
         const ez = kz + Math.sin(v) * D.b, ey = ky - Math.cos(v) * D.b;
         m.tra[2].setMatrixAt(i * 2 + par, local(x, ey, ez, -a3));
+        gz = ez + Math.sin(a3) * D.m; gy = ey - Math.cos(a3) * D.m - alza;
       }
-      if (m.pie) m.pie.setMatrixAt(i * 4 + l, local(x, apoyo, fz + .012, vuelo * .7));
+      if (m.pie) m.pie.setMatrixAt(i * 4 + l, local(x, gy, gz + .012, vuelo * .7));
     }
     contacto.setMatrixAt(k, matriz(q.x, suelo + .035, q.z, 0, q.a, 0, .8 * s, 1, 1.5 * s));
   }
@@ -256,7 +303,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     grafica: { pos: [TABLERO[0] - 2.2, 2.7, TABLERO[1] + 5.6], mira: [TABLERO[0], 2, TABLERO[1]], fov: 42 }, puma: { pos: [ROCA[0] - 2.9, 1.8, ROCA[1] + 2.7], mira: [ROCA[0], .9, ROCA[1]], fov: 36 }, venado: { pos: [-.9, 1.25, 6], mira: [-1.4, .7, 3.4], fov: 36 }
   };
   const visible = m => m.todos.find(q => q.pres > .6);
-  const sobreDe = (m, h, def) => () => { const q = visible(m); return q ? [q.x, alt(q.x, q.z) + h + (q.roca ? .6 : 0), q.z] : def; };
+  const sobreDe = (m, h, def) => () => { const q = visible(m); return q ? [q.x, alt(q.x, q.z) + h + (q.roca ? q.sobre : 0), q.z] : def; };
   const puntos = [
     { id: 'venado', n: 'Venado cola blanca', p: sobreDe(ven, 1.5, [-1.6, 1.2, 3.4]), cam: 'venado' }, { id: 'puma', n: 'Puma', p: sobreDe(pum, 1.15, [ROCA[0], 1.4, ROCA[1]]), cam: 'puma' },
     { id: 'pasto', n: 'Pasto', p: [2.4, .6, 5], cam: 'pradera' }, { id: 'grafica', n: 'Gráfica de poblaciones', p: [TABLERO[0] - 1.2, 4.3, TABLERO[1]], cam: 'grafica' }
@@ -271,7 +318,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const carga = res.presas / val.capacidad, k = 1 - Math.exp(-dt * 2); hK += (val.capacidad - hK) * k; hS += (suave(.7, 1.15, carga) * .75 + suave(450, 100, val.capacidad) * .45 - hS) * k; hP += (suave(.75, 1.3, carga) - hP) * k;
     hierba.count = Math.round(NM * lim(.22 + .78 * (hK - 100) / 700, 0, 1)); uHierba.alto.value = mez(1.08, .45, suave(.35, 1.1, carga)) * mez(.75, 1.12, suave(100, 900, hK)); uHierba.seco.value = lim(hS, 0, 1); uSuelo.seco.value = lim(hS, 0, 1); uSuelo.pelado.value = lim(hP + suave(350, 100, hK) * .6, 0, 1);
     const quieto = [nV(), nP()];
-    let ci = 0;
+    let ci = 0; pum.nEch = 0;
     for (const [m, cuantos, puma] of [[ven, quieto[0], false], [pum, quieto[1], true]]) {
       m.todos.forEach((q, i) => {
         const activo = i < cuantos; q.pres = primero ? +activo : lim(q.pres + (activo ? 1.4 : -1.1) * dt, 0, 1);
@@ -286,9 +333,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
         }
         pose(m, i, q, ci++, t);
       });
+      if (m.ech) { m.ech.count = m.nEch; m.ech.instanceMatrix.needsUpdate = true; }
       for (const o of [m.torso, m.cabeza, m.extra, ...m.cola, ...m.del, ...m.tra, m.pie]) if (o) { o.instanceMatrix.needsUpdate = true; const por = o.instanceMatrix.count / m.n, ult = m.todos.reduce((a, q, i) => q.pres > 0 ? i + 1 : a, 0); o.count = ult * por; }
     }
-    contacto.instanceMatrix.needsUpdate = true; primero = false;
+    contacto.instanceMatrix.needsUpdate = true; primero = false; colaRoca.visible = pum.todos[0].pres > .6;
     const s = `${res.extintoPresa}${res.extintoDep}`; if (s !== antes) { if (antes && saludo) { if (res.extintoPresa || res.extintoDep) { audio.efecto('error'); avisar(res.extintoPresa ? 'Ya no quedan venados. Sin alimento, los pumas tampoco pueden quedarse.' : 'Desaparecieron los pumas. Sin depredador, los venados crecen hasta donde aguante el pasto.', 7); } } antes = s; }
     if (!saludo && t > 1) { saludo = true; avisar(`Cada venado dibujado representa unos ${POR_VENADO} venados y cada puma, unos ${POR_PUMA}. Es un modelo didáctico, no datos de un parque real. Mueve «Años» o activa «Pasar los años».`, 9); }
   }
@@ -298,7 +346,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   cuadro(0, 0);
 
   const ray0 = V();
-  const cercaDe = (ray, m, h) => m.todos.some(q => q.pres > .5 && ray.ray.distanceSqToPoint(ray0.set(q.x, alt(q.x, q.z) + h + (q.roca ? .6 : 0), q.z)) < .3);
+  const cercaDe = (ray, m, h) => m.todos.some(q => q.pres > .5 && ray.ray.distanceSqToPoint(ray0.set(q.x, alt(q.x, q.z) + h + (q.roca ? q.sobre : 0), q.z)) < .3);
   const tocado = ray => { if (cercaDe(ray, pum, .55)) return 'puma'; if (cercaDe(ray, ven, .75)) return 'venado'; if (ray.ray.distanceSqToPoint(ray0.set(TABLERO[0], alt(...TABLERO) + 2.1, TABLERO[1])) < 3.4) return 'grafica'; };
 
   return {

@@ -22,7 +22,7 @@ function molecula(r) {
     const O1 = A('O', -.65, 0, 0, -.6, .42, 0), H1 = A('H', -.95, .34, 0, -.95, .76, 0), H2 = A('H', -.95, -.34, 0, -.95, .08, 0), H3 = A('H', -.18, .02, .1, .28, -.5, 0);
     const O2 = A('O', .65, 0, 0, .6, -.5, 0), H4 = A('H', 1.08, .02, 0, .92, -.16, 0);
     ambos(O1, H1); ambos(O1, H2); er.push([O1, H3]); ep.push([O2, H3]); ambos(O2, H4);
-    A('Cl', -1.15, -1.05, -.2, -1.15, -1.05, -.2); A('Na', 1.15, 1.05, -.2, 1.15, 1.05, -.2);
+    A('Cl', -.75, -.92, -.2); A('Na', .75, .92, -.2);
   } else if (r === 'cal y agua') {
     const Ca = A('Ca', -.62, 0, 0, 0, 0, 0), O1 = A('O', -.04, 0, 0, -.76, -.04, 0), O2 = A('O', .82, .12, 0, .76, .04, 0);
     const H1 = A('H', .58, .5, 0, 1.08, .38, 0), H2 = A('H', .56, -.24, 0, -1.08, -.38, 0);
@@ -269,7 +269,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   };
 
   const camaras = {
-    inicio: { pos: [.7, 4.1, 11.2], mira: [.55, 1.95, 0], fov: 40, ampMax: 1.75 },
+    inicio: { pos: [.7, 4.1, 11.2], mira: [.55, 1.95, 0], fov: 40, ampMax: 2.3 },
     vaso: { pos: [.5, 3.4, 6.2], mira: [0, 1.45, 0], fov: 40 },
     termometro: { pos: [tx + .6, 2.4, 5.4], mira: [tx, 1.95, tz], fov: 40 },
     diagrama: { pos: [DX - 1.2, DY + .2, 5.3], mira: [DX, DY, DZ], fov: 40 },

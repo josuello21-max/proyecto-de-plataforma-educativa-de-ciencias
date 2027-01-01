@@ -1,6 +1,6 @@
 // Un ciclón tropical visto desde el espacio sobre el Atlántico y cortado por la mitad para ver cómo respira.
 // Tamaño, altura de las nubes y velocidad de giro están exagerados; los números salen de js/modelos/huracan.js.
-import { azar, lim, mez, suave, fmt, lienzo, tubo, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { azar, lim, mez, suave, fmt, lienzo, tubo, texturaPunto, GLSL_RUIDO, trazarTierra } from '../motor/util.js';
 import { cielo } from '../motor/cielo.js';
 import { inicial, ciclon, etapa, TMAR_MIN, LAT_MIN, CIZALLA_MAX, INICIAL } from '../modelos/huracan.js';
 
@@ -10,9 +10,8 @@ const RAD = Math.PI / 180, R = 10, LON = -57, AMAX = .68;
 
 /** Mapa equirrectangular: R = tierra firme, G = aguas someras junto a la costa. */
 function mapaTierra(topo) {
-  const { scale: [sx, sy], translate: [tx, ty] } = topo.transform, arcos = topo.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * sx + tx, (y += dy) * sy + ty]); });
   const W = 2048, H = 1024, lz = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); f(g); return [c, g.getImageData(0, 0, W, H).data]; };
-  const [tierra, T] = lz(g => { g.fillStyle = '#fff'; g.beginPath(); for (const geo of topo.objects.land.geometries ?? [topo.objects.land]) for (const pol of geo.type === 'MultiPolygon' ? geo.arcs : [geo.arcs]) for (const anillo of pol) { let primero = true, antes = 0; for (const i of anillo) for (let [lon, lat] of i < 0 ? arcos[~i].slice().reverse() : arcos[i]) { if (!primero && lat > -60) while (Math.abs(lon - antes) > 180) lon += lon < antes ? 360 : -360; antes = lon; const x = (lon + 180) / 360 * W, y = (90 - lat) / 180 * H; primero ? g.moveTo(x, y) : g.lineTo(x, y); primero = false; } g.closePath(); } g.fill('evenodd'); });
+  const [tierra, T] = lz(g => { g.fillStyle = '#fff'; trazarTierra(g, topo, W, H); });
   const [, G] = lz(g => { g.filter = 'blur(6px)'; g.drawImage(tierra, 0, 0); });
   return lienzo(W, H, g => { const im = g.createImageData(W, H), d = im.data; for (let i = 0; i < d.length; i += 4) { d[i] = T[i]; d[i + 1] = G[i]; d[i + 3] = 255; } g.putImageData(im, 0, 0); }, { color: false });
 }

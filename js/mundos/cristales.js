@@ -332,7 +332,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   }
 
   const camaras = {
-    inicio: { pos: [.7, 4.1, 10.6], mira: [.5, 1.9, 0], fov: 39, ampMax: 1.75 },
+    inicio: { pos: [.7, 4.1, 10.6], mira: [.5, 1.9, 0], fov: 39, ampMax: 2.05 },
     red: { pos: [CX + 2.1, CY + 1.3, 6.9], mira: [CX, CY - .25, 0], fov: 40 },
     cristal: { pos: [PX - .7, 2.75, PZ + 3.9], mira: [PX, 1.02, PZ], fov: 38 },
     prueba: { pos: [4.6, 3.4, 7.6], mira: [3.1, 1.25, 0], fov: 40 }
