@@ -314,8 +314,8 @@ export function crear({ THREE, escena, esc, audio, avisar }) {
             if (comer) { const pica = Math.max(0, Math.sin(u * 5.2)) ** 3, ent = suave(0, .8, u), sal = suave(6.7, 7.5, u);
               nadar(o.g, PASTO.x - .55 - pica * -.07, PASTO.y + .35 - .1 * ent - pica * .09 + sal * .1, PASTO.z + .05, -.18, -.22 * ent * (1 - sal) - pica * .2); o.u.uAmp.value = .45;
               if (pica > .9 && mordida !== Math.floor(u * 5.2 / 6.283)) { mordida = Math.floor(u * 5.2 / 6.283); migaT = 0; audio.efecto('clic'); } }
-            else { const a = (u - 7.5) / (ciclo - 7.5), f = a * 6.283; const x = PASTO.x - .55 + Math.sin(f) * 1.7, z = PASTO.z + .05 - (1 - Math.cos(f)) * 1.1, dx = Math.cos(f) * 1.7, dz = -Math.sin(f) * 1.1;
-              nadar(o.g, x, PASTO.y + .35 + Math.sin(a * Math.PI) * .7, z, mez(Math.atan2(-dz, dx), -.18 , suave(.9, 1, a)) , .05); o.u.uAmp.value = 1; }
+            else { const a = (u - 7.5) / (ciclo - 7.5), f = a * 6.283; const x = PASTO.x - .55 + Math.sin(f) * 1.2, z = PASTO.z + .05 - (1 - Math.cos(f)) * .8, dx = Math.cos(f) * 1.2, dz = -Math.sin(f) * .8;
+              nadar(o.g, x, PASTO.y + .35 + Math.sin(a * Math.PI) * .4, z, mez(Math.atan2(-dz, dx), -.18 , suave(.9, 1, a)) , .05); o.u.uAmp.value = 1; }
           } else {
             const w = .16 + i * .028, f = t * w + i * 2.1, rx = 3.2 + i * .9, rz = 1.6 + (i % 2) * 1.3, cx = [0, -2.5, 2.8, -.5, 1][i], x = cx + Math.cos(f) * rx, z = -.8 + Math.sin(f) * rz, dx = -Math.sin(f) * rx, dz = Math.cos(f) * rz;
             nadar(o.g, x, 2.2 + (i % 3) * .75 + Math.sin(t * .4 + i) * .3, z, Math.atan2(-dz, dx)); o.u.uAmp.value = 1;

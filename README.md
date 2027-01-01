@@ -1,6 +1,6 @@
 # Istmo · Laboratorio vivo de ciencias
 
-Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 47 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
+Plataforma educativa interactiva para física, química, biología y ciencias naturales, de primaria a bachiller. Son 57 mundos en 3D que se calculan en tiempo real, con narración, sonido, retos comprobables y preguntas con explicación. Los temas siguen los programas publicados por MEDUCA (2013–2014).
 
 > Proyecto independiente. No es un producto oficial de MEDUCA ni cuenta con su aval.
 
@@ -27,6 +27,9 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | La Tierra con fiebre | Balance de energía y forzamiento del CO₂ |
 | | La carrera al mar | Ciclos de vida; sexo de las crías según la temperatura |
 | | Antes de la primera célula | Acumulación de aminoácidos y vesículas |
+| | La ciudad bajo el mar | Estrés térmico y blanqueamiento de corales |
+| | El viaje de una gota | Balance de agua en una cuenca |
+| | Sombras y mareas | Geometría de eclipses y mareas |
 | Biología | Dentro de una célula | Ósmosis (Boyle–van't Hoff) |
 | | La letra que cambia una vida | Transcripción, traducción y mutaciones del gen HBB |
 | | Cien mil latidos al día | Ciclo, gasto cardíaco y electrocardiograma |
@@ -46,6 +49,8 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | Conocer para cuidar | Ciclo menstrual y prevención del VIH |
 | | Ciudades de células | Aumento, enfoque y tinción |
 | | Cuarenta y seis piezas | Cariotipos y no disyunción |
+| | La cocina verde | Fotosíntesis y factor limitante |
+| | Ver y oír por dentro | Óptica del ojo y mapa de la cóclea |
 | Química | Laboratorio de moléculas | Balance de átomos, reactivo limitante y entalpía |
 | | Constructor de átomos | Configuración electrónica y densidad radial |
 | | Sólido, líquido, gas | Dinámica molecular de 200 átomos de argón |
@@ -55,6 +60,8 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | El gran constructor | Geometría y fórmulas orgánicas |
 | | Una reacción que va y viene | Kc, cinética y Le Châtelier |
 | | Toca, estira, alumbra | Elasticidad, rotura y propiedades ópticas |
+| | Electricidad en un limón | Potenciales, Nernst y corrosión |
+| | Juntos pero no revueltos | Métodos de separación |
 | Física | El tiro libre imposible | Impulso, arrastre y efecto Magnus |
 | | El idioma de las ondas | Ecuación de onda resuelta en la GPU |
 | | El camino de los electrones | Análisis nodal, Ohm y Kirchhoff |
@@ -65,8 +72,21 @@ Abre <http://localhost:5173>. Funciona sin Internet, incluso en la red local de 
 | | Anatomía de un relámpago | Campo, Coulomb y retardo del trueno |
 | | El secreto del patinador | Inercia y momento angular |
 | | La fuerza que no se ve | Solenoide e inducción de Faraday |
+| | Tres leyes y un despegue | Cohete con masa variable |
+| | La física de un tambor | Cuerdas, tubos y Doppler |
+| | El reloj de los átomos | Decaimiento, blindaje y fisión |
 
 Cada mundo declara sus ecuaciones, supuestos y límites en la ficha «Cómo funciona», y trae una nota para el docente.
+
+## La plataforma
+
+- **Perfiles** (`#perfil`): varios estudiantes en un mismo equipo, solo con apodo y grado.
+- **Mi ruta** (`#ruta`): el camino del grado, con el siguiente paso y las tareas.
+- **Evaluación** (`#examen`): práctica y examen con nota orientativa de 1.0 a 5.0.
+- **Docentes** (`#docentes`): tareas y entregas con códigos de texto, y guía por mundo.
+- **Presentación** (`#demo`): recorrido con guion para mostrar Istmo en un colegio.
+
+No hay servidor ni cuentas. Los datos quedan en el navegador de cada equipo: si se borran sus datos, se pierden, salvo que exista un código de respaldo. Los códigos detectan errores de copiado, pero no impiden hacer trampa.
 
 ## Estructura
 

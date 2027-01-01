@@ -314,7 +314,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     },
     alIr: mostrar,
     tocar(ray) {
-      const T = { frasco: [[[elodea], 'hoja']], hoja: [[[cloroIM], 'cloroplasto'], [guardas, 'estoma']], estoma: [[[...es.children.filter(o => o.isGroup)], 'estoma']], cloro: [[cl.children.filter(o => o.isInstancedMesh && o.geometry === discoG), 'tilacoide']], memb: [] }[est];
+      const T = { frasco: [[[elodea], 'hoja']], hoja: [[[cloroIM], 'cloroplasto'], [guardas, 'estoma']], estoma: [[[...es.children.filter(o => o.isGroup)], 'estoma']], cloro: [[cl.children.filter(o => o.isInstancedMesh && o.geometry === discoG), 'tilacoide']], memb: [[[rueda], 'calvin'], [me.children.filter(o => o.isMesh && !o.isInstancedMesh && o.geometry.type === 'BufferGeometry' && o.material.isMeshPhysicalMaterial), 'tilacoide']] }[est];
       for (const [objs, id] of T) if (ray.intersectObjects(objs, true).length) return id;
     },
     tick(dt, t) {

@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'fotosintesis-primaria-1': [['luz', 0], 3], 'fotosintesis-primaria-2': [['agua', .1], 2], 'fotosintesis-media-0': [['co2', 1200], ['luz', .3], 2], 'fotosintesis-media-1': [['color', 'verde'], 1],
+  'arrecife-primaria-2': [['T', 32], ['dias', 25], 2], 'arrecife-media-0': [['T', 32], ['dias', 25], 2], 'arrecife-media-1': [['peces', .1], ['dias', 90], 2],
   'pila-premedia-1': [['puente', true], ['cerrar', true], 1], 'pila-premedia-2': [['pintura', true], 1], 'pila-media-0': [['tiempo', 40], 1], 'pila-media-1': [['anodo', 'Mg'], 1], 'pila-media-2': [['anodo', 'Cu'], ['catodo', 'Zn'], 1],
   'mezclas-primaria-0': [['separar'], 8], 'mezclas-primaria-1': [['separar'], 10], 'mezclas-primaria-2': [['separar'], 30], 'mezclas-media-1': [['separar'], 30], 'mezclas-media-2': [['separar'], 16],
   'sentidos-primaria-0': [['luz', .1], 2], 'sentidos-primaria-2': [['vol', 100], 1], 'sentidos-media-0': [['dist', .2], 1], 'sentidos-media-1': [['lentes', 'divergente'], 2], 'sentidos-media-2': [['f', 100], 1],

@@ -1,7 +1,7 @@
 // Fotosíntesis: 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. Modelo escolar de factores limitantes.
 // Tiempo de la escena: 1 s = 1 min de la planta. Las cifras de volumen son de ejemplo (una ramita en un frasco).
 const lim = (x, a, b) => Math.min(b, Math.max(a, x));
-export const RESPIRACION = .12;      // fracción de la tasa máxima; constante (simplificación)
+export const RESPIRACION = .22;      // fracción de la tasa máxima; constante (simplificación)
 export const O2_MAX = .5;            // mL de O₂ por minuto a tasa 1
 export const MG_GLUCOSA_ML_O2 = 180.16 / (6 * 24.47); // mg de glucosa por mL de O₂ (25 °C, 1 atm)
 /** Aprovechamiento de cada color por la clorofila (el verde se refleja en su mayoría). */

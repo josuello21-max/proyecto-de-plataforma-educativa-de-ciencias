@@ -200,7 +200,7 @@ export function vistaDocentes(ctx) {
   }
   elegir(pestana);
   return h('div', { class: 'pagina' }, barraSitio(ctx, 'docentes'), h('main', { class: 'medio' },
-    h('header', { class: 'cab-pagina' }, h('h1', null, 'Para docentes'), h('p', { class: 'intro' }, 'Arma tareas, revisa entregas y prepara tu clase. Sin cuentas: todo queda en este dispositivo y se comparte con códigos de texto.')),
+    h('header', { class: 'cab-pagina' }, h('h1', null, 'Para docentes'), h('p', { class: 'intro' }, 'Arma tareas, revisa entregas y prepara tu clase. Sin cuentas: todo queda en este dispositivo y se comparte con códigos de texto.'), h('p', null, h('a', { class: 'boton', href: '#demo' }, 'Presentar Istmo en un colegio'))),
     h('div', { class: 'pestanas-d', role: 'tablist', 'aria-label': 'Herramientas para docentes' }, tabs),
     panel));
 }

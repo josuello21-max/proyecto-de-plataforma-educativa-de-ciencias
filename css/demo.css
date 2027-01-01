@@ -1,0 +1,23 @@
+/* Recorrido de demostración */
+.demo main { max-width: 980px; margin: 0 auto; padding: 24px 20px 96px; }
+.demo-opciones { display: flex; flex-wrap: wrap; gap: 20px 36px; margin: 28px 0 36px; }
+.demo-grupo > span { display: block; margin-bottom: 8px; color: var(--suave); font-size: 15px; }
+.demo-grupo > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo-grupo button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--tinta2); color: var(--marfil); font: 600 16px/1 inherit; font-family: inherit; cursor: pointer; }
+.demo-grupo button[aria-pressed=true] { background: var(--marfil); color: var(--tinta); }
+.demo-lista ol { list-style: none; margin: 24px 0 32px; padding: 0; display: grid; gap: 14px; }
+.demo-lista li { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; align-items: center; background: var(--tinta2); border-radius: 12px; overflow: hidden; }
+.demo-lista li img { width: 100%; height: 100%; object-fit: cover; min-height: 150px; }
+.demo-lista li div { padding: 18px 20px 18px 0; }
+.demo-lista h3 { margin: 0 0 6px; font-size: 22px; }
+.demo-lista p { margin: 0 0 6px; }
+.demo-decir { color: var(--marfil); font-size: 17px; }
+.demo-cierre { margin: 0 0 40px; padding: 28px; border-radius: 12px; background: var(--tinta2); }
+.demo-cierre h2 { margin-top: 0; }
+.demo-cierre .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.demo-barra { position: fixed; z-index: 40; top: 76px; left: 16px; width: 370px; padding: 10px 12px; border-radius: 12px; background: rgba(18, 19, 15, .92); color: var(--marfil); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); font-size: 15px; }
+.demo-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.demo-cab > span { flex: 1 1 130px; color: var(--suave); }
+.demo-guion p { margin: 8px 4px 2px; }
+.demo-guion[hidden] { display: none; }
+@media (max-width: 760px) { .demo-lista li { grid-template-columns: 1fr; gap: 0; } .demo-lista li div { padding: 14px 16px 18px; } .demo-barra { top: 108px; left: 8px; right: 8px; width: auto; } .demo-cab > span { flex-basis: 90px; } .demo-cab .boton { padding-inline: 12px; } .demo-decir { font-size: 15px; } }

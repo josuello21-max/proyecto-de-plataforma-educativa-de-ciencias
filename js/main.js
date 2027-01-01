@@ -10,11 +10,12 @@ import { vistaRuta } from './ui/ruta.js';
 import { vistaExamen } from './ui/examen.js';
 import { vistaDocentes } from './ui/docentes.js';
 import { vistaPerfil } from './ui/perfil.js';
+import { vistaDemo, demoEnRuta } from './ui/demo.js';
 
 // páginas sin escena 3D (además de la portada y los mundos)
 const PAGINAS = {
   programa: [vistaPrograma, 'Programa por grado'], ruta: [vistaRuta, 'Mi ruta'], examen: [vistaExamen, 'Evaluación'],
-  docentes: [vistaDocentes, 'Docentes'], perfil: [vistaPerfil, 'Perfiles']
+  docentes: [vistaDocentes, 'Docentes'], perfil: [vistaPerfil, 'Perfiles'], demo: [vistaDemo, 'Presenta Istmo']
 };
 
 const caja = document.getElementById('escena'), lienzo = caja.querySelector('canvas'), vista = document.getElementById('vista');
@@ -85,6 +86,7 @@ function navegar() {
   caja.classList.remove('lista');
   if (esc) { esc.desmontar(); esc.bloqueado = true; }
   ruta = r;
+  demoEnRuta(ctx, r);
   document.body.className = `v-${M ? 'mundo' : r}${PAGINAS[r] && !M ? ' v-pagina' : ''}${esc === null ? ' sin-webgl' : ''}`;
   window.scrollTo(0, 0);
   if (M) {
