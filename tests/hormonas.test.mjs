@@ -37,3 +37,7 @@ test('la edad: hormonas sexuales crecientes, etapas y estatura', () => {
   const s = H.ponerEdad(H.crearHormonas(), 30); assert.equal(s.edad, 20);
   assert.deepEqual(H.PUBERTAD, { ninas: [8, 13], ninos: [9, 14] });
 });
+test('moverse después de comer baja el pico de glucosa', () => {
+  const pico = s => { let m = 0; correr(s, 120, x => m = Math.max(m, x.glucosa)); return m; };
+  assert.ok(pico(H.ejercitar(H.comer(H.crearHormonas()))) < pico(H.comer(H.crearHormonas())) - 7);
+});

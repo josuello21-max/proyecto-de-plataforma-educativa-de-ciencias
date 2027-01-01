@@ -39,7 +39,7 @@ export function pasoHormonas(s, dt) {
     const llega = s.tripa2 * (1 - Math.exp(-h / PAR.tauTripa)); s.tripa2 -= llega;
     const dG = -1.75 * (s.insulina - PAR.insBase)      // las células captan y guardan glucosa
       + 1.25 * (s.glucagon - PAR.glcBase)              // el hígado la libera
-      + 1.5 * s.adrenalina - activo * .75              // estrés la sube; el músculo activo la gasta
+      + 1.5 * s.adrenalina - activo * (.75 + .05 * Math.max(0, G - PAR.ayuno))   // estrés la sube; el músculo activo la gasta, más si sobra
       - .018 * (G - PAR.ayuno);
     s.glucosa = lim(G + llega + dG * h, 55, 220);
     s.adrenalina = acercar(s.adrenalina, .04 + activo * .22, PAR.tauAdre, h);

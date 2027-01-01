@@ -3,6 +3,9 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'tejidos-premedia-1': [['enfoque', .5], 2], 'tejidos-premedia-2': [['tejido', 'muscular'], 2], 'tejidos-media-0': [['tincion', false], 1], 'tejidos-media-1': [['aumento', 100], ['enfoque', .5], 2, ['tejido', 'epitelial'], 2, ['tejido', 'conectivo'], 2, ['tejido', 'nervioso'], 2], 'tejidos-media-2': [['aumento', 400], ['enfoque', .58], 2],
+  'cariotipo-media-0': [['ordenar'], 8], 'cariotipo-media-1': [['ordenar'], 8], 'cariotipo-media-2': [['separar'], 2], 'cariotipo-media-3': [['caso', '45X'], ['ordenar'], 8, ['caso', '47XXY'], ['ordenar'], 8],
+  'sopa-premedia-1': [['dias', 6], 1], 'sopa-premedia-2': [['grasas', .6], 2], 'sopa-media-0': [['dias', 7], 1], 'sopa-media-1': [['grasas', .9], 12],
   'iman-primaria-2': [['vel', 2.5], ['vueltas', 200], 2], 'iman-media-0': [['nucleo', true], 1], 'iman-media-1': [['I', -2], 1], 'iman-media-2': [['vel', 3], ['vueltas', 300], 2],
   'equilibrio-media-0': [18], 'equilibrio-media-1': [['T', 355], 6], 'equilibrio-media-2': [['catalizador', true], 4],
   'movimiento-primaria-0': [['flexionar'], 5, ['flexionar'], 5, ['flexionar'], 5], 'movimiento-primaria-1': [['animal', 'ave'], 1], 'movimiento-media-0': [['carga', 10], 1], 'movimiento-media-1': [['insercion', 7], 1], 'movimiento-media-2': [['animal', 'ave'], 1, ['animal', 'rana'], 1],

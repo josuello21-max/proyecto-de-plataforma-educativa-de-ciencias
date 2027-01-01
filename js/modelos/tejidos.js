@@ -22,6 +22,6 @@ export const focoCorrecto = aumento => lim(.5 + .14 * Math.log10(aumento / 100),
 export const tolerancia = aumento => .07 * Math.sqrt(100 / aumento);
 export const nitido = (aumento, enfoque) => Math.abs(enfoque - focoCorrecto(aumento)) <= tolerancia(aumento) + 1e-9;
 /** Radio de desenfoque como fracción del diámetro del campo. */
-export const desenfoque = (aumento, enfoque) => lim((Math.abs(enfoque - focoCorrecto(aumento)) / tolerancia(aumento) - .6) * .008, 0, .06);
+export const desenfoque = (aumento, enfoque) => lim((Math.abs(enfoque - focoCorrecto(aumento)) / tolerancia(aumento) - .6) * .011, 0, .06);
 /** Barra de escala: el número «redondo» más grande que ocupa menos de un tercio del campo. */
 export function barra(aumento) { const c = campo(aumento) / 3; return [500, 200, 100, 50, 20, 10, 5, 2, 1].find(v => v <= c) ?? 1; }
