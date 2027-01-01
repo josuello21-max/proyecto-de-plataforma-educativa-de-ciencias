@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'metamorfosis-primaria-1': [['dias', .12], ['serpiente', 1], 3], 'metamorfosis-primaria-2': [['dias', .95], 2], 'metamorfosis-primaria-3': [['dias', .95], 2],
+  'mitosis-premedia-1': [['fase', .42], 1], 'mitosis-premedia-2': [['dividir', 1], 26], 'mitosis-media-0': [['fase', .6], 1], 'mitosis-media-1': [['control', false], ['dividir', 1], 26], 'mitosis-media-2': [['fase', 1], 2],
   'cristales-premedia-0': [['crecer', 1], 9], 'cristales-premedia-1': [['sustancia', 'diamante'], 1], 'cristales-premedia-2': [['T', 300], 2], 'cristales-media-0': [['golpe', 1], 3], 'cristales-media-1': [['golpe', 1], 3], 'cristales-media-2': [['T', 1200], 2],
   'calorimetro-media-0': [['mezclar', 1], 6], 'calorimetro-media-1': [['mezclar', 1], 5], 'calorimetro-media-2': [['agua', 400], ['mezclar', 1], 5], 'calorimetro-media-3': [['catalizador', true], 1],
   'orbita-media-0': [['lanzar', 1], 5], 'orbita-media-1': [['v', 7.67], ['lanzar', 1], 16], 'orbita-media-2': [['v', 11.2], ['lanzar', 1], 7], 'orbita-media-3': [['v', 3.07], ['lanzar', 1], 16],

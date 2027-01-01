@@ -38,7 +38,7 @@ export const calor = T => lim(T < 22 ? 1 - (22 - T) * .07 : T > 29 ? 1 - (T - 29
 export const aguaLimpia = a => .1 + .9 * suave(.05, .7, a);
 export const SOBREVIVE_LISTO = .8, SOBREVIVE_JOVEN = .35;
 
-export const inicial = () => ({ animal: 'rana', dias: .05, T: 25, agua: .8, adelantado: false, escape: false, ataque: '', mordidos: false, vistos: [] });
+export const inicial = () => ({ animal: 'rana', dias: .05, T: 25, agua: .8, adelantado: false, escape: false, ataque: '', mordidos: false, vistos: ['huevo'] });
 export function etapa(m) {
   if (m.adelantado && m.dias < FIN_HUEVO) return { i: 1, etapa: 'renacuajo', detalle: CICLOS.rana.etapas[1][3], p: 0 };
   return etapaDe(m.animal, m.dias);

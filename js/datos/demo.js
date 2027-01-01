@@ -6,6 +6,7 @@ export const DEMO = {
     p('crias', 'Una tortuga acaba de poner sus huevos en una playa de Panamá. Vamos a ayudar a las crías a llegar al mar.', 'Mueve el tiempo hasta la carrera al mar. Luego enciende las luces y pregunta qué cambió.', 3),
     p('futbol', '¿Por qué un balón puede doblar en el aire? Un estudiante patea y el resto apuesta.', 'Abre la pista y mete un gol. Después golpea el balón de lado.', 3),
     p('esclusas', 'Miles de toneladas suben veintiséis metros sin una sola bomba. Así funciona nuestro Canal.', 'Pulsa «Siguiente paso» hasta que el barco entre a la primera cámara.', 3),
+    p('metamorfosis', 'Estos huevos son de la rana de ojos rojos. Se acerca una serpiente. ¿Qué harían ustedes?', 'Avanza los días a 0.12 y pulsa «Serpiente». Después llega hasta la rana adulta.', 2),
     p('volcan', '¿Lava o ceniza? Ustedes deciden cómo despierta este volcán.', 'Provoca una erupción con poca sílice. Después sube sílice, gas y presión, y repite.', 2),
     p('arrecife', 'Este arrecife está vivo. Veamos qué pasa si el mar se calienta.', 'Sube la temperatura a 32 grados y avanza los días hasta que se ponga blanco.', 2),
     p('reciclaje', 'Una playa necesita ayuda. ¿Quién tiene mejor puntería?', 'Que pasen tres estudiantes a lanzar objetos a su contenedor. Cierra adelantando cien años.', 2),
