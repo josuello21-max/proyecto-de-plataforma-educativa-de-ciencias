@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'volcan-primaria-1': [['presion', .7], ['erupcionar', 1], 2], 'volcan-premedia-0': [['silice', 72], 1], 'volcan-premedia-1': [['silice', 70], ['gas', .8], ['presion', .8], ['erupcionar', 1], 2],
+  'huracan-premedia-0': [['tmar', 29], 1], 'huracan-premedia-1': [['lat', 2], 1],
   'fosiles-primaria-0': [['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], ['excavar', 1], 3], 'fosiles-primaria-2': [['profundidad', 2], 1, ['armar', 1], 3], 'fosiles-premedia-0': [['profundidad', 4], 2],
   'manglar-primaria-0': [['marea', .9], 1], 'manglar-primaria-2': [['tormenta', 1], 9, ['tala', 1], ['tormenta', 1], 9], 'manglar-premedia-1': [['tala', .7], 1], 'manglar-premedia-2': [['tormenta', 1], 9],
   'plato-primaria-0': [['arroz', 1], ['pollo', 1], ['ensalada', 1], 2], 'plato-primaria-1': [['agua', 1], ['fruta', 1], 2], 'plato-primaria-2': [['agua', 1], ['agua', 1], 1],
