@@ -21,9 +21,9 @@ export const DEMO = {
     p('gota', 'El agua del Canal y la del grifo hacen el mismo viaje.', 'Sigue a la gota y baja la cobertura del bosque.', 2) ] },
   media: { n: 'Bachillerato', lema: 'Modelos reales, no animaciones', paradas: [
     p('atomo', 'Los electrones no giran como planetas. Esto es lo que dice la mecánica cuántica.', 'Elige «Nube cuántica». Después construye sodio en «Capas». Quita un electrón y léelo como ion.'),
+    p('relatividad', 'Este anillo no es un dibujo: es luz que la gravedad dobló.', 'Cambia al modo agujero y acércate. Compara los dos relojes.', 2),
     p('futbol', 'El efecto Magnus calculado dos mil veces por segundo… y se puede meter gol.', 'Usa la pista del gol curvo y repite sin aire para comparar las trayectorias.', 3),
     p('biotec', 'Así se fabrica la insulina que usan millones de personas.', 'Corta, pega, introduce y cultiva. Repite con la enzima equivocada.', 3),
-    p('relatividad', 'Este anillo no es un dibujo: es luz que la gravedad dobló.', 'Cambia al modo agujero y acércate. Compara los dos relojes.', 2),
     p('ondas', 'Este patrón no está dibujado: la tarjeta gráfica resuelve la ecuación de onda en vivo.', 'Elige dos rendijas y cambia la frecuencia.', 2),
     p('equilibrio', 'Le Châtelier con color: calienten y predigan qué pasará.', 'Pide una predicción antes de subir la temperatura a 355 kelvin.', 3),
     p('origen', 'Del polvo a los planetas, con el momento angular a la vista.', 'Avanza el tiempo hasta 60 millones de años y provoca el gran impacto.', 2),
