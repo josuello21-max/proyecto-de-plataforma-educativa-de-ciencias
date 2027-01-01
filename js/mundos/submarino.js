@@ -16,7 +16,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   let s = nuevo(), pruebas = 0, ultima = '', avisado = {};
   const lab = laboratorio(esc, escena);
   // se despeja la repisa detrás del acuario: un pizarrón deja leer mejor el agua
-  for (const o of escena.children) if (o !== lab.pared && o.position.z < -6) o.visible = false;
+  for (const o of lab.fondo) o.visible = false;
   esc.dof.uniforms.uAp.value = .3; esc.bloom.strength = .22; esc.fin.uniforms.uSat.value = 1.1;
 
   const put = (g, geo, mat, x = 0, y = 0, z = 0, sombra = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = sombra; m.receiveShadow = true; g.add(m); return m; };

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { UnrealBloomPass } from '../../vendor/three/addons/postprocessing/UnrealBloomPass.js';
 import { lim, mez } from './util.js';
 import { FS_AO, FS_UNIR, FS_ACABADO, CALIDADES, suavizarSombras } from './efectos.js';
+import { viento } from './vegetacion.js';
 suavizarSombras();
 
 const VERT = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
@@ -44,7 +45,7 @@ export class Escenario {
     this.rtA = new THREE.WebGLRenderTarget(4, 4, blanco); this.rtU = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }); this.rtL = new THREE.WebGLRenderTarget(4, 4, blanco);
     this.ao = Q(FS_AO, { tD: T(), uTam: V2(), uInv: { value: new THREE.Matrix4() }, uPx: V2(), uR: { value: 1 }, uEsc: { value: 1 } }); this.ao.defines = { MUESTRAS: 14 };
     this.unir = Q(FS_UNIR, { tC: T(), tD: T(), tA: T(), uPx: V2(), uNear: { value: .1 }, uFar: { value: 400 }, uFuerza: { value: 1 } });
-    this.acabado = Q(FS_ACABADO, { tC: T(), tD: T(), uNear: this.unir.uniforms.uNear, uFar: this.unir.uniforms.uFar, uPx: V2(), uT: this.fin.uniforms.uT, uGrano: this.fin.uniforms.uGrano, uNitidez: { value: .17 } });
+    this.acabado = Q(FS_ACABADO, { tC: T(), tD: T(), uNear: this.unir.uniforms.uNear, uFar: this.unir.uniforms.uFar, uPx: V2(), uT: this.fin.uniforms.uT, uGrano: this.fin.uniforms.uGrano, uNitidez: { value: .12 } });
     this.qs = new THREE.Scene(); this.qm = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.dof); this.qm.frustumCulled = false; this.qs.add(this.qm); this.qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.escala = 1; this.lento = 0; this.t = 0; this.quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.orb = { th: 0, ph: 1.2, d: 10, m: new THREE.Vector3() }; this.obj = { th: 0, ph: 1.2, d: 10, m: new THREE.Vector3(), fov: 45 }; this.vuelo = 1; this.lims = {}; this.ocio = 0;
@@ -115,7 +116,7 @@ export class Escenario {
   }
   cuadro(dtFijo) {
     const n = performance.now(); let real = (n - this.reloj) / 1000; this.reloj = n; const dt = dtFijo ?? Math.min(real, .05); if (!this.escena) return; this.t += dt;
-    this.camaraTick(dt); this.mundo.tick?.(dt, this.t); const f = this.fin.uniforms; f.uFade.value = Math.min(1, f.uFade.value + dt * 1.1); f.uT.value = this.quieto ? 0 : this.t % 10;
+    this.camaraTick(dt); this.mundo.tick?.(dt, this.t); if (!this.quieto) viento.value = this.t; const f = this.fin.uniforms; f.uFade.value = Math.min(1, f.uFade.value + dt * 1.1); f.uT.value = this.quieto ? 0 : this.t % 10;
     this.pintar(); if (!dtFijo && !document.hidden) this.adaptar(real);
   }
   pintar() {

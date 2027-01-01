@@ -1,5 +1,6 @@
 // Gases: un globo aerostático sobre un valle panameño y un cilindro con pistón lleno de moléculas. PV = nRT.
 import { azar, ruido, fbm, instancias, colorear, matriz, unir, lienzo, detallar, tubo, lim, mez, suave, fmt, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, copaPalma, materialCopa, materialPalma } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { vidrio, torno } from '../motor/laboratorio.js';
 import { R as CTE, T_AMB, CARGA, RANGO, vrms, densidadAire, sustentacion, flota, subir, inicial, cambiar, volumen } from '../modelos/globo.js';
@@ -52,20 +53,20 @@ export function crear({ THREE, escena, esc, audio, avisar }) {
   { const P = [], I = [], n = 140; for (let i = 0; i <= n; i++) { const x = -75 + i / n * 150, z = rio(x); for (const s of [-1, 1]) P.push(x, -.55, z + s * 2.3); if (i < n) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); put(escena, g, new THREE.MeshPhysicalMaterial({ color: 0x3f8f9c, roughness: .08, metalness: .25, envMapIntensity: 1.6, side: THREE.DoubleSide }), 0, 0, 0, false); }
   const libre = (x, z, m = 0) => Math.hypot(x, z) > 13 + m && Math.hypot(x - PX, z - PZ) > 11 && Math.abs(z - rio(x)) > 3.5 && !(x > -8 && x < 24 && z > 0 && z < 40);
   // árboles
-  const copa = (() => { const g = new THREE.SphereGeometry(1, 8, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + ruido(x * 2.5, y * 2.5, z * 2.5) * .45; p.setXYZ(i, x * k, y * k * .85, z * k); } g.computeVertexNormals(); return g; })();
+  const copa = copaHojas({ tarjetas: 40, alto: .85, tam: .68 });
   { const pos = []; let intento = 0; while (pos.length < 1500 && intento++ < 20000) { const a = R() * 6.283, r = 14 + Math.pow(R(), .8) * 100, x = Math.cos(a) * r, z = Math.sin(a) * r - 8; if (!libre(x, z)) continue; const h = alt(x, z); if (h < 2 && fbm(x * .07, z * .07) < .02 && R() < .93) continue; pos.push([x, h, z, .55 + R() * .75]); }
-    const m = detallar(std(0xffffff, { roughness: .9 }), { escala: 2.4, relieve: .12, extra: 'diffuseColor.rgb*=.6+.8*nD;' });
+    const m = materialCopa();
     const im = instancias(copa, m, pos.length, i => { const [x, y, z, s] = pos[i]; return matriz(x, y + s * 1.05, z, 0, R() * 6, 0, s, s * (.85 + R() * .4), s); }, { sombra: false });
     colorear(im, (i, c) => c.set([0x2f6a25, 0x3f7f2c, 0x275a26, 0x588c2e, 0x1f4d24][Math.floor(R() * 5)]).multiplyScalar(.8 + R() * .45)); escena.add(im);
     // guayacanes en flor, salpicados
-    const fl = instancias(copa, std(0xf4c61c, { roughness: .8, emissive: 0x2a1e00 }), 26, () => { let x, z; do { x = (R() - .5) * 90; z = -10 - R() * 55; } while (!libre(x, z)); return matriz(x, alt(x, z) + 1.3, z, 0, R() * 6, 0, .75 + R() * .4); }, { sombra: false }); escena.add(fl);
+    const fl = instancias(copa, materialCopa({ color: 0xffc81c, brillo: .3 }), 26, () => { let x, z; do { x = (R() - .5) * 90; z = -10 - R() * 55; } while (!libre(x, z)); return matriz(x, alt(x, z) + 1.3, z, 0, R() * 6, 0, .75 + R() * .4); }, { sombra: false }); escena.add(fl);
     const tr = instancias(new THREE.CylinderGeometry(.08, .14, 1, 5).translate(0, .5, 0), std(0x5a4028), 400, i => { const [x, y, z, s] = pos[i * 3]; return matriz(x, y - .1, z, 0, 0, 0, s, s * .8, s); }, { sombra: false }); escena.add(tr); }
   // palmas
-  { const tronco = [], hojas = []; const penca = (() => { const P = [], I = [], n = 10; for (let i = 0; i <= n; i++) { const u = i / n, x = u * 2, y = Math.sin(u * 2.2) * .55 - u * u * .75, w = .34 * Math.sin(Math.PI * Math.min(.97, u * .9 + .06)) * (i % 2 ? 1 : .45); P.push(x, y - w * .35, -w, x, y, 0, x, y - w * .35, w); if (i < n) { const a = i * 3; I.push(a, a + 1, a + 3, a + 1, a + 4, a + 3, a + 1, a + 2, a + 4, a + 2, a + 5, a + 4); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })();
+  { const tronco = [], corona = copaPalma({ n: 15, largo: 2.9 }), verde = materialPalma({ color: 0x4a8f2c });
     for (const [x, z, h, inc] of [[-13, 3, 6.5, .5], [-15.5, 7, 5, -.4], [16, -8, 7, .6], [-19, -16, 6, .3], [22, -20, 5.5, -.5], [38, 8, 6.5, .45], [55, 6, 5, -.4], [35, -6, 5.8, .2], [-9, -19, 5, -.3]]) {
       const y = alt(x, z), top = [x + inc, y + h, z]; tronco.push({ geo: tubo([[x, y - .2, z], [x + inc * .2, y + h * .4, z], [x + inc * .6, y + h * .75, z], top], .17, 10, 7), color: 0x7b6444 });
-      for (let i = 0; i < 9; i++) hojas.push({ geo: penca, m: new THREE.Matrix4().compose(V(...top), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i * .7 + R() * .3, (i % 3) * .22 - .1, 'YZX')), V(1.35, 1.35, 1.35)), color: i % 2 ? 0x4c8a2a : 0x3b7426 }); }
-    put(escena, unir(tronco), std(0xffffff, { vertexColors: true, roughness: .9 }), 0, 0, 0); put(escena, unir(hojas), std(0xffffff, { vertexColors: true, roughness: .6, side: THREE.DoubleSide }), 0, 0, 0); }
+      put(escena, corona, verde, ...top).rotation.y = x; }
+    put(escena, unir(tronco), std(0xffffff, { vertexColors: true, roughness: .9 }), 0, 0, 0); }
   // casas de techo rojo
   { const muros = [], techos = [], caja = new THREE.BoxGeometry(1, 1, 1), pir = new THREE.ConeGeometry(.82, .6, 4).rotateY(Math.PI / 4);
     for (const [x, z] of [[-22, -8], [-26, -13], [-19, -15], [24, -11], [28, -17], [-34, -40], [-30, -44], [16, -45], [21, -48], [12, -50], [38, -38], [-52, -12], [-46, -5]]) { const y = alt(x, z), w = 2 + R() * 1.4, ry = R() * 3;

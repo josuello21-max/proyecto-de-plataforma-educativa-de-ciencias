@@ -1,6 +1,7 @@
 // Reciclaje en una playa de Panamá: clasifica lo que trae la marea, mira cuánto tarda en degradarse y haz compost.
 // La ciencia sale de js/modelos/reciclaje.js. Los tiempos son estimaciones; los objetos se ven más grandes de lo real.
 import { azar, fbm, ruido, lim, mez, suave, fmt, mallaSDF, smin, elip, caps, detallar, instancias, colorear, matriz, lienzo, unir, tubo, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, materialCopa } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { torno } from '../motor/laboratorio.js';
 import { OBJETOS, PLAYA, CONTENEDORES, degradacion, certeza, marcador, tirar as anotar } from '../modelos/reciclaje.js';
@@ -176,7 +177,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   });
   // Árbol que crece para notar el paso de los años
   const arbol = grupo(PX + 4.55, 0, -1.5); pon(new THREE.CylinderGeometry(.12, .22, 1.6, 10), troncoM, 0, .8, 0, arbol);
-  { const copaM = detallar(std(0x3f8a30, { roughness: .8 }), { escala: 5, relieve: .12, color2: 0x86b83e, contraste: 1.6 }); for (const [x, y, z, r] of [[0, 2, 0, .75], [-.5, 1.7, .1, .45], [.52, 1.75, -.1, .5], [.1, 2.55, 0, .45]]) { const g = new THREE.IcosahedronGeometry(r, 4), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + fbm(v.x * 5, v.y * 5, v.z * 5, 3) * .35); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); pon(g, copaM, x, y, z, arbol); } }
+  { const copaM = materialCopa({ color: 0x5aa83a }), copaG = copaHojas({ tarjetas: 110, alto: .95, tam: .46 }); for (const [x, y, z, r] of [[0, 2, 0, .85], [-.5, 1.7, .1, .55], [.52, 1.75, -.1, .6], [.1, 2.55, 0, .55]]) { const c = pon(copaG, copaM, x, y, z, arbol); c.scale.setScalar(r); c.rotation.y = x * 5; } }
 
   const envejecer = () => {
     const a = val.anios; eTiempo.escribe(a < .05 ? 'Hoy' : a < 1 ? `Pasaron ${Math.round(a * 12)} ${Math.round(a * 12) === 1 ? 'mes' : 'meses'}` : `Pasaron ${fmt(a, 0)} ${a < 1.5 ? 'año' : 'años'}`);

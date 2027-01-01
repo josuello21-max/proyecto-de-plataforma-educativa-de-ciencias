@@ -2,6 +2,7 @@
 // levas, válvulas y combustión) y el mismo mecanismo puesto al revés como compresor de un refrigerador.
 // Los números salen de js/modelos/motor.js. La animación va 40 veces más despacio que el motor.
 import { azar, lim, mez, suave, fmt, lienzo, matriz, detallar, instancias, colorear, ruido, fbm, unir, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, materialCopa } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { torno } from '../motor/laboratorio.js';
 import * as M from '../modelos/motor.js';
@@ -41,8 +42,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   // orilla de enfrente: cerros con selva
   const cerro = (z, alto, color, s) => { const g = new THREE.PlaneGeometry(420, 1, 220, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { if (p.getY(i) > 0) p.setY(i, alto * (.55 + .8 * fbm(p.getX(i) * .025 + s, s) + .08 * ruido(p.getX(i) * .4, s))); else p.setY(i, -1); } pon(g, new THREE.MeshBasicMaterial({ color }), 0, 0, z).castShadow = false; };
   cerro(-95, 13, 0x4c7163, 3); cerro(-70, 6.5, 0x2f5540, 9);
-  const copa = new THREE.IcosahedronGeometry(1, 1);
-  const selva = instancias(copa, std(0xffffff, { roughness: .95, flatShading: true }), 260, (i, m) => { const x = -110 + R() * 220; return matriz(x, -.2 + R() * 1.1, -62 - R() * 5, 0, R() * 6, 0, .8 + R() * 1.2, .7 + R() * 1.3, 1); }, { sombra: false });
+  const copa = copaHojas({ tarjetas: 40, alto: 1, tam: .68 });
+  const selva = instancias(copa, materialCopa({ mece: 0 }), 260, (i, m) => { const x = -110 + R() * 220; return matriz(x, -.2 + R() * 1.1, -62 - R() * 5, 0, R() * 6, 0, .8 + R() * 1.2, .7 + R() * 1.3, 1); }, { sombra: false });
   colorear(selva, (i, c) => c.setHSL(.27 + R() * .08, .42, .13 + R() * .1)); escena.add(selva);
   // barco portacontenedores que cruza despacio
   const barco = grupo(0, -.8, -40);

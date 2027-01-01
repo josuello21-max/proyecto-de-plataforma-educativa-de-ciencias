@@ -1,6 +1,7 @@
 // Maqueta viva de un valle: presa, aerogeneradores, paneles, planta térmica y una ciudad que se enciende barrio por barrio.
 // Tamaños y distancias comprimidos; las potencias son ilustrativas y salen de js/modelos/energia.js.
 import { azar, ruido, fbm, lim, mez, suave, fmt, lienzo, unir, matriz, instancias, colorear, detallar, texturaPunto, tubo, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, copaPalma, materialCopa, materialPalma } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { balance, barriosEncendidos, curvaViento, INICIAL, MAX, BARRIOS, V_CORTE, V_MIN } from '../modelos/energia.js';
 
@@ -63,13 +64,13 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Bosque ———
   {
-    const copa = new THREE.IcosahedronGeometry(1, 2), p = copa.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + ruido(v.x * 2.4, v.y * 2.4, v.z * 2.4) * .4); p.setXYZ(i, v.x, v.y * 1.05 + .6, v.z); v.normalize(); copa.attributes.normal.setXYZ(i, v.x, v.y, v.z); }
-    const hoja = detallar(std(0xffffff, { roughness: .92 }), { escala: 4.6, relieve: .14, extra: 'diffuseColor.rgb*=.62+.75*fbm(vObj*8.);' });
+    const copa = copaHojas({ tarjetas: 44, alto: 1.05, subir: .6 });
+    const hoja = materialCopa();
     const libre = (x, z) => alt(x, z) > .3 && Math.max(caja(x, z, 7, 7.4, 16, 10, .3), caja(x, z, SOLAR[0], SOLAR[1], 9.4, 6, .3), caja(x, z, TERM[0], TERM[1], 6.4, 5.6, .3), caja(x, z, SUB[0], SUB[1], 3.6, 3, .3)) < .05 && !(z > PRESA_Z - 1 && Math.abs(x - rioX(z)) < 1.5) && !(Math.abs(z - PRESA_Z) < 1.2 && x > -16.6 && x < -6) && !LOMAS.some(([a, b]) => Math.hypot(a - x, b - z) < 1.3);
     const sitios = (n, f) => { const s = []; let k = 0; while (s.length < n && k++ < 60000) { const q = f(); if (libre(q[0], q[1]) && (fbm(q[0] * .14, q[1] * .14, 11, 3) > -.06 || R() < .06)) s.push(q); } return s; };
     const plantar = (s, sombra, k, g = copa) => { const im = instancias(g, hoja, s.length, (i, m) => { const [x, z] = s[i], t = (.2 + R() * .24) * k * (1 - .4 * caja(x, z, LOMA[0], LOMA[1], 12, 3, 2)); return m.copy(matriz(x, alt(x, z) - t * .15, z, 0, R() * 6, 0, t, t * (.9 + R() * .6), t)); }, { sombra }); colorear(im, (i, c) => c.set([0x3a7426, 0x538f2e, 0x2a5c22, 0x6a9c34, 0x417f30][Math.floor(R() * 5)]).multiplyScalar(.7 + R() * .5)); im.frustumCulled = false; escena.add(im); return im; };
     plantar(sitios(420, () => [(R() - .5) * 44, -15 + R() * 30]), true, 1.15);
-    plantar(sitios(1000, () => [(R() - .5) * 100, -38 + R() * 60]), false, 1.6, new THREE.IcosahedronGeometry(1, 1).translate(0, .6, 0));
+    plantar(sitios(1000, () => [(R() - .5) * 100, -38 + R() * 60]), false, 1.6, copaHojas({ tarjetas: 20, alto: 1, subir: .6, tam: .8, semilla: 8 }));
   }
 
   // ——— Agua ———
@@ -227,8 +228,9 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const pal = [0xd8d0c0, 0xbfc8ce, 0xcfa58a, 0x9fb0b8, 0xe4ddd0, 0xb7a78e];
     const im = instancias(bg, muro, edif.length, i => { const [x, z, w, h, p] = edif[i]; return matriz(x, .47, z, 0, 0, 0, w, h, p); }); colorear(im, (i, c) => c.set(pal[Math.floor(R() * pal.length)]).multiplyScalar(.72 + R() * .25)); im.frustumCulled = false; g.add(im);
     // palmeras y parque
-    const hoja = []; for (let k = 0; k < 7; k++) hoja.push({ geo: new THREE.ConeGeometry(.09, .55, 4).translate(0, .27, 0).scale(1, 1, .25), m: matriz(0, .72, 0, 0, k * .9, 1.75), color: 0x3f8a2a }); hoja.push({ geo: cil(.025, .045, .75, 6).translate(0, .37, 0), color: 0x8a7a5a });
-    escena.add(instancias(unir(hoja), std(0xffffff, { vertexColors: true }), 26, i => matriz(-.5 + R() * 15, .45, i < 13 ? 2.55 + R() * .2 : 11.8 + R() * .5, 0, R() * 6, 0, .8 + R() * .5)));
+    const palmeras = Array.from({ length: 26 }, (_, i) => matriz(-.5 + R() * 15, .45, i < 13 ? 2.55 + R() * .2 : 11.8 + R() * .5, 0, R() * 6, 0, .8 + R() * .5));
+    escena.add(instancias(cil(.025, .045, .75, 6).translate(0, .37, 0), std(0x8a7a5a), 26, i => palmeras[i]));
+    escena.add(instancias(copaPalma({ n: 9, largo: .62, tramos: 4 }).translate(0, .74, 0), materialPalma({ color: 0x4f9a34 }), 26, i => palmeras[i]));
   }
   const farolM = new THREE.MeshBasicMaterial({ color: 0xffffff }), farolIm = instancias(new THREE.SphereGeometry(.045, 6, 5), farolM, faroles.length, i => matriz(faroles[i][0], faroles[i][1], faroles[i][2]), { sombra: false }); farolIm.frustumCulled = false; colorear(farolIm, (i, c) => c.set(0x222222)); escena.add(farolIm);
   escena.add(instancias(cil(.012, .018, .22, 5), metal, faroles.length, i => matriz(faroles[i][0], faroles[i][1] - .12, faroles[i][2]), { sombra: false }));

@@ -1,6 +1,7 @@
 // Cohete escolar en una playa del Canal al amanecer: las tres leyes de Newton en un lanzamiento.
 // El vuelo sale de js/modelos/cohete.js. El cohete se dibuja más grande de lo real y el tiempo se acelera en la subida libre y la bajada.
 import { azar, fbm, detallar, instancias, colorear, matriz, lienzo, unir, lim, mez, suave, fmt, flecha, rotulo, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaPalma, materialPalma } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { torno } from '../motor/laboratorio.js';
 import * as C from '../modelos/cohete.js';
@@ -69,9 +70,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   sierra(-420, -720, 80, 46, 2); sierra(-520, -100, 800, 60, 9);
 
   // ——— Palmeras, matas y un barco en el Canal ———
-  const frondaGeo = (() => { const pos = [], idx = []; const N = 26; for (let i = 0; i <= N; i++) { const u = i / N, x = u * 2.4, y = Math.sin(u * 2.2) * .55 - u * u * .75, w = Math.sin(Math.min(1, u * 1.15 + .05) * Math.PI) * .5 * (i % 2 ? 1 : .4); pos.push(x, y, 0, x + .22, y - w * .4, w, x + .22, y - w * .4, -w); } for (let i = 0; i < N; i++) { const a = i * 3, b = a + 3; idx.push(a, a + 1, b + 1, a, b + 1, b, a, b, b + 2, a, b + 2, a + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
-  const hojaP = std(0x3c6b24, { side: THREE.DoubleSide, roughness: .6 }), tronco = detallar(std(0x8a7358), { escala: 2, estirar: [1, 6, 1], color2: 0x453628, contraste: 1.6, relieve: .06 }), copas = [];
-  const palma = (x, z, alto, caida) => { const c = new THREE.CatmullRomCurve3([V(x, 0, z), V(x + caida * .25, alto * .5, z), V(x + caida, alto, z)]); pon(new THREE.TubeGeometry(c, 20, .16, 8), tronco, 0, 0, 0, tierraSolo); const g = grupo(tierraSolo); g.position.copy(c.getPoint(1)); for (let i = 0; i < 11; i++) { const f = pon(frondaGeo, hojaP, 0, 0, 0, g); f.rotation.set((R() - .5) * .3, i / 11 * 6.28 + R() * .3, (i % 3) * .28 - .1); f.scale.setScalar(.8 + R() * .35); } for (let i = 0; i < 4; i++) pon(new THREE.SphereGeometry(.13, 8, 6), std(0x5f4a1a), Math.cos(i * 1.7) * .16, -.18, Math.sin(i * 1.7) * .16, g); copas.push(g); };
+  const corona = copaPalma({ n: 15, largo: 2.9 }), hojaP = materialPalma({ color: 0x46812e }), tronco = detallar(std(0x8a7358), { escala: 2, estirar: [1, 6, 1], color2: 0x453628, contraste: 1.6, relieve: .06 }), copas = [];
+  const palma = (x, z, alto, caida) => { const c = new THREE.CatmullRomCurve3([V(x, 0, z), V(x + caida * .25, alto * .5, z), V(x + caida, alto, z)]); pon(new THREE.TubeGeometry(c, 20, .16, 8), tronco, 0, 0, 0, tierraSolo); const g = grupo(tierraSolo); g.position.copy(c.getPoint(1)); pon(corona, hojaP, 0, 0, 0, g).rotation.y = x; for (let i = 0; i < 4; i++) pon(new THREE.SphereGeometry(.13, 8, 6), std(0x5f4a1a), Math.cos(i * 1.7) * .16, -.18, Math.sin(i * 1.7) * .16, g); copas.push(g); };
   palma(-8.6, -7, 5.6, -1.1); palma(-11, -4, 4.4, -.6); palma(9.6, -11, 6, 1.4); palma(12.6, -8, 4.6, 1); palma(-17, -18, 6.5, 1); palma(20, -20, 6, -1.3); palma(-26, -6, 5, .8); palma(28, -4, 5.5, -.9);
   const brizna = new THREE.BufferGeometry(); brizna.setAttribute('position', new THREE.Float32BufferAttribute([-.018, 0, 0, .018, 0, 0, 0, .34, .08], 3)); brizna.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, .3, 0, 1, .3, 0, 1, .3], 3));
   const matas = instancias(brizna, std(0xffffff, { side: THREE.DoubleSide, roughness: .8 }), 4200, (i, m) => { const c = i / 21 | 0, a = azar(c + 9), ang = a() * 6.283, r = 5.2 + a() ** 1.4 * 24, x = Math.cos(ang) * r, z = Math.sin(ang) * r; if (z < -22) return false; return matriz(x + (R() - .5) * .45, 0, z + (R() - .5) * .45, (R() - .5) * .9, R() * 6.3, (R() - .5) * .9, .6 + R() * .8); }, { sombra: false });

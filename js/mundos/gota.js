@@ -1,6 +1,7 @@
 // El ciclo del agua: un corte del Caribe panameño a la cordillera, con un lago tipo Gatún, y una gota a la que se puede seguir.
 // Las distancias están muy comprimidas y las alturas exageradas; los números salen de js/modelos/gota.js.
 import { azar, ruido, fbm, lim, mez, suave, fmt, matriz, unir, instancias, colorear, detallar, texturaPunto, flecha, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, copaPalma, materialCopa, materialPalma } from '../motor/vegetacion.js';
 import { polvo } from '../motor/cielo.js';
 import { inicial, paso, llover, gota, pasoGota, duracion, evaporacion, reparto, nivelLago, UMBRAL_LLUVIA, ACUIFERO_LLENO, DIAS_POR_SEGUNDO } from '../modelos/gota.js';
 
@@ -167,7 +168,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   rio.renderOrder = 1; escena.add(rio);
 
   // ═══════════ Selva ═══════════
-  const copaG = (() => { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + fbm(v.x * 2.4, v.y * 2.4, v.z * 2.4, 3) * .8); p.setXYZ(i, v.x, v.y * .82, v.z); v.normalize(); g.attributes.normal.setXYZ(i, v.x, v.y, v.z); } return g; })();
+  const copaG = copaHojas({ tarjetas: 30, alto: .85, tam: .76 });
   const sitios = []; let n = 0;
   while (sitios.length < 1700 && n++ < 50000) {
     const x = -5 + R() * 18.9, z = Z0 + .2 + R() * (-Z0 - .25), y = altura(x, z), s = .1 + R() * R() * .16;
@@ -175,7 +176,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
     sitios.push([x, y, z, z > -.5 ? s * .8 : s]);
   }
   sitios.sort(() => R() - .5);
-  const copaM = detallar(std({ color: 0xffffff, roughness: .82 }), { escala: 14, relieve: .05, extra: 'diffuseColor.rgb*=.55+.9*fbm(vObj*11.);' });
+  const copaM = materialCopa({ mece: .02 });
   const selva = instancias(copaG, copaM, sitios.length, i => { const [x, y, z, s] = sitios[i]; return matriz(x, y + s * .85, z, 0, R() * 6, 0, s, s * (.85 + R() * .6), s); }); colorear(selva, (i, c) => c.set([0x2c6b23, 0x4a8c28, 0x215520, 0x66a032, 0x37782a, 0x7d9a2c][Math.floor(R() * 6)]).multiplyScalar(.8 + R() * .45)); selva.frustumCulled = false; escena.add(selva);
   const troncos = instancias(new THREE.CylinderGeometry(.018, .03, 1, 5).translate(0, .5, 0), std({ color: 0x5b4330 }), sitios.length, i => { const [x, y, z, s] = sitios[i]; return matriz(x, y - .03, z, 0, 0, 0, 1, s * .8, 1); }, { sombra: false }); troncos.frustumCulled = false; escena.add(troncos);
   const tocones = instancias(new THREE.CylinderGeometry(.045, .06, .09, 7).translate(0, .04, 0), std({ color: 0xb08050, roughness: .9 }), 360, i => { const [x, y, z] = sitios[sitios.length - 1 - i * 4] ?? sitios[i]; return matriz(x, y, z); }, { sombra: false }); tocones.frustumCulled = false; escena.add(tocones);
@@ -183,8 +184,7 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   pintarBosque();
 
   // Palmeras de la costa y casitas junto al mar
-  const hojas = []; for (let k = 0; k < 8; k++) { const q = new THREE.PlaneGeometry(.17, .75, 1, 6).rotateX(-Math.PI / 2).translate(0, 0, .37), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getZ(i) / .75; p.setY(i, Math.sin(t * 2.4) * .2 - t * t * .18); p.setX(i, p.getX(i) * (1 - t * t * .8)); } q.computeVertexNormals(); hojas.push({ geo: q, m: matriz(0, 0, 0, 0, k * Math.PI / 4 + (k % 2) * .2, 0), color: k % 2 ? 0x3f8a2a : 0x5ba233 }); }
-  const palmaG = unir(hojas), palmaM = std({ vertexColors: true, roughness: .6, side: THREE.DoubleSide });
+  const palmaG = copaPalma({ n: 12, largo: .8, tramos: 5 }), palmaM = materialPalma({ color: 0x519a34 });
   for (const [x, z, h] of [[-5.35, -.7, .9], [-5.1, -1.5, 1.15], [-5.45, -2.7, .8], [-4.95, -4.2, 1], [-5.25, -5.4, .9], [-4.8, -6.6, 1.1]]) { const y = altura(x, z); pon(new THREE.CylinderGeometry(.03, .05, h, 7), std({ color: 0x8a7458 }), x - .05, y + h / 2, z).rotation.z = .12; pon(palmaG, palmaM, x - .11, y + h, z); }
   for (const [x, z, col] of [[-4.75, -1.0, 0xe8d8a8], [-4.7, -2.1, 0x9ec9d8], [-4.65, -3.3, 0xe2a690]]) { const y = altura(x, z); pon(new THREE.BoxGeometry(.34, .24, .4), std({ color: col }), x, y + .14, z); pon(new THREE.ConeGeometry(.32, .2, 4).rotateY(Math.PI / 4), std({ color: 0xa8432b }), x, y + .36, z); }
 

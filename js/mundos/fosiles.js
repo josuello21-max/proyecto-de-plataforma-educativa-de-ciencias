@@ -1,6 +1,7 @@
 // Excavación paleontológica en el Istmo: estratos en corte, un gonfoterio que se arma hueso a hueso y el campamento.
 // Los fósiles pequeños se ven agrandados y la columna de capas es un ejemplo simplificado.
 import { azar, ruido, fbm, lim, mez, suave, fmt, matriz, unir, instancias, colorear, detallar, mallaSDF, smin, smax, elip, caps, tubo, lienzo, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, copaPalma, materialCopa, materialPalma } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { CAPAS, TOTAL, HUESOS, OTROS, inicial, excavar, cavarHasta, armar, edad, epoca, indiceCapa, huesos, dano } from '../modelos/fosiles.js';
 
@@ -189,12 +190,12 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const alt = (x, z) => { const fuera = Math.max(suave(0, 6, Math.abs(x + .5) - 11), suave(0, 5, Z0 - z)); return FONDO - .4 + fuera * (3.2 + fbm(x * .07, z * .07, 1, 4) * 7 + Math.max(0, -z - 14) * .14); };
     for (let i = 0; i < p.count; i++) p.setY(i, alt(p.getX(i), p.getZ(i))); g.computeVertexNormals();
     const m = pon(g, detallar(std({ color: 0x566b2c, roughness: 1 }), { escala: .35, color2: 0x8f8440, contraste: 2, extra: 'diffuseColor.rgb*=.75+.5*fbm(vObj*2.);' })); m.castShadow = false;
-    const copa = new THREE.IcosahedronGeometry(1, 2); { const q = copa.attributes.position, nq = copa.attributes.normal; for (let i = 0; i < q.count; i++) { const v = V().fromBufferAttribute(q, i); nq.setXYZ(i, v.x, v.y, v.z); v.multiplyScalar(1 + .55 * ruido(v.x * 2.2, v.y * 2.2, v.z * 2.2)); q.setXYZ(i, v.x, v.y, v.z); } }
-    const arb = instancias(copa, detallar(std({ color: 0xffffff, roughness: .95 }), { escala: 5, relieve: .35, extra: 'diffuseColor.rgb*=.45+1.1*fbm(vObj*7.);' }), 380, () => { let x, z; do { x = (R() - .5) * 80; z = 4 - R() * 45; } while (Math.abs(x + .5) < 13 && z > Z0 - 3); const s = .55 + R() * 1.05; return matriz(x, alt(x, z) + s * .65, z, 0, R() * 6, 0, s, s * (.8 + R() * .7), s); }, { sombra: false, recibe: false }); colorear(arb, (i, c) => c.set([0x355a22, 0x4a6e28, 0x2b4a22, 0x66802f][Math.floor(R() * 4)])); escena.add(arb);
+    const copa = copaHojas({ tarjetas: 64, alto: 1, tam: .58 });
+    const arb = instancias(copa, materialCopa(), 380, () => { let x, z; do { x = (R() - .5) * 80; z = 4 - R() * 45; } while (Math.abs(x + .5) < 13 && z > Z0 - 3); const s = .55 + R() * 1.05; return matriz(x, alt(x, z) + s * .65, z, 0, R() * 6, 0, s, s * (.8 + R() * .7), s); }, { sombra: false, recibe: false }); colorear(arb, (i, c) => c.set([0x355a22, 0x4a6e28, 0x2b4a22, 0x66802f][Math.floor(R() * 4)])); escena.add(arb);
     // palmas cercanas
-    const hojaP = (() => { const pos = [], ix = []; for (let j = 0; j <= 16; j++) { const t = j / 16, an = .28 * Math.sin(Math.PI * Math.min(t * .95 + .05, 1)) * (j % 2 ? .6 : 1); for (const s of [-1, 0, 1]) pos.push(s * an, -t * t * 1.1 + Math.abs(s) * -.06 + t * .5, t * 2.1); if (j) { const a = (j - 1) * 3; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); h.setIndex(ix); h.computeVertexNormals(); return h; })();
-    const verde = std({ color: 0x4d7a2a, roughness: .7, side: THREE.DoubleSide }), tronco = std({ color: 0x7a6448, roughness: .95 });
-    for (const [x, z, h, i] of [[-13.5, -6, 5.5, .6], [12.5, -8, 6.4, -.5], [9.5, -11, 4.6, -.3], [-10, -12, 4.8, .4]]) { pon(tubo([[x, -2, z], [x + i * .3, h * .5, z], [x + i, h, z]], .17, 20, 8), tronco); for (let k = 0; k < 9; k++) { const l = pon(hojaP, verde, x + i, h, z); l.rotation.set(-.15 + (k % 3) * .22, k * .72 + x, 0, 'YXZ'); } }
+    const corona = copaPalma({ n: 15, largo: 2.5 });
+    const verde = materialPalma({ color: 0x4f8a2c }), tronco = std({ color: 0x7a6448, roughness: .95 });
+    for (const [x, z, h, i] of [[-13.5, -6, 5.5, .6], [12.5, -8, 6.4, -.5], [9.5, -11, 4.6, -.3], [-10, -12, 4.8, .4]]) { pon(tubo([[x, -2, z], [x + i * .3, h * .5, z], [x + i, h, z]], .17, 20, 8), tronco); pon(corona, verde, x + i, h, z).rotation.y = x; }
   }
 
   // ═══════════ Paleontóloga ═══════════

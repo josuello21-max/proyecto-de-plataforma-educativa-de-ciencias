@@ -1,5 +1,6 @@
 // Clima: la Tierra con su atmósfera en corte (luz que entra, calor que sale) y una costa del Caribe donde sube el mar.
 import { azar, ruido, fbm, lim, mez, suave, fmt, lienzo, rotulo, tubo, unir, matriz, instancias, detallar, texturaPunto, GLSL_RUIDO, trazarTierra } from '../motor/util.js'; import { cielo, polvo } from '../motor/cielo.js';
+import { copaHojas, copaPalma, materialCopa, materialPalma } from '../motor/vegetacion.js';
 import { concentracion, objetivo, flujos, forzamiento, latitudHielo, serie, BASE, ALBEDO0, NUBES0 } from '../modelos/clima.js';
 
 export async function precargar(base) { const r = await fetch(base + 'tierra-110m.json'); if (!r.ok) throw new Error('tierra-110m ' + r.status); return r.json(); }
@@ -168,18 +169,17 @@ export function crear({ THREE, escena, camara, esc, audio, datos, avisar, refres
     for (let i = 0; i < 4; i++) pieza(new THREE.BoxGeometry(.5, .08, .26), madera, -.3, .62 - i * .2, .98 + i * .2, 0, g);
   };
   casa(-4.6, 1.2, .55, .95, 0x3a9ab0); casa(-5.6, -5, .9, .85, 0xd87a48); casa(-9, 4, .3, .8, 0xc8c060); casa(12.4, -9.3, -.5, .55, 0xd86a50);
-  const hojaG = (() => { const v = [], ix = [], n = 16; for (let i = 0; i <= n; i++) { const u = i / n, an = .34 * Math.sin(Math.PI * Math.min(1, u * .9 + .06)) * (i % 2 ? .5 : 1); v.push(u * 1.9, -u * u * .85 + u * .35, 0, u * 1.9 - .1, -u * u * .85 + u * .35 - an * .25, an, u * 1.9 - .1, -u * u * .85 + u * .35 - an * .25, -an); if (i) { const a = (i - 1) * 3; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a, a + 2, a + 3, a + 2, a + 5, a + 3); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals(); return g; })();
-  const palmaM = new THREE.MeshStandardMaterial({ color: 0x3c8a2a, side: THREE.DoubleSide, roughness: .6, emissive: 0x0c2206 }), copas = [];
+  const corona = copaPalma({ n: 14, largo: 2.1 }), palmaM = materialPalma({ color: 0x4a9a34 }), copas = [];
   const palma = (x, z, h, inc) => {
     const y = suelo(x, z), top = [x + inc, y + h, z + inc * .3]; pieza(tubo([[x, y - .1, z], [x + inc * .25, y + h * .45, z + inc * .1], top], .1, 20, 8), madera, 0, 0, 0);
     const g = new THREE.Group(); g.position.set(...top); vC.add(g); copas.push(g);
-    for (let i = 0; i < 10; i++) { const o = pieza(hojaG, palmaM, 0, 0, 0, 0, g); o.rotation.set((R() - .5) * .3, i / 10 * 6.28 + R() * .3, (R() - .3) * .5, 'YXZ'); o.scale.setScalar(.75 + R() * .3); }
+    pieza(corona, palmaM, 0, 0, 0, x, g);
     for (let i = 0; i < 4; i++) pieza(new THREE.SphereGeometry(.11, 10, 8), madera, Math.cos(i * 1.6) * .13, -.1, Math.sin(i * 1.6) * .13, 0, g);
   };
   for (const [x, z, h, i] of [[-2.6, 4.5, 3, .9], [-3.8, 6.2, 2.4, -.5], [-3.4, -2, 2.8, .8], [-7, -1.5, 3.4, .5], [-4, -10, 2.6, 1], [-8, -13, 3, .4], [-10, 9, 3.2, .7], [-11, -6, 2.5, -.3], [-3, -17, 2.4, .6], [10.8, -8.2, 1.9, -.5], [14, -10, 2.2, .7], [13.6, -8, 1.5, .4]]) palma(x, z, h, i);
   { // vegetación de monte
-    const bola = new THREE.IcosahedronGeometry(1, 2), p = bola.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + ruido(p.getX(i) * 3, p.getY(i) * 3, p.getZ(i) * 3) * .4; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k); } bola.computeVertexNormals();
-    const im = instancias(bola, detallar(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 }), { escala: 4, relieve: .12, extra: 'diffuseColor.rgb*=.55+.9*fbm(vObj*5.);' }), 420, (i, m, c) => { const x = -9 - R() * 30, z = -38 + R() * 54, s = .35 + R() * .75; c.setHSL(.25 + R() * .1, .55, .14 + R() * .13); return m.copy(matriz(x, suelo(x, z) + s * .35, z, 0, R() * 6, 0, s, s * .8, s)); }); for (let i = 0; i < 420; i++) im.setColorAt(i, C().setHSL(.24 + R() * .12, .55, .13 + R() * .14)); vC.add(im);
+    const bola = copaHojas({ tarjetas: 50, alto: 1, tam: .62 });
+    const im = instancias(bola, materialCopa(), 420, (i, m, c) => { const x = -9 - R() * 30, z = -38 + R() * 54, s = .35 + R() * .75; c.setHSL(.25 + R() * .1, .55, .14 + R() * .13); return m.copy(matriz(x, suelo(x, z) + s * .35, z, 0, R() * 6, 0, s, s * .8, s)); }); for (let i = 0; i < 420; i++) im.setColorAt(i, C().setHSL(.24 + R() * .12, .55, .13 + R() * .14)); vC.add(im);
     const piedra = new THREE.MeshStandardMaterial({ color: 0x8a8274, roughness: .9 }); vC.add(instancias(new THREE.IcosahedronGeometry(1, 0), piedra, 90, (i, m) => { const z = -28 + R() * 38, x = costaX(z) + (R() - .7) * 4, s = .03 + R() * R() * .22; return m.copy(matriz(x, suelo(x, z) + s * .2, z, R() * 6, R() * 6, 0, s, s * .6, s)); }));
   }
   // muelle y regla del nivel del mar

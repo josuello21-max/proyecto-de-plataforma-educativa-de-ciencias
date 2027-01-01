@@ -1,5 +1,6 @@
 // El ciclo de las rocas: un paisaje en corte y una muestra de mano que viaja y se transforma.
 import { azar, ruido, fbm, lim, mez, suave, fmt, lienzo, matriz, unir, flecha, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, copaPalma, materialCopa, materialPalma } from '../motor/vegetacion.js';
 import { polvo } from '../motor/cielo.js';
 import { inicial, aplicar, ignea } from '../modelos/rocas.js';
 
@@ -158,13 +159,12 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const cantos = new THREE.InstancedMesh(cantoG, std({ roughness: .75, flatShading: true }), 420); cantos.castShadow = cantos.receiveShadow = true; escena.add(cantos);
   for (let i = 0; i < 420; i++) { const x = mez(-4, 2.7, R()), z = zRio(x) + (R() < .5 ? -1 : 1) * (.28 + R() * R() * .4), s = .03 + R() * R() * .09; cantos.setMatrixAt(i, matriz(x, H(x, z) + s * .3, z, R(), R() * 6, R(), s)); cantos.setColorAt(i, C([0x8d857a, 0xb0a590, 0x5d5854, 0xa9745a, 0xcfc4ae][Math.floor(R() * 5)])); }
   // bosque
-  const copa = new THREE.IcosahedronGeometry(1, 1); { const p = copa.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + ruido(p.getX(i) * 2.6, p.getY(i) * 2.6, p.getZ(i) * 2.6) * .45; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 1.05 + .75, p.getZ(i) * k); } copa.computeVertexNormals(); }
-  const NA = 1500, bosque = new THREE.InstancedMesh(copa, std({ roughness: .85, flatShading: true }), NA); bosque.castShadow = bosque.receiveShadow = true; escena.add(bosque);
+  const copa = copaHojas({ tarjetas: 30, alto: 1.05, subir: .75, tam: .76 });
+  const NA = 1500, bosque = new THREE.InstancedMesh(copa, materialCopa({ mece: .02 }), NA); bosque.castShadow = bosque.receiveShadow = true; escena.add(bosque);
   { let n = 0; for (let i = 0; i < 9000 && n < NA; i++) { const x = mez(X0 + .2, 1.6, R()), z = mez(Z0 + .2, -.2, R()), y = H(x, z); if (y < .32 || y > 2 || Math.abs(z - zRio(x)) < .75 && x > -5 || Math.hypot(x - XV, z) < 1.8 || fbm(x * .8, z * .8, 5, 3) < -.06 || (x > XV && x < XV + 3.4 && Math.abs(Math.atan2(z, x - XV) + .62) < .4)) continue; const s = .075 + R() * R() * .1; bosque.setMatrixAt(n, matriz(x, y - .04, z, 0, R() * 6, 0, s)); bosque.setColorAt(n, C([0x1f4a18, 0x2d6420, 0x3f7a26, 0x17401a, 0x54822a][Math.floor(R() * 5)])); n++; } bosque.count = n; }
   // palmeras en la playa
-  const hoja = new THREE.PlaneGeometry(.75, .17, 6, 1).translate(.37, 0, 0).rotateX(-Math.PI / 2); { const p = hoja.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) + Math.sin(x * 3.6) * .17 - x * x * .25); p.setZ(i, p.getZ(i) * (1 - x * 1.1)); } hoja.computeVertexNormals(); }
-  const hojaM = std({ color: 0x3f8a2a, roughness: .7, side: THREE.DoubleSide }), troncoM = std({ color: 0x7a5a36, roughness: .9 });
-  for (let i = 0; i < 9; i++) { const x = .3 + R() * 1.3, z = -.45 - R() * 5.5; if (Math.abs(z - zRio(x)) < .6) continue; const y = H(x, z), h = .7 + R() * .5, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.z = -.12 - R() * .15; escena.add(g); pon(new THREE.CylinderGeometry(.035, .06, h, 7).translate(0, h / 2, 0), troncoM, 0, 0, 0, g); for (let k = 0; k < 7; k++) pon(hoja, hojaM, 0, h, 0, g).rotation.y = k * .9 + R(); }
+  const corona = copaPalma({ n: 11, largo: .85, tramos: 5 }), hojaM = materialPalma({ color: 0x4a9030 }), troncoM = std({ color: 0x7a5a36, roughness: .9 });
+  for (let i = 0; i < 9; i++) { const x = .3 + R() * 1.3, z = -.45 - R() * 5.5; if (Math.abs(z - zRio(x)) < .6) continue; const y = H(x, z), h = .7 + R() * .5, g = new THREE.Group(); g.position.set(x, y, z); g.rotation.z = -.12 - R() * .15; escena.add(g); pon(new THREE.CylinderGeometry(.035, .06, h, 7).translate(0, h / 2, 0), troncoM, 0, 0, 0, g); pon(corona, hojaM, 0, h, 0, g).rotation.y = R() * 6; }
   // humo y nubes
   const nube = texturaPunto(), humo = Array.from({ length: 34 }, (_, i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: nube, color: 0xb9b0ac, transparent: true, depthWrite: false, opacity: 0 })); escena.add(s); return { s, u: i / 34, a: R() * 6 }; });
   const mot = polvo(150, [24, 10, 8], 0xffe6b8, .025, .4); mot.position.set(0, -4, 3); escena.add(mot);

@@ -1,6 +1,7 @@
 // Pradera y borde de bosque: venados de cola blanca y pumas cuyo número sigue al modelo depredador–presa.
 // Cada figura representa varios animales; no hay escenas de caza. Los números salen de js/modelos/poblaciones.js.
 import { azar, ruido, fbm, lim, mez, suave, fmt, lienzo, matriz, unir, instancias, colorear, detallar, mallaSDF, smin, smax, elip, caps, tubo, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, materialCopa } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { simular, resumen, indice, INICIAL, ANIOS_MAX, DT } from '../modelos/poblaciones.js';
 
@@ -63,15 +64,15 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   // ——— Borde del bosque ———
   {
-    const copa = new THREE.IcosahedronGeometry(1, 2), p = copa.attributes.position, v = V(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(1 + fbm(v.x * 2.4, v.y * 2.4, v.z * 2.4, 3) * .9); p.setXYZ(i, v.x, v.y * .8, v.z); v.normalize(); copa.attributes.normal.setXYZ(i, v.x, v.y, v.z); }
-    const hojaM = detallar(std(0xffffff, { roughness: .92 }), { escala: 1.4, relieve: .16, extra: 'diffuseColor.rgb*=.7+.6*fbm(vObj*2.6);' });
+    const copa = copaHojas({ tarjetas: 54, alto: .85, tam: .58 });
+    const hojaM = materialCopa();
     const arboles = []; for (let i = 0; i < 95; i++) { const x = -24 + (i % 24) * 2.05 + (R() - .5) * 1.8, z = -8.6 - Math.floor(i / 24) * 2.1 - R() * 1.5 + Math.abs(x) * .06; arboles.push([x, z, 2.2 + R() * 2.2 + Math.floor(i / 24) * .3]); }
     for (const [x, z, h] of [[-13.5, -4.5, 3.6], [-12, -6.8, 4.2], [12.8, -6, 4], [14, -2.5, 3.3], [11, -7.6, 3.4], [-15, -1, 3]]) arboles.push([x, z, h]);
     const troncoG = new THREE.CylinderGeometry(.09, .17, 1, 7).translate(0, .5, 0), tm = detallar(std(0x6a5238), { escala: 5, estirar: [1, .25, 1], relieve: .1, color2: 0x3a2c1c });
     const tr = instancias(troncoG, tm, arboles.length, i => { const [x, z, h] = arboles[i]; return matriz(x, alt(x, z) - .1, z, (R() - .5) * .08, 0, (R() - .5) * .08, 1, h * .75, 1); }, { sombra: false }); tr.frustumCulled = false; escena.add(tr);
     const copas = []; for (const [x, z, h] of arboles) { const y = alt(x, z) + h * .78; for (let k = 0; k < 4; k++) copas.push([x + (R() - .5) * 1.5, y + (R() - .4) * 1.1, z + (R() - .5) * 1.1, .55 + R() * .6]); }
     const cm = instancias(copa, hojaM, copas.length, (i, m) => { const [x, y, z, s] = copas[i]; return m.copy(matriz(x, y, z, 0, R() * 6, 0, s)); }, { sombra: false }); colorear(cm, (i, c) => c.set([0x355f22, 0x4c7c2a, 0x2a5020, 0x628c2e, 0x3d6f2a][Math.floor(R() * 5)]).multiplyScalar(.75 + R() * .55)); cm.frustumCulled = false; escena.add(cm);
-    const baja = new THREE.IcosahedronGeometry(1, 1); const arb = instancias(baja, hojaM, 170, (i, m) => { const x = (R() - .5) * 46, z = -7.6 - R() * 1.6 - (R() < .25 ? R() * 6 : 0) + Math.abs(x) * .05, s = .25 + R() * .45; return m.copy(matriz(x, alt(x, z) + s * .45, z, R(), R() * 6, 0, s, s * .8, s)); }, { sombra: false }); colorear(arb, (i, c) => c.set([0x3f6a24, 0x587f2c, 0x2e5522][i % 3]).multiplyScalar(.7 + R() * .6)); arb.frustumCulled = false; escena.add(arb);
+    const baja = copaHojas({ tarjetas: 30, alto: .9, tam: .7, semilla: 9 }); const arb = instancias(baja, hojaM, 170, (i, m) => { const x = (R() - .5) * 46, z = -7.6 - R() * 1.6 - (R() < .25 ? R() * 6 : 0) + Math.abs(x) * .05, s = .25 + R() * .45; return m.copy(matriz(x, alt(x, z) + s * .45, z, R(), R() * 6, 0, s, s * .8, s)); }, { sombra: false }); colorear(arb, (i, c) => c.set([0x3f6a24, 0x587f2c, 0x2e5522][i % 3]).multiplyScalar(.7 + R() * .6)); arb.frustumCulled = false; escena.add(arb);
     // cerros lejanos
     const lej = [C(0x5d7a62), C(0x7d9480)]; [[-30, -52, 24, 11, 0], [8, -60, 30, 14, 1], [36, -46, 20, 9, 0]].forEach(([x, z, sx, sy, k]) => { const m = pon(new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: lej[k] }), x, -1, z, false); m.scale.set(sx, sy, 8); m.receiveShadow = false; });
   }

@@ -1,6 +1,7 @@
 // Máquinas simples en el patio de un fuerte colonial del Caribe panameño, estilo Portobelo, con sol de tarde.
 // Las fuerzas y trabajos salen de js/modelos/maquinas.js. El bloque se dibuja algo más grande de lo real.
 import { azar, fbm, ruido, detallar, mallaSDF, instancias, colorear, matriz, lienzo, unir, lim, mez, suave, fmt, flecha, GLSL_RUIDO } from '../motor/util.js';
+import { copaPalma, materialPalma } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { torno } from '../motor/laboratorio.js';
 import { G, BRAZO_CARGA, ALTURA, calcular, velocidadMano, elevacion, avanzar, etaPolea } from '../modelos/maquinas.js';
@@ -107,9 +108,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     for (const [x, h, w] of [[-1.9, 4.6, 2.4], [.3, 6.2, 3.4], [2.4, 4.9, 2.6]]) { pon(new THREE.CylinderGeometry(.06, .11, h, 8), madera, x, 1.2 + h / 2, 0, nao, false); for (const [k, e] of [[.62, 1], [.9, .7]]) { const g = new THREE.PlaneGeometry(w * e, h * .24 * e, 10, 6), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, (1 - (p.getX(i) / (w * e / 2)) ** 2) * .3 + (1 - (p.getY(i) / (h * .12 * e)) ** 2) * .14); g.computeVertexNormals(); const q = pon(g, vela, x + .1, 1.2 + h * k, 0, nao, false); q.rotation.y = 1.45; } } }
 
   // ——— Palmeras fuera de la muralla ———
-  const frondaGeo = (() => { const pos = [], idx = []; const N = 26; for (let i = 0; i <= N; i++) { const u = i / N, x = u * 2.4, y = Math.sin(u * 2.2) * .55 - u * u * .75, w = Math.sin(Math.min(1, u * 1.15 + .05) * Math.PI) * .52 * (i % 2 ? 1 : .42); pos.push(x, y, 0, x + .22, y - w * .4, w, x + .22, y - w * .4, -w); } for (let i = 0; i < N; i++) { const a = i * 3, b = a + 3; idx.push(a, a + 1, b + 1, a, b + 1, b, a, b, b + 2, a, b + 2, a + 2); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
-  const hojaPalma = std(0x3f7d28, { side: THREE.DoubleSide, roughness: .6 }), tronco = detallar(std(0x8a735a), { escala: 2, estirar: [1, 6, 1], color2: 0x4c3d2c, contraste: 1.6, relieve: .06 }), copas = [];
-  const palma = (x, z, alto, caida) => { const c = new THREE.CatmullRomCurve3([V(x, -4.3, z), V(x + caida * .25, -4.3 + alto * .5, z), V(x + caida, -4.3 + alto, z)]); pon(new THREE.TubeGeometry(c, 24, .17, 9), tronco); const g = new THREE.Group(); g.position.copy(c.getPoint(1)); escena.add(g); for (let i = 0; i < 11; i++) { const f = pon(frondaGeo, hojaPalma, 0, 0, 0, g); f.rotation.set((R() - .5) * .3, i / 11 * 6.28 + R() * .3, (i % 3) * .28 - .1); f.scale.setScalar(.8 + R() * .35); } for (let i = 0; i < 4; i++) pon(new THREE.SphereGeometry(.14, 10, 8), std(0x6b5a20), Math.cos(i * 1.7) * .17, -.18, Math.sin(i * 1.7) * .17, g); copas.push(g); };
+  const corona = copaPalma({ n: 15, largo: 2.9 }), hojaPalma = materialPalma({ color: 0x4a8f30 }), tronco = detallar(std(0x8a735a), { escala: 2, estirar: [1, 6, 1], color2: 0x4c3d2c, contraste: 1.6, relieve: .06 }), copas = [];
+  const palma = (x, z, alto, caida) => { const c = new THREE.CatmullRomCurve3([V(x, -4.3, z), V(x + caida * .25, -4.3 + alto * .5, z), V(x + caida, -4.3 + alto, z)]); pon(new THREE.TubeGeometry(c, 24, .17, 9), tronco); const g = new THREE.Group(); g.position.copy(c.getPoint(1)); escena.add(g); pon(corona, hojaPalma, 0, 0, 0, g).rotation.y = x; for (let i = 0; i < 4; i++) pon(new THREE.SphereGeometry(.14, 10, 8), std(0x6b5a20), Math.cos(i * 1.7) * .17, -.18, Math.sin(i * 1.7) * .17, g); copas.push(g); };
   palma(-10.4, -6, 8.6, -1); palma(7.4, -6.2, 7, 1.3); palma(8.8, -7.4, 8.6, 2); palma(13, -6, 7.6, -1.2);
 
   // ——— Pelícanos ———

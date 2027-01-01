@@ -1,5 +1,6 @@
 // El nacimiento del Istmo de Panamá: bloque de la Tierra en corte, de hace 20 millones de años a hoy.
 import { azar, ruido, fbm, mallaSDF, smin, elip, caps, lim, mez, suave, fmt, lienzo, unir, matriz, flecha, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, materialCopa } from '../motor/vegetacion.js';
 
 const X0 = -20, X1 = 20, Z0 = -15, Z1 = 9, NX = 320, NZ = 200, FONDO = -13, FOSA = -9, VP = 4.5, VS = VP / 1.73;
 const cx = z => 1.6 + 2.2 * Math.sin(z * .22 + .3);
@@ -148,8 +149,8 @@ export function crear({ THREE, escena, camara, esc, audio, avisar, refrescar }) 
   mar.position.set(0, 0, (Z0 + Z1) / 2); mar.renderOrder = 1; mar.frustumCulled = false; escena.add(mar);
 
   // ——— Selva ———
-  const copaG = new THREE.IcosahedronGeometry(1, 0); { const p = copaG.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + ruido(p.getX(i) * 2.3, p.getY(i) * 2.3, p.getZ(i) * 2.3) * .5; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .85 + .6, p.getZ(i) * k); } copaG.computeVertexNormals(); }
-  const NA = 6500, selva = new THREE.InstancedMesh(copaG, new THREE.MeshStandardMaterial({ roughness: .85, flatShading: true }), NA); selva.castShadow = selva.receiveShadow = true; selva.frustumCulled = false; escena.add(selva);
+  const copaG = copaHojas({ tarjetas: 11, alto: .85, subir: .6, tam: .95, semilla: 6 });
+  const NA = 6500, selva = new THREE.InstancedMesh(copaG, materialCopa({ mece: .02 }), NA); selva.castShadow = selva.receiveShadow = true; selva.frustumCulled = false; escena.add(selva);
   const arboles = []; { const c = new THREE.Color(); for (let i = 0; i < NA; i++) { const z = Z0 + .15 + R() * (Z1 - Z0 - .3), x = cx(z) + (R() + R() + R() - 1.5) * 3.2, s = .05 + R() * R() * .08; arboles.push({ x, z, s, a: R() * 6 }); selva.setColorAt(i, c.set([0x1f4d14, 0x2f6a1c, 0x42791f, 0x194016, 0x5c8a26][Math.floor(R() * 5)])); } }
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = V(), S = V(), Y = V(0, 1, 0);
   const plantar = () => { for (let i = 0; i < NA; i++) { const a = arboles[i], y = altura(a.x, a.z), dv = Math.hypot(a.x - VOL.x, a.z - VOL.z), pasoX = Math.abs(a.x - cx(a.z)) < .42; const k = y > .14 && y < 2.7 && dv > 1.6 && !pasoX ? suave(.14, .45, y) : 0; M.compose(P.set(a.x, y - .03, a.z), Q.setFromAxisAngle(Y, a.a), S.setScalar(a.s * k)); selva.setMatrixAt(i, M); } selva.instanceMatrix.needsUpdate = true; };

@@ -1,6 +1,7 @@
 // Manglar en corte: raíces zancudas entre el aire y el agua, peces juveniles, cangrejos, una garza y olas de tormenta.
 // Los animales se ven agrandados y las distancias comprimidas; los números salen de js/modelos/manglar.js.
 import { azar, ruido, fbm, lim, mez, suave, fmt, matriz, unir, instancias, colorear, detallar, mallaSDF, smin, smax, elip, caps, tubo, texturaPunto, organico, GLSL_RUIDO } from '../motor/util.js';
+import { copaPalma, materialPalma } from '../motor/vegetacion.js';
 import { cielo, polvo } from '../motor/cielo.js';
 import { inicial, estado as estadoModelo, tormenta, altOla, crias, carbono, erosion, salud, co2Liberado, C_INTACTO, SAL_MAR } from '../modelos/manglar.js';
 
@@ -267,9 +268,9 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const bote = new THREE.Group(); bote.position.set(6.5, 0, 1.2); bote.rotation.y = 1.15; escena.add(bote);
   { const casco = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(.75, .3, .3); pon(casco, std({ color: 0xd9dde0, roughness: .4, side: THREE.DoubleSide }), 0, .22, 0, bote); pon(new THREE.TorusGeometry(1, .045, 6, 40).rotateX(Math.PI / 2).scale(.75, 1, .3), std({ color: 0xc23b2a, roughness: .4 }), 0, .22, 0, bote); for (const x of [-.25, .25]) pon(new THREE.BoxGeometry(.12, .04, .52), madera, x, .18, 0, bote); }
   {
-    const hoja = (() => { const pos = [], ix = []; for (let j = 0; j <= 16; j++) { const t = j / 16, an = .3 * Math.sin(Math.PI * Math.min(t * .95 + .05, 1)) * (j % 2 ? .55 : 1); for (const s of [-1, 0, 1]) pos.push(s * an, -t * t * 1.05 - Math.abs(s) * .07 + t * .55, t * 1.8); if (j) { const a = (j - 1) * 3; ix.push(a, a + 3, a + 1, a + 1, a + 3, a + 4, a + 1, a + 4, a + 2, a + 2, a + 4, a + 5); } } const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); h.setIndex(ix); h.computeVertexNormals(); return h; })();
-    const verde = std({ color: 0x4f8a2a, roughness: .65, side: THREE.DoubleSide }), tronco = std({ color: 0x8a7050, roughness: .95 });
-    for (const [x, z, h, i] of [[10.6, -2.6, 3.6, .7], [9.6, -5.4, 4.2, -.5], [11.2, 0, 2.7, .4], [7.5, -6.5, 3.2, .3]]) { pon(tubo([[x, .6, z], [x + i * .25, h * .6, z], [x + i, h, z]], .13, 18, 7), tronco); for (let k = 0; k < 9; k++) { const l = pon(hoja, verde, x + i, h, z); l.rotation.set(-.2 + (k % 3) * .22, k * .72 + x, 0, 'YXZ'); } }
+    const corona = copaPalma({ n: 15, largo: 2.1 });
+    const verde = materialPalma({ color: 0x4f9530 }), tronco = std({ color: 0x8a7050, roughness: .95 });
+    for (const [x, z, h, i] of [[10.6, -2.6, 3.6, .7], [9.6, -5.4, 4.2, -.5], [11.2, 0, 2.7, .4], [7.5, -6.5, 3.2, .3]]) { pon(tubo([[x, .6, z], [x + i * .25, h * .6, z], [x + i, h, z]], .13, 18, 7), tronco); pon(corona, verde, x + i, h, z).rotation.y = x; }
     const mata = new THREE.ConeGeometry(.03, .35, 3, 1, true).translate(0, .17, 0);
     const im = instancias(mata, std({ color: 0xffffff, roughness: .8, side: THREE.DoubleSide }), 500, i => { const x = mez(6.9, 11.9, R()), z = mez(Z0 + .2, ZF - .15, R()); return matriz(x, H(x, z) - .02, z, (R() - .5) * .9, R() * 6, (R() - .5) * .9, .6 + R() * .8); }, { sombra: false }); colorear(im, (i, c) => c.set([0x5d8a2c, 0x86a03a, 0x42701f][i % 3])); escena.add(im);
     // cerros lejanos

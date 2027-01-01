@@ -1,6 +1,7 @@
 // Un volcán inspirado en el Barú: lava que corre o columna de ceniza que explota, y su cámara magmática en corte.
 // Los tamaños y tiempos de la escena están comprimidos; los números salen de js/modelos/volcan.js.
 import { azar, ruido, fbm, lim, mez, suave, fmt, matriz, instancias, detallar, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { copaHojas, materialCopa } from '../motor/vegetacion.js';
 import { cielo } from '../motor/cielo.js';
 import { inicial, erupcion, erupcionar } from '../modelos/volcan.js';
 
@@ -81,8 +82,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   for (const m of [terrenoF, terrenoT]) { m.castShadow = m.receiveShadow = true; escena.add(m); }
 
   // ——— Bosque del pie de monte ———
-  const copa = new THREE.IcosahedronGeometry(1, 1); { const p = copa.attributes.position; for (let i = 0; i < p.count; i++) { const k = 1 + ruido(p.getX(i) * 3, p.getY(i) * 3, p.getZ(i) * 3) * .45; p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 1.15, p.getZ(i) * k); } copa.computeVertexNormals(); }
-  const copaM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95 });
+  const copa = copaHojas({ tarjetas: 32, alto: 1.1, tam: .74 });
+  const copaM = materialCopa({ mece: .02 });
   const bosque = signo => {
     const lista = [];
     for (let k = 0; k < 9000 && lista.length < 1000; k++) {
