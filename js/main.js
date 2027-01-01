@@ -3,13 +3,23 @@ import { Escenario } from './motor/escena.js';
 import { Audio3 } from './motor/audio.js';
 import { MATERIAS, MUNDOS } from './datos/lecciones.js';
 import { GRADOS } from './datos/curriculo.js';
-import { progreso, guardar, avisar } from './ui/comun.js';
+import { estado, progreso, guardar, avisar } from './ui/comun.js';
 import { vistaInicio, vistaPrograma } from './ui/inicio.js';
 import { vistaMundo } from './ui/mundo.js';
+import { vistaRuta } from './ui/ruta.js';
+import { vistaExamen } from './ui/examen.js';
+import { vistaDocentes } from './ui/docentes.js';
+import { vistaPerfil } from './ui/perfil.js';
+
+// páginas sin escena 3D (además de la portada y los mundos)
+const PAGINAS = {
+  programa: [vistaPrograma, 'Programa por grado'], ruta: [vistaRuta, 'Mi ruta'], examen: [vistaExamen, 'Evaluación'],
+  docentes: [vistaDocentes, 'Docentes'], perfil: [vistaPerfil, 'Perfiles']
+};
 
 const caja = document.getElementById('escena'), lienzo = caja.querySelector('canvas'), vista = document.getElementById('vista');
 const audio = new Audio3();
-audio.activo = !progreso().mudo;
+audio.activo = !estado().mudo;
 
 let esc;
 function escenario() {
@@ -28,7 +38,14 @@ const ctx = {
     const mudo = audio.activo;
     audio.silenciar(mudo);
     if (mudo) audio.callar();
-    progreso().mudo = mudo; guardar();
+    estado().mudo = mudo; guardar();
+  },
+  /** Vuelve a dibujar la página actual (p. ej. al cambiar de perfil) sin mover el desplazamiento. */
+  repintar() {
+    if (!PAGINAS[ruta]) return;
+    const y = scrollY;
+    vista.replaceChildren(PAGINAS[ruta][0](ctx));
+    window.scrollTo(0, y);
   },
   elegirNivel(n) { progreso().nivel = n; guardar(); }
 };
@@ -58,7 +75,7 @@ vigia.observe(caja);
 function navegar() {
   let r = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   const M = MUNDOS.find(m => m.id === r);
-  if (!M && r !== 'programa') r = 'inicio';
+  if (!M && !Object.hasOwn(PAGINAS, r)) r = 'inicio';
   if (r === ruta) return;
   const primera = ruta === null;
   actual?.salir?.();
@@ -68,15 +85,16 @@ function navegar() {
   caja.classList.remove('lista');
   if (esc) { esc.desmontar(); esc.bloqueado = true; }
   ruta = r;
-  document.body.className = `v-${M ? 'mundo' : r}${esc === null ? ' sin-webgl' : ''}`;
+  document.body.className = `v-${M ? 'mundo' : r}${PAGINAS[r] && !M ? ' v-pagina' : ''}${esc === null ? ' sin-webgl' : ''}`;
   window.scrollTo(0, 0);
   if (M) {
     actual = vistaMundo(ctx, M);
     vista.replaceChildren(actual.nodo);
     document.title = `${M.titulo} · Istmo`;
   } else {
-    vista.replaceChildren(r === 'programa' ? vistaPrograma(ctx) : vistaInicio(ctx));
-    document.title = r === 'programa' ? 'Programa por grado · Istmo' : 'Istmo · La ciencia se entiende cuando la tocas';
+    const pagina = PAGINAS[r];
+    vista.replaceChildren(pagina ? pagina[0](ctx) : vistaInicio(ctx));
+    document.title = pagina ? `${pagina[1]} · Istmo` : 'Istmo · La ciencia se entiende cuando la tocas';
     if (r === 'inicio') montarPortada();
   }
   if (!primera) {
@@ -96,7 +114,7 @@ document.addEventListener('visibilitychange', () => { if (!audio.c) return; if (
 
 function bucle() {
   requestAnimationFrame(bucle);
-  if (!esc?.escena || document.hidden || (ruta === 'inicio' && !heroeVisible) || ruta === 'programa') return;
+  if (!esc?.escena || document.hidden || (ruta === 'inicio' && !heroeVisible) || PAGINAS[ruta]) return;
   try { esc.cuadro(); ctx.alDibujar?.(); } catch (e) { console.error(e); esc.desmontar(); avisar('La escena 3D se detuvo. Recarga la página.', 8); }
 }
 

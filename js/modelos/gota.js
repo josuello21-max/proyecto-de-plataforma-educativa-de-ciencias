@@ -33,7 +33,7 @@ export function paso(s, p, dt) {
   const C = parte(s.vapor, 1.2, dt); s.vapor -= C; s.nube += C;
   if (!s.lloviendo && s.nube >= UMBRAL_LLUVIA) { s.lloviendo = true; s.lluvia = 0; }
   if (s.lloviendo) {
-    const L = Math.min(s.nube, (6 + s.nube * .8) * dt), enTierra = L * sobreTierra(p.viento), r = reparto(p.bosque);
+    const L = Math.min(s.nube, (14 + s.nube * .5) * dt), enTierra = L * sobreTierra(p.viento), r = reparto(p.bosque);
     s.nube -= L; s.mar += L - enTierra; s.acuifero += enTierra * r.infiltracion; s.vapor += enTierra * r.intercepcion; s.rio += enTierra * r.escorrentia; s.lluvia += enTierra;
     if (s.nube < 1) s.lloviendo = false;
   }

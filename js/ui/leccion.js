@@ -1,5 +1,5 @@
 // Panel de lección: pasos narrados, retos, ficha de un punto y prueba final.
-import { h, icono, avance, guardar, grados } from './comun.js';
+import { h, icono, avance, progreso, perfil, guardar, grados } from './comun.js';
 
 export function crearLeccion(ctx, M, api) {
   const { audio } = ctx;
@@ -60,7 +60,7 @@ export function crearLeccion(ctx, M, api) {
   function ir(k, { mover = true, voz = true, seguir = false } = {}) {
     modo = 'paso'; i = Math.max(0, Math.min(N.pasos.length - 1, k)); tocado = seguir;
     const P = paso();
-    A.paso = i; A.visto = Math.max(A.visto, i + 1); guardar();
+    A.paso = i; A.visto = Math.max(A.visto, i + 1); progreso().ultimo = { m: M.id, n: N.id }; guardar();
     if (mover) api.aplicar(P);
     const n = N.pasos.length, ultimo = i === n - 1;
     const p = parrafo(P.voz);
@@ -165,7 +165,7 @@ export function crearLeccion(ctx, M, api) {
       [aciertos != null ? h('p', { class: 'nota' }, h('strong', null, `${aciertos} de ${n}`), ' respuestas correctas') : null,
        conReto ? h('p', null, `Retos logrados: ${A.retos.length} de ${conReto}.`) : null,
        h('p', null, 'Ahora puedes mover todo a tu manera: cambia los controles y observa qué pasa.')],
-      [n ? boton('Repetir', prueba, { 'aria-label': 'Repetir la prueba' }, 'repetir') : null, boton('Mundos', () => location.hash = 'inicio', { 'aria-label': 'Ver otros mundos' }), boton('Explorar libre', explorar, { class: 'pri', 'data-k': 'sig' })]);
+      [n ? boton('Repetir', prueba, { 'aria-label': 'Repetir la prueba' }, 'repetir') : null, perfil().grado ? boton('Mi ruta', () => location.hash = 'ruta', { 'aria-label': 'Ir a mi ruta' }) : boton('Mundos', () => location.hash = 'inicio', { 'aria-label': 'Ver otros mundos' }), boton('Explorar libre', explorar, { class: 'pri', 'data-k': 'sig' })]);
   }
 
   function explorar() {

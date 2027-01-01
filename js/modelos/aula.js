@@ -111,6 +111,9 @@ export function rutaDe(MUNDOS, GRADOS, grado, datos) {
     const estado = !mundos.length ? 'sin' : mundos.some(m => m.estado === 'completado') ? 'completado' : mundos.some(m => m.estado === 'curso') ? 'curso' : 'nuevo';
     return { area: t.area, t: t.t, mundos, estado };
   });
+  // el sendero agrupa por área, en el orden en que cada una aparece en el programa
+  const areas = [...new Set(temas.map(t => t.area))];
+  temas.sort((a, b) => areas.indexOf(a.area) - areas.indexOf(b.area));
   const con = temas.filter(t => t.estado !== 'sin'), cuenta = e => con.filter(t => t.estado === e).length;
   const unicos = new Map(con.flatMap(t => t.mundos).map(x => [x.mundo.id, x]));
   let retos = 0, retosTotal = 0;

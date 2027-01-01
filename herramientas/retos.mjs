@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'cohete-premedia-0': [['lanzar'], 4], 'cohete-premedia-1': [['masa', 2], ['empuje', 60], 1], 'cohete-media-0': [['lanzar'], 18], 'cohete-media-1': [['lanzar'], 18], 'cohete-media-2': [['lanzar'], 5],
+  'sonido-primaria-0': [['golpe'], 1], 'sonido-primaria-1': [['golpe'], 1, ['largo', .5], ['golpe'], 1, ['largo', .35], ['golpe'], 1], 'sonido-primaria-2': [['vaso', true], 4], 'sonido-media-0': [['armonico', 3], 1], 'sonido-media-1': [['tension', 140], 1], 'sonido-media-2': [['vel', 30], 1],
   'crias-primaria-0': [['tiempo', .7], 2], 'crias-primaria-1': [['tiempo', 1], 2], 'crias-primaria-2': [['tiempo', .7], 2], 'crias-premedia-0': [['temp', 33], 2], 'crias-premedia-1': [['luces', true], 2], 'crias-premedia-2': [['tiempo', 1], 2, ['animal', 'rana'], ['tiempo', 1], 2],
   'materiales-primaria-1': [['material', 'arcilla'], ['fuerza', 30], ['estirar'], 5, ['soltar'], 4], 'materiales-primaria-2': [['material', 'vidrio'], 2], 'materiales-media-0': ['acero', 'madera', 'hule'].flatMap(m => [['material', m], ['estirar'], 4, ['soltar'], 2]), 'materiales-media-1': [['fuerza', 100], ['estirar'], 6],
   'hormonas-premedia-1': [['comer'], 38], 'hormonas-premedia-2': [['edad', 12], 1], 'hormonas-media-0': [['comer'], 9], 'hormonas-media-1': [['susto'], .6], 'hormonas-media-2': [['dormir', true], 10],
