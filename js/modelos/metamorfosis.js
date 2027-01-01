@@ -38,7 +38,7 @@ export const calor = T => lim(T < 22 ? 1 - (22 - T) * .07 : T > 29 ? 1 - (T - 29
 export const aguaLimpia = a => .1 + .9 * suave(.05, .7, a);
 export const SOBREVIVE_LISTO = .8, SOBREVIVE_JOVEN = .35;
 
-export const inicial = () => ({ animal: 'rana', dias: .05, T: 25, agua: .8, adelantado: false, escape: false, ataque: '', vistos: [] });
+export const inicial = () => ({ animal: 'rana', dias: .05, T: 25, agua: .8, adelantado: false, escape: false, ataque: '', mordidos: false, vistos: [] });
 export function etapa(m) {
   if (m.adelantado && m.dias < FIN_HUEVO) return { i: 1, etapa: 'renacuajo', detalle: CICLOS.rana.etapas[1][3], p: 0 };
   return etapaDe(m.animal, m.dias);
@@ -48,19 +48,23 @@ function anotar(m) { const e = etapa(m).etapa; if (!m.vistos.includes(e)) m.vist
 /** Aplica un control. Cualquier cambio borra el indicador `escape`. */
 export function ajustar(m, k, v) {
   if (k === 'reiniciar') { Object.assign(m, inicial(), { animal: m.animal, dias: 0 }); anotar(m); return true; }
-  if (k === 'animal') { if (!CICLOS[v]) return false; Object.assign(m, { animal: v, adelantado: false, ataque: '', vistos: [] }); }
-  else if (k === 'dias') { m.dias = lim(+v, 0, 1); m.adelantado = false; }
+  if (k === 'animal') { if (!CICLOS[v]) return false; Object.assign(m, { animal: v, adelantado: false, ataque: '', mordidos: false, vistos: [] }); }
+  else if (k === 'dias') {
+    const d = lim(+v, 0, 1); if (d < m.dias && d < FIN_HUEVO) { m.ataque = ''; m.mordidos = false; }   // retroceder hasta el huevo es empezar con otra puesta
+    m.dias = d; m.adelantado = false; }
   else if (k === 'T') m.T = lim(+v, T_MIN, T_MAX);
   else if (k === 'agua') m.agua = lim(+v, 0, 1);
   else return false;
   m.escape = false; anotar(m); return true;
 }
+/** Hay puesta que atacar (y, si ya la mordieron de pequeña, ahora están listos para escapar). */
+export const puedeAtacar = m => m.animal === 'rana' && etapa(m).etapa === 'huevo' && (!m.ataque || (m.ataque === 'joven' && m.dias >= LISTO - 1e-9));
 /** Una serpiente sacude la puesta. Devuelve 'escape', 'pequeños' o null si no hay huevos. */
 export function atacar(m) {
-  if (m.animal !== 'rana' || etapa(m).etapa !== 'huevo' || m.ataque) return null;
+  if (!puedeAtacar(m)) return null;
   anotar(m);
   if (m.dias >= LISTO - 1e-9) { m.ataque = 'listo'; m.adelantado = true; m.escape = true; anotar(m); return 'escape'; }
-  m.ataque = 'joven'; return 'pequeños';
+  m.ataque = 'joven'; m.mordidos = true; return 'pequeños';
 }
 export function respira(animal, e) {
   if (animal === 'mariposa') return 'tráqueas';
@@ -71,7 +75,7 @@ export function respira(animal, e) {
 export function vivos(m) {
   let v = calor(m.T);
   if (m.animal === 'rana' && etapa(m).i > 0) v *= aguaLimpia(m.agua);
-  if (m.ataque === 'listo') v *= SOBREVIVE_LISTO; else if (m.ataque === 'joven') v *= SOBREVIVE_JOVEN;
+  if (m.ataque === 'listo') v *= SOBREVIVE_LISTO; if (m.mordidos) v *= SOBREVIVE_JOVEN;
   return Math.round(v * 100) / 100;
 }
 export const completo = m => { const C = CICLOS[m.animal]; return etapa(m).i === C.etapas.length - 1 && C.etapas.every(e => m.vistos.includes(e[1])) && vivos(m) > 0; };

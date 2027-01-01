@@ -106,9 +106,12 @@ function cobre(celdas = 2, a = 1.5) {
 export function red(s) {
   const r = { sal, diamante, grafito, hielo, cobre }[s]();
   const y0 = Math.min(...r.atomos.map(a => a.p[1]));
-  const clave = a => Math.hypot(a.p[0], (a.p[1] - y0) * 1.25, a.p[2]) + (a.mol ?? 0) * 1e-6;
+  // la sal crece por capas cúbicas desde una esquina: sus primeros 27 iones son la celda 3×3×3 de los libros
+  const x0 = Math.min(...r.atomos.map(a => a.p[0])), z0 = Math.min(...r.atomos.map(a => a.p[2]));
+  const clave = s === 'sal' ? a => { const i = [a.p[0] - x0, a.p[1] - y0, a.p[2] - z0].map(v => Math.round(v / r.paso)); return Math.max(...i) * 100 + i[0] + i[1] + i[2]; }
+    : a => Math.hypot(a.p[0], (a.p[1] - y0) * 1.25, a.p[2]);
   const guia = new Map(); for (const a of r.atomos) if (a.el === 'O') guia.set(a.mol, clave(a));
   const ord = r.atomos.map((a, i) => ({ a, i, k: a.mol !== undefined ? guia.get(a.mol) + a.mol * 1e-5 : clave(a) })).sort((p, q) => p.k - q.k || p.i - q.i);
   const nuevo = []; ord.forEach((o, n) => nuevo[o.i] = n);
-  return { ...r, atomos: ord.map(o => o.a), enlaces: r.enlaces.map(([i, j, t]) => [nuevo[i], nuevo[j], t]) };
+  return { ...r, inicial: s === 'sal' ? 27 : r.atomos.length, atomos: ord.map(o => o.a), enlaces: r.enlaces.map(([i, j, t]) => [nuevo[i], nuevo[j], t]) };
 }

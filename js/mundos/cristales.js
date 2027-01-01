@@ -93,7 +93,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const cent = new Map(); for (const a of cr.atomos) if (a.el === 'O') cent.set(a.mol, a.p);
     uni = cr.atomos.map((a, i) => { const k = a.mol ?? i, r = azar(k * 7 + 3), c = cent.get(a.mol) ?? a.p, dir = V(r() - .5, r() - .5, r() - .5).normalize(); return { c: V(...c), rel: V(...a.p).sub(V(...c)), d: V(r() - .5, r() - .5, r() - .5), f: [r() * 6.28, r() * 6.28, r() * 6.28], w: .6 + r() * .9, eje: V(r() - .5, r() - .5, r() - .5).normalize(), dir, rg: r(), f1: r() * 6.28 }; });
     atM.count = N; cr.atomos.forEach((a, i) => atM.setColorAt(i, color.set(ATOMOS[a.el][1]))); atM.instanceColor.needsUpdate = true;
-    gf = N; creciendo = false; crecido = false; cr.enl0 = cr.enlaces;
+    gf = cr.inicial; creciendo = false; crecido = false; cr.enl0 = cr.enlaces;
     pintarPlaca();
   }
   function pintarPlaca() {
@@ -227,11 +227,11 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
 
   function crecer() {
     if (fisico() !== 'sólido') { audio.efecto('error'); avisar(val.sustancia === 'grafito' || val.sustancia === 'diamante' ? 'Tan caliente no crece: baja la temperatura.' : `Los cristales solo crecen al enfriar: baja de ${SUSTANCIAS[val.sustancia].fusion} K.`, 5); return; }
-    borraGolpe(); gf = 0; tCrece = 0; creciendo = true; crecido = false; audio.efecto('clic');
+    borraGolpe(); if (gf >= N) gf = 0; tCrece = DUR * (gf / N) ** (1 / 1.5); creciendo = true; crecido = false; audio.efecto('clic');
     unaVez('crece', 'Cada átomo se coloca en su sitio: la red se repite igual en todas direcciones. En la naturaleza esto tarda de segundos a miles de años.', 8);
   }
   function martillar() {
-    golpes++; tGolpe = 0; creciendo = false; gf = N;
+    golpes++; tGolpe = 0; if (creciendo) { creciendo = false; gf = N; }
     const g = golpear(val.sustancia, val.T); golpe = g.efecto; rompio = g.rompio; deformado = g.efecto === 'deforma'; cr.enlaces = cr.enl0; audio.efecto('toque');
   }
   function textoGolpe() {
@@ -247,6 +247,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const kG = golpe && golpe !== 'nada' ? suave(.38, 1.5, tGolpe) : 0, corre = golpe === 'fractura' && s === 'sal' ? suave(.38, .85, tGolpe) : 0, abre = golpe === 'fractura' ? suave(s === 'sal' ? 1.3 : .42, s === 'sal' ? 2.3 : 1.2, tGolpe) : 0;
     const lleva = val.corriente && conduce(s, val.T); deriva += lleva ? dt : 0;
     const nVis = gf;
+    // la semilla de sal ocupa una esquina del cristal final: se centra mientras es pequeña
+    const corr = cr.inicial < N ? .5 * d * (1 - lim((gf - cr.inicial) / (N - cr.inicial), 0, 1)) : 0;
     for (let i = 0; i < N; i++) {
       const u = uni[i], a = cr.atomos[i], p = pos[i];
       // líquido: cada unidad pierde su sitio, se desliza y el conjunto se asienta
@@ -275,12 +277,12 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       p.add(off);
       // crecimiento: llega volando desde fuera
       let k = creciendo ? lim((nVis - i) / Math.max(1, N / 40), 0, 1) : 1; if (i >= nVis) k = 0;
-      if (k < 1) { tmp.copy(u.c).normalize(); if (!u.c.lengthSq()) tmp.set(0, 1, 0); tmp.multiplyScalar(2.4 / esc3).add(p); tmp.y += 1 / esc3; p.lerpVectors(tmp, p, 1 - (1 - k) ** 3); }
-      p.multiplyScalar(esc3);
-      const r = i < nVis ? ATOMOS[a.el][0] * esc3 * (s === 'sal' ? d / .74 : s === 'hielo' ? 1.05 : s === 'cobre' ? 1.02 : .95) * mez(1.5, 1, k) : 0;
+      if (k < 1) { tmp.copy(u.c).normalize(); if (!u.c.lengthSq()) tmp.set(0, 1, 0); tmp.multiplyScalar(1.3 / esc3); tmp.z = -Math.abs(tmp.z) * .5; tmp.add(p); tmp.y += .5 / esc3; p.lerpVectors(tmp, p, 1 - (1 - k) ** 3); }
+      p.addScalar(corr).multiplyScalar(esc3);
+      const r = i < nVis ? ATOMOS[a.el][0] * esc3 * (s === 'sal' ? d / .74 : s === 'hielo' ? 1.05 : s === 'cobre' ? 1.02 : .95) * mez(.55, 1, k) : 0;
       m4.makeScale(r, r, r).setPosition(p); atM.setMatrixAt(i, m4);
       color.set(ATOMOS[a.el][1]);
-      if (k > 0 && k < 1) color.lerp(tmp2c.setRGB(1.2, 1.3, 1.5), (1 - k) * .6);
+      if (k > 0 && k < 1) color.lerp(tmp2c.setRGB(.5, .8, 1.4), (1 - k) * .45);
       if (repel[i] > .01) color.lerp(tmp2c.setRGB(3.5, .4, .1), repel[i] * (.6 + .4 * Math.sin(t * 20)));
       const inc = suave(900, 3600, val.T); if (inc > 0) color.lerp(tmp2c.setRGB(2.2, .65, .12), inc * (a.el === 'C' ? .14 : .4));
       atM.setColorAt(i, color);
@@ -300,7 +302,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     enM.count = n; enM.instanceMatrix.needsUpdate = true; if (enM.instanceColor) enM.instanceColor.needsUpdate = true; enM.boundingSphere = null;
     electrones(t, nVis, lleva);
     placas.forEach(g => g.visible = val.corriente);
-    let k = 0; if (creciendo) for (let i = Math.floor(gf) - 1; i >= 0 && k < 4; i--, k++) { const sp = destellos[k]; sp.position.copy(pos[i]); sp.scale.setScalar(.6 - k * .1); sp.material.opacity = .45 - k * .1; }
+    let k = 0; if (creciendo) for (let i = Math.floor(gf) - 1; i >= 0 && k < 4; i--, k++) { const sp = destellos[k]; sp.position.copy(pos[i]); sp.scale.setScalar(.45 - k * .07); sp.material.opacity = .28 - k * .06; }
     for (; k < destellos.length; k++) destellos[k].material.opacity = 0;
   }
   const tmp2c = new THREE.Color(), colH = new THREE.Color(0x9fdcff).multiplyScalar(1.5), colE = { ionico: new THREE.Color(0x8fa3c0), covalente: new THREE.Color(0x98a4b8), metalico: new THREE.Color(0xb07850), oh: new THREE.Color(0xe8eef5) };
@@ -353,7 +355,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       { id: 'crecer', t: 'b', n: 'Hacer crecer', pri: 1 }, { id: 'golpe', t: 'b', n: 'Dar un golpe' }, { id: 'reiniciar', t: 'b', n: 'Reiniciar', chico: 1 },
       { id: 'T', t: 'r', n: 'Temperatura', min: 0, max: 4000, paso: 1, u: 'K', d: 0 }, { id: 'corriente', t: 's', n: 'Conectar la corriente' }],
     poner(k, v) {
-      if (k === 'sustancia') { if (!SUSTANCIAS[v] || v === val.sustancia) return; val.sustancia = v; val.T = SUSTANCIAS[v].T; borraGolpe(); mL = mG = 0; deriva = 0; armarRed(); vestir(); audio.efecto('toque'); return true; }
+      if (k === 'sustancia') { if (!SUSTANCIAS[v] || v === val.sustancia) return; val.sustancia = v; val.T = SUSTANCIAS[v].T; borraGolpe(); golpes = 0; mL = mG = 0; deriva = 0; armarRed(); vestir(); audio.efecto('toque'); return true; }
       if (k === 'crecer') { crecer(); return true; }
       if (k === 'golpe') { martillar(); return true; }
       if (k === 'reiniciar') { Object.assign(val, { sustancia: 'sal', T: 298, corriente: false }); borraGolpe(); golpes = 0; mL = mG = 0; deriva = 0; armarRed(); vestir(); audio.efecto('clic'); return true; }

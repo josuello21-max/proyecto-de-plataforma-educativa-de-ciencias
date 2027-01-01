@@ -2,7 +2,7 @@
 // El cuerpo de la rana se transforma de verdad: la misma malla pasa de renacuajo a rana mientras crecen las patas y se acorta la cola.
 import { azar, ruido, fbm, lim, mez, suave, fmt, matriz, unir, mallaSDF, smin, elip, caps, instancias, colorear, detallar, lienzo, organico } from '../motor/util.js';
 import { fondo, polvo } from '../motor/cielo.js';
-import { CICLOS, T_MIN, T_MAX, FIN_HUEVO, inicial, ajustar, atacar, estado as estadoModelo, etapa as etapaModelo, ritmo, vivos } from '../modelos/metamorfosis.js';
+import { CICLOS, T_MIN, T_MAX, FIN_HUEVO, inicial, ajustar, atacar, puedeAtacar, estado as estadoModelo, etapa as etapaModelo, ritmo, vivos } from '../modelos/metamorfosis.js';
 
 export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const L = new THREE.DirectionalLight(0xfff2da, 2.4), H = new THREE.HemisphereLight(0xd4efff, 0x2a4018, .85);
@@ -46,7 +46,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     get controles() {
       const rana = m.animal === 'rana';
       return [{ id: 'animal', t: 'o', n: 'Animal', op: [['rana', 'Rana'], ['mariposa', 'Mariposa']] }, { id: 'dias', t: 'r', n: 'Avance del ciclo de vida', min: 0, max: 1, paso: .01, pct: 1 },
-        ...(rana && etapaModelo(m).etapa === 'huevo' && !m.ataque ? [{ id: 'serpiente', t: 'b', n: 'Llega una serpiente', pri: 1 }] : []),
+        ...(puedeAtacar(m) ? [{ id: 'serpiente', t: 'b', n: 'Llega una serpiente', pri: 1 }] : []),
         { id: 'T', t: 'r', n: 'Temperatura', min: T_MIN, max: T_MAX, paso: 1, u: '°C', d: 0 },
         ...(rana ? [{ id: 'agua', t: 'r', n: 'Limpieza del agua', min: 0, max: 1, paso: .05, pct: 1 }] : []),
         { id: 'reiniciar', t: 'b', n: 'Reiniciar', chico: 1 }];
@@ -54,7 +54,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     poner(k, v) {
       const antes = etapaModelo(m).etapa;
       if (k === 'serpiente') {
-        const r = atacar(m); if (!r) { avisar(m.animal !== 'rana' ? 'La serpiente solo sacude la puesta de la rana.' : m.ataque ? 'La serpiente ya pasó. Reinicia para repetirlo.' : 'Ya no hay huevos en la hoja.', 3); audio.efecto('error'); return; }
+        const r = atacar(m); if (!r) { avisar(m.animal !== 'rana' ? 'La serpiente solo sacude la puesta de la rana.' : m.ataque ? 'La serpiente ya pasó. Retrocede el ciclo o reinicia para repetirlo.' : 'Ya no hay huevos en la hoja.', 3); audio.efecto('error'); return; }
         aplicar(); actual().ataque(r); previa = etapaModelo(m).etapa; audio.efecto(r === 'escape' ? 'burbuja' : 'error'); setTimeout(() => audio.efecto('burbuja'), 1300);
         avisar(r === 'escape' ? '¡La serpiente! Los embriones casi listos rompen el huevo antes y caen a la charca.' : 'Los embriones son muy pequeños: todavía no pueden escapar y la serpiente se come muchos.', 5);
         Object.assign(camaras.inicio, actual().camaraAtaque); esc.ir(camaras.inicio); return true;
@@ -86,7 +86,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       if (c === 'inicio') return;
       const ok = { huevo: [0], cria: [1, 2], cambio: [2], adulto: m.animal === 'rana' ? [3, 4] : [3] }[c]; if (!ok || ok.includes(etapaModelo(m).i)) return;
       const E = CICLOS[m.animal].etapas, i = c === 'adulto' ? E.length - 1 : ok[0], fin = E[i + 1]?.[0] ?? 1;
-      const antes = etapaModelo(m).etapa; ajustar(m, 'dias', c === 'huevo' ? mez(E[i][0], fin, .7) : c === 'adulto' ? .95 : mez(E[i][0], fin, .55)); m.ataque = ''; actual().reiniciar?.(); aplicar(); previa = etapaModelo(m).etapa; if (previa !== antes) refrescar();
+      const antes = etapaModelo(m).etapa; ajustar(m, 'dias', c === 'huevo' ? mez(E[i][0], fin, .7) : c === 'adulto' ? .95 : mez(E[i][0], fin, .55)); actual().reiniciar?.(); aplicar(); previa = etapaModelo(m).etapa; if (previa !== antes) refrescar();
     },
     tocar(ray) { const id = actual().tocar(ray); if (id) audio.efecto('toque'); return id; },
     sobre: ray => !!actual().tocar(ray),
@@ -155,7 +155,7 @@ function dioramaRana(THREE) {
     float rs=length(p-sp.xy),a=sp.z;if(a<4.)g+=(p-sp.xy)/max(rs,.01)*cos(rs*18.-a*11.)*.22*exp(-abs(rs-a*.55)*5.)*exp(-a);normal=normalize(normal+(viewMatrix*vec4(g.x,0.,g.y,0.)).xyz);}`); };
   const agua = new THREE.Mesh(new THREE.PlaneGeometry(34, 24).rotateX(-Math.PI / 2), aguaM); agua.renderOrder = 3; grupo.add(agua);
   const mapaNen = lienzo(512, 512, (g, w) => { const c = w / 2, gr = g.createRadialGradient(c, c, 10, c, c, c); gr.addColorStop(0, '#79b83a'); gr.addColorStop(.85, '#347428'); gr.addColorStop(1, '#6a6a28'); g.fillStyle = gr; g.fillRect(0, 0, w, w); const Q = azar(3); for (let i = 0; i < 900; i++) { g.fillStyle = Q() > .5 ? `rgba(200,255,120,${Q() * .1})` : `rgba(20,40,0,${Q() * .2})`; g.beginPath(); g.arc(Q() * w, Q() * w, 2 + Q() * Q() * 14, 0, 7); g.fill(); } g.strokeStyle = 'rgba(200,235,140,.4)'; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.28; g.lineWidth = 3; g.beginPath(); g.moveTo(c, c); g.quadraticCurveTo(c + Math.cos(a + .1) * c * .6, c + Math.sin(a + .1) * c * .6, c + Math.cos(a) * c, c + Math.sin(a) * c); g.stroke(); } });
-  const nenM = new THREE.MeshPhysicalMaterial({ map: mapaNen, color: 0xb8c8a8, roughness: .55, clearcoat: .25, side: THREE.DoubleSide });
+  const nenM = new THREE.MeshPhysicalMaterial({ map: mapaNen, color: 0xb8c8a8, roughness: .75, clearcoat: .08, side: THREE.DoubleSide });
   for (const [x, z, r, a] of [[-2.7, 1.1, .8, 1], [2.4, .3, .7, 3.6], [3.3, 1.9, .5, 5], [-1.9, -2, .7, 2], [1.4, -2.5, .95, .4], [-4.2, -.8, .6, 4]]) { const n = malla(new THREE.CircleGeometry(r, 48, .22, 6.283 - .44).rotateX(-Math.PI / 2), nenM, grupo); n.position.set(x, .012, z); n.rotation.y = a; }
   const balsa = malla(new THREE.CircleGeometry(.82, 64, .2, 5.9).rotateX(-Math.PI / 2), nenM, grupo); balsa.position.set(.15, .015, 1.05); balsa.rotation.y = 2.4;
   const petalo = F.superficie(10, 8, (u, v) => { const a = u * 2 - 1, w = .13 * Math.sin(Math.PI * (.06 + v * .92)); return [a * w, v * v * .3 + a * a * .04, v * .45]; });
@@ -201,7 +201,7 @@ function dioramaRana(THREE) {
     return d;
   };
   const fRena = (x, y, z) => smin(elip(x, y, z, .09, .01, 0, .29, .2, .215), elip(x, y, z, -.22, 0, 0, .2, .085, .07), .1);
-  const NU = 128, NV = 90, dirs = [], centro = V(0, .01, 0);
+  const NU = 112, NV = 80, dirs = [], centro = V(0, .01, 0);
   const radio = (f, d) => { let a = 0, b = .9; for (let i = 0; i < 22; i++) { const q = (a + b) / 2; f(centro.x + d.x * q, centro.y + d.y * q, centro.z + d.z * q) < 0 ? a = q : b = q; } return a; };
   const rR = [], rT = [], cR = [], cT = [];
   const verde = C(0x2faf22), lima = C(0x8ee03a), crema = C(0xf6eecb), azul = C(0x1846d8), amar = C(0xffe23a), oliva = C(0x4e4a22), panza = C(0xd8cc98), oro = C(0xd8a83a);
@@ -301,6 +301,7 @@ function dioramaRana(THREE) {
     g.userData = { cuerpo, E, patas, narices, colaG, mus, ale, largo: .6 };
     return g;
   };
+  const ojoChico = new THREE.SphereGeometry(1, 10, 8);
   /** Coloca ojos, patas y cola según los parámetros del desarrollo. */
   const vestir = (g, { s, k, tras, del, largo }) => {
     const u = g.userData, q = V();
@@ -318,8 +319,9 @@ function dioramaRana(THREE) {
     u.colaG.scale.setScalar(mez(1, .8, s));
   };
   const heroe = animal(cuerpoG); grupo.add(heroe);
-  const geoChico = cuerpoG.clone(); formar(geoChico, 0, 0);
-  const chicos = Array.from({ length: 12 }, (_, i) => { const g = animal(geoChico); vestir(g, { s: 0, k: 0, tras: 0, del: 0, largo: .62 }); g.traverse(x => x.castShadow = false); grupo.add(g); g.userData.o = [(R() - .5) * 2.8 + .2, -.34 - R() * .45, .7 + (R() - .5) * 2, .25 + R() * .5, (R() - .5) * 1.6 || 1, R() * 7, .2 + R() * .13]; return g; });
+  // los compañeros usan una versión ligera del mismo cuerpo de renacuajo (uno de cada cuatro vértices)
+  const geoChico = (() => { const pos = [], col = [], I = [], n = 28, q = 20; for (let j = 0; j <= q; j++) for (let i = 0; i <= n; i++) { const k = j * NV / q * (NU + 1) + i * NU / n, d = dirs[k], r = rT[k]; pos.push(d.x * r, d.y * r + .01, d.z * r); col.push(cT[k].r, cT[k].g, cT[k].b); } for (let j = 0; j < q; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; I.push(a, c, b, b, c, d); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(I); g.computeVertexNormals(); return g; })();
+  const chicos = Array.from({ length: 12 }, (_, i) => { const g = animal(geoChico); vestir(g, { s: 0, k: 0, tras: 0, del: 0, largo: .62 }); g.traverse(x => { x.castShadow = false; if (x.geometry?.parameters?.radius === 1) x.geometry = ojoChico; }); for (const { t, d } of g.userData.patas) { g.remove(t, d); } g.userData.patas = []; g.userData.narices.forEach(x => x.visible = false); for (const { o, aro } of g.userData.E) o.remove(aro); moldearCola(g.userData.mus, g.userData.ale, .62, i * .4, i, .14); grupo.add(g); g.userData.o = [(R() - .5) * 2.8 + .2, -.34 - R() * .45, .7 + (R() - .5) * 2, .25 + R() * .5, (R() - .5) * 1.6 || 1, R() * 7, .2 + R() * .13]; return g; });
 
   // Los que saltan de la hoja cuando llega la serpiente
   const miniG = unir([{ geo: new THREE.SphereGeometry(.05, 16, 12).scale(1.35, .9, 1), color: 0x8a9a3a }, { geo: F.cola([[-.05, 0, 0], [-.13, 0, .025], [-.2, 0, -.01]], v => .022 * (1 - v) + .002, 12, 8), color: 0xb9c060 }, { geo: new THREE.SphereGeometry(.018, 8, 6), m: matriz(.04, .025, .038), color: 0x1a1004 }, { geo: new THREE.SphereGeometry(.018, 8, 6), m: matriz(.04, .025, -.038), color: 0x1a1004 }]);
@@ -355,10 +357,11 @@ function dioramaRana(THREE) {
   function pintarPuesta(t) {
     const p = e.i === 0 ? e.p : 1, atq = m.ataque, reloj = atk ? atk.t : 99, visibles = e.i === 0 || atq !== '';
     puesta.visible = visibles && (e.i === 0 || (m.adelantado && reloj < 30));
-    const fuera = new Set(); const nFuera = atq === 'listo' ? Math.round(N * .8) : atq === 'joven' ? Math.round(N * .65) : 0;
-    orden.slice(0, atq === 'listo' ? N : nFuera).forEach((i, j) => { if (reloj > 1.35 + j * .04) fuera.add(i); });
+    // los primeros de `orden` son los que se comió si los atacó de pequeños; de los demás, 8 de cada 10 escapan si ya estaban listos
+    const fuera = new Set(), nComidos = m.mordidos ? Math.round(N * .65) : 0, nFuera = nComidos + (atq === 'listo' ? Math.round((N - nComidos) * .8) : 0);
+    orden.slice(0, atq === 'listo' ? N : nComidos).forEach((i, j) => { if ((atq === 'listo' && j < nComidos) || reloj > 1.35 + (j - (atq === 'listo' ? nComidos : 0)) * .04) fuera.add(i); });
     for (let i = 0; i < N; i++) {
-      const q = pos[i], roto = fuera.has(i) && atq !== '', comido = roto && atq === 'joven', giro = i * 2.4 + Math.sin(i) * 2;
+      const q = pos[i], roto = fuera.has(i) && atq !== '', comido = roto && (atq === 'joven' || orden.indexOf(i) < nComidos || orden.indexOf(i) >= nFuera), giro = i * 2.4 + Math.sin(i) * 2;
       const tiembla = (atk && reloj > .9 && reloj < 3 ? .012 : (p > .6 && Math.sin(t * 3 + i * 5) > .9 ? .004 : 0));
       const dx = Math.sin(t * 45 + i) * tiembla, vacio = .01;
       geles.setMatrixAt(i, matriz(q.x + dx, q.y - (roto ? .045 : 0), q.z, 0, 0, 0, comido ? vacio : 1, roto ? (comido ? vacio : .45) : 1, comido ? vacio : 1));
@@ -368,8 +371,8 @@ function dioramaRana(THREE) {
       embriones.setMatrixAt(i, matriz(q.x + dx, q.y, q.z, 0, giro + (p > .6 ? Math.sin(t * .8 + i) * .25 : 0), 0, !roto && !temprano ? k : vacio));
       // el renacuajo que cae
       const j = orden.indexOf(i);
-      if (atq === 'listo' && roto && j < nFuera && m.adelantado) {
-        const a = reloj - (1.35 + j * .04), caida = .62, h = q.y, fx = q.x + (ruido(i * 3.1) * .9), fz = q.z + .35 + Math.abs(ruido(i * 5.7)) * .9;
+      if (atq === 'listo' && roto && !comido && m.adelantado) {
+        const a = reloj - (1.35 + (j - nComidos) * .04), caida = .62, h = q.y, fx = q.x + (ruido(i * 3.1) * .9), fz = q.z + .35 + Math.abs(ruido(i * 5.7)) * .9;
         if (a < caida) { const u = a / caida; saltan.setMatrixAt(i, matriz(mez(q.x, fx, u), h * (1 - u * u) + .35 * Math.sin(Math.PI * u) * (1 - u), mez(q.z, fz, u), 0, giro + u * 5, -u * 2.2, 1.15)); }
         else { const b = Math.min(a - caida, 60), r = .16 + .18 * Math.abs(ruido(i)), w = 1.3 + (i % 5) * .22, ang = giro + t * w; saltan.setMatrixAt(i, matriz(fx + Math.cos(ang) * r - Math.cos(giro) * r, -.1 - .22 * Math.abs(ruido(i * 1.7)) * Math.min(1, b), fz + Math.sin(ang) * r - Math.sin(giro) * r, 0, -ang - Math.PI / 2 + Math.sin(t * 14 + i) * .3, 0, 1.15)); }
       } else saltan.setMatrixAt(i, matriz(0, -99, 0));
@@ -399,7 +402,7 @@ function dioramaRana(THREE) {
     grupo,
     camaraAtaque: { pos: [1.1, HY + 1.15, 3.9], mira: [.35, HY - .35, .35], fov: 42 },
     ataque() { atk = { t: 0 }; firma = ''; },
-    reiniciar() { atk = null; ponerSerp(0); },
+    reiniciar() { atk = null; ponerSerp(0); hojaP.rotation.x = .14; uA.sp.value.z = 99; },
     camaras(e) {
       const H = { pos: [-.15, HY + 1.35, 2.35], mira: [-.17, HY + .04, .2], fov: 36 };
       const cria = { pos: [.75, 1.75, 2.9], mira: [.08, -.06, 1.03], fov: 32 }, cambio = { pos: [1, 1.55, 3], mira: [-.02, .08, 1.03], fov: 32 };
@@ -407,7 +410,14 @@ function dioramaRana(THREE) {
       const inicio = [{ pos: [.1, HY + 1.6, 3.7], mira: [-.1, HY - .15, .2], fov: 40 }, cria, cambio, ranita, adulto][e.i];
       return { inicio, huevo: H, cria, cambio, adulto: e.i === 3 ? ranita : adulto };
     },
-    punto: id => ({ huevo: [pos[0].x - .15, pos[0].y + .2, .3], cria: [heroe.position.x - .25, heroe.position.y + .24, heroe.position.z], cambio: [heroe.position.x + .25, heroe.position.y + .3, heroe.position.z], adulto: [heroe.position.x + .1, heroe.position.y + .42, heroe.position.z] }[id]),
+    // el rótulo de una etapa que aún no existe espera en su lugar: al tocarlo, el tiempo salta hasta ella
+    punto(id) {
+      const h = heroe.position, sobre = (dx, dy) => [h.x + dx, h.y + dy, h.z];
+      if (id === 'huevo') return [pos[0].x - .15, pos[0].y + .2, .3];
+      if (id === 'cria') return e.i === 1 ? sobre(-.25, .26) : [-.75, .08, 1.35];
+      if (id === 'cambio') return e.i === 2 ? sobre(.25, .32) : [.95, .08, 1.35];
+      return e.i >= 3 ? sobre(.05, .42 * tam) : [-1.35, HY + .2, .05];
+    },
     actualizar(estadoM, et) {
       m = estadoM; e = et; const p = ESC_P(); tam = p.tam; P = p;
       const clave = `${p.s.toFixed(3)}|${p.k.toFixed(3)}`;
@@ -420,7 +430,7 @@ function dioramaRana(THREE) {
       aguaM.color.set(0x155850).lerp(C(0x6a5a1c), 1 - suave(.05, .75, m.agua)); aguaM.opacity = mez(.62, .3, suave(.05, .75, m.agua));
       pintarPuesta(0); colocar(0);
     },
-    tocar: ray => F.tocarLista(ray, [...toques, ...(e.i >= 4 ? [['adulto', heroe]] : e.i >= 2 ? [['cambio', heroe]] : [])].sort(() => 0).filter(([id]) => !(id === 'cria' && e.i >= 2))),
+    tocar: ray => F.tocarLista(ray, e.i >= 2 ? [['huevo', puesta], [e.i === 2 ? 'cambio' : 'adulto', heroe]] : toques),
     tick(dt, t) {
       uA.t.value = t; luciernagas.userData.u.t.value = t * .7;
       if (atk) {
@@ -576,7 +586,7 @@ function dioramaMariposa(THREE) {
       const inicio = [{ pos: [.55, 1.35, 2.5], mira: [0, posHuevo[1] + .05, .25], fov: 38 }, cria, cambio, e.p < .45 ? salir : adulto][e.i];
       return { inicio, huevo: huevoC, cria, cambio: e.i === 3 ? salir : cambio, adulto: e.p < .45 ? salir : adulto };
     },
-    punto: id => id === 'huevo' ? [0, posHuevo[1] + .24, .28] : id === 'cria' ? [segs[11].position.x, segs[11].position.y + .34, segs[11].position.z] : id === 'cambio' ? [-.05, 1.62, .35] : [adulta.position.x, adulta.position.y + .5, adulta.position.z],
+    punto: id => id === 'huevo' ? [0, posHuevo[1] + .3, .28] : id === 'cria' ? (e.i === 1 ? [segs[11].position.x, segs[11].position.y + .34, segs[11].position.z] : [1.3, sobre(1.3, .2) + .15, .2]) : id === 'cambio' ? [-.05, 1.62, .35] : e.i === 3 ? [adulta.position.x, adulta.position.y + .55, adulta.position.z] : [1.25, 1.75, .3],
     actualizar(_, et) {
       e = et; const a = e.p;
       huevo.visible = e.i === 0; yema.scale.setScalar(a < .65 ? .7 + a * .6 : 1.1 - (a - .65) * 2.4); yema.material.color.setHSL(.23 - a * .16, .6, .46 - a * .2); orugita.visible = a > .55; orugita.scale.setScalar(.7 + suave(.55, 1, a) * .8);

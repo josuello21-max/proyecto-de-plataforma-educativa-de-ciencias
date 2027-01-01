@@ -235,7 +235,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
       v.x += Math.sin(t * 7 + i * 2.1) * agita; v.y += Math.sin(t * 8.3 + i * 1.3) * agita + Math.sin(t * .9 + (i < 5 ? 0 : 2)) * .035 * quieto * (1 - tenso); v.z += Math.cos(t * 6.4 + i) * agita;
       v.multiplyScalar(escala);
       const r = EL[a.el][0] * escala; m4.makeScale(r, r, r).setPosition(v); atM.setMatrixAt(i, m4);
-      color.set(EL[a.el][1]); if (tenso > 0) color.lerp(caliente, tenso * .1); atM.setColorAt(i, color);
+      color.set(EL[a.el][1]); if (tenso > 0) color.lerp(caliente, tenso * .035); atM.setColorAt(i, color);
     });
     atM.instanceMatrix.needsUpdate = atM.instanceColor.needsUpdate = true; atM.boundingSphere = null;
     let n = 0;

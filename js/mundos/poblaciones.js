@@ -81,10 +81,10 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const pelo = extra => detallar(std(0xffffff, { vertexColors: true, roughness: .78 }), { escala: 14, estirar: [1.4, 1.4, .5], relieve: .006, extra: 'diffuseColor.rgb*=.82+.36*fbm(vObj*vec3(40.,40.,14.));' + (extra ?? '') });
   const piel = pelo();
   // segmento de pata: cuelga de su articulación hacia -y
-  const segmento = (largo, r0, r1, ancho, color, punta = null, lados = 7) => {
+  const segmento = (largo, r0, r1, ancho, color, punta = null, lados = 7, redondo = false) => {
     const P = [], K = [], I = [], anillos = 6, c = C(0);
-    for (let i = 0; i <= anillos; i++) { const u = i / anillos, r = mez(r0, r1, Math.pow(u, .8)) * (i === 0 || i === anillos ? .75 : 1) + (punta && i === anillos ? r1 * .7 : 0), y = .02 - u * (largo + .02); c.set(punta && i >= anillos - 0 ? punta : color); for (let k = 0; k < lados; k++) { const a = k / lados * Math.PI * 2; P.push(Math.cos(a) * r, y, Math.sin(a) * r * ancho); K.push(c.r, c.g, c.b); } if (i) for (let k = 0; k < lados; k++) { const a = (i - 1) * lados + k, b = (i - 1) * lados + (k + 1) % lados; I.push(a, b, a + lados, b, b + lados, a + lados); } }
-    for (const [fila, y, inv] of [[0, .02, false], [anillos, -largo - .004, true]]) { const o = P.length / 3; c.set(fila && punta ? punta : color); P.push(0, y, 0); K.push(c.r, c.g, c.b); for (let k = 0; k < lados; k++) { const a = fila * lados + k, b = fila * lados + (k + 1) % lados; inv ? I.push(o, a, b) : I.push(o, b, a); } }
+    for (let i = 0; i <= anillos; i++) { const u = i / anillos, r = mez(r0, r1, Math.pow(u, .8)) * (!redondo && (i === 0 || i === anillos) ? .75 : 1) + (punta && i === anillos ? r1 * .7 : 0), y = redondo ? -u * largo : .02 - u * (largo + .02); c.set(punta && i >= anillos - 0 ? punta : color); for (let k = 0; k < lados; k++) { const a = k / lados * Math.PI * 2; P.push(Math.cos(a) * r, y, Math.sin(a) * r * ancho); K.push(c.r, c.g, c.b); } if (i) for (let k = 0; k < lados; k++) { const a = (i - 1) * lados + k, b = (i - 1) * lados + (k + 1) % lados; I.push(a, b, a + lados, b, b + lados, a + lados); } }
+    for (const [fila, y, inv] of [[0, redondo ? r0 * .85 : .02, false], [anillos, redondo ? -largo - r1 * .85 : -largo - .004, true]]) { const o = P.length / 3; c.set(fila && punta ? punta : color); P.push(0, y, 0); K.push(c.r, c.g, c.b); for (let k = 0; k < lados; k++) { const a = fila * lados + k, b = fila * lados + (k + 1) % lados; inv ? I.push(o, a, b) : I.push(o, b, a); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); g.computeVertexNormals(); return g;
   };
 
@@ -137,8 +137,8 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
   const PUM = {
     torso: pTorso, cabeza: pCabeza, echado: pEchado, extra: null, paso: .72, duty: .68, escala: 1.02,
     cuello: [0, .68, .5], cola: [[0, .62, -.53]], colas: [colaSeg(.05, .043, .3), colaSeg(.045, .04, .28), colaSeg(.042, .04, .27, true)],
-    del: { p: [.105, .53, .3], a: .27, b: .3, z: .07, codo: -1, g: [segmento(.27, .076, .042, 1.35, 0xb48a56), segmento(.3, .046, .033, 1.1, 0xb48a56)] },
-    tra: { p: [.11, .58, -.34], a: .29, b: .28, m: .18, z: -.04, g: [segmento(.29, .108, .052, 1.5, 0xb48a56), segmento(.28, .056, .032, 1.25, 0xb08450), segmento(.18, .033, .03, 1.1, 0xb48a56)] },
+    del: { p: [.082, .54, .3], a: .27, b: .3, z: .07, codo: -1, g: [segmento(.27, .072, .046, 1.3, 0xbd9260, null, 10, true), segmento(.3, .047, .034, 1.1, 0xbd9260, null, 10, true)] },
+    tra: { p: [.085, .58, -.34], a: .29, b: .28, m: .18, z: -.04, g: [segmento(.29, .094, .054, 1.45, 0xbd9260, null, 10, true), segmento(.28, .054, .034, 1.2, 0xba8e5c, null, 10, true), segmento(.18, .034, .031, 1.1, 0xbd9260, null, 10, true)] },
     pie: (() => { const g = mallaSDF((x, y, z) => elip(x, y, z, 0, .028, .025, .047, .033, .064), [-.06, -.01, -.05], [.06, .075, .1], .0155, (x, y) => C(y < .012 ? 0x4a3828 : 0xbd9463)); return g; })()
   };
 

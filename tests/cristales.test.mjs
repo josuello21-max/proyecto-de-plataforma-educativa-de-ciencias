@@ -24,6 +24,9 @@ test('NaCl: vecinos alternados, carga neutra, 6 vecinos en el interior', () => {
   const r = red('sal'); assert.equal(r.atomos.filter(a => a.el === 'Na').length, r.atomos.filter(a => a.el === 'Cl').length);
   for (const [i, j] of r.enlaces) assert.notEqual(r.atomos[i].el, r.atomos[j].el);
   assert.equal(Math.max(...r.atomos.map((_, i) => vecinosDe(r, i))), 6);
+  // empieza como la celda 3×3×3 y crece hasta 4×4×4
+  const ini = r.atomos.slice(0, r.inicial); assert.equal(r.inicial, 27);
+  for (let k = 0; k < 3; k++) assert.equal(new Set(ini.map(a => a.p[k].toFixed(3))).size, 3);
 });
 test('diamante tetraédrico, grafito de 3 vecinos en capas, cobre de 12', () => {
   const di = red('diamante'), n = di.atomos.map((_, i) => vecinosDe(di, i)); assert.equal(Math.max(...n), 4); assert.ok(Math.min(...n) >= 1);

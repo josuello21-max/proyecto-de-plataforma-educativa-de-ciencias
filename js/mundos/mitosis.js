@@ -1,6 +1,6 @@
 // Mitosis y meiosis en una célula translúcida de ejemplo con 2n = 4. Los cromosomas se condensan, se alinean y se separan sobre un huso.
 // Colores falsos: tonos cálidos = heredados de la madre, tonos fríos = del padre. Todo está muy agrandado.
-import { azar, ruido, fbm, lim, mez, suave, fmt, matriz, unir, instancias, colorear, organico, rotulo, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
+import { azar, ruido, lim, mez, suave, matriz, unir, instancias, colorear, organico, rotulo, texturaPunto, GLSL_RUIDO } from '../motor/util.js';
 import { fondo, polvo } from '../motor/cielo.js';
 import { FASES, HITOS, inicial, ajustar, paso, estado as estadoModelo, faseDe, enganche, cromatidas, reparto } from '../modelos/mitosis.js';
 
@@ -302,7 +302,7 @@ export function crear({ THREE, escena, esc, audio, avisar, refrescar }) {
     const f = faseDe(m.tipo, m.fase); const clave = m.tipo + f.nombre;
     if (clave === visto) return; const primera = !visto; visto = clave; if (primera) return;
     audio.efecto(f.nombre.startsWith('anafase') ? 'enlace' : f.nombre.startsWith('citocinesis') ? 'burbuja' : 'toque');
-    if (m.fallo && f.nombre.startsWith('anafase') && (f.nombre === 'anafase' || f.nombre === 'anafase I')) { audio.efecto('error'); avisar('Sin punto de control la célula no esperó: un cromosoma se fue al lado equivocado.', 5); return; }
+    if (m.fallo && (f.nombre === 'anafase' || f.nombre === 'anafase I')) { audio.efecto('error'); avisar('Sin punto de control la célula no esperó: un cromosoma se fue al lado equivocado.', 5); return; }
     if (f.i === FASES[m.tipo].length - 1 && m.fase >= HITOS[m.tipo].cortes.at(-1)) return;
     avisar(`${f.nombre[0].toUpperCase() + f.nombre.slice(1)}: ${f.detalle}.`, 3);
   }

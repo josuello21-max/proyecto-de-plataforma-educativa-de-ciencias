@@ -24,7 +24,8 @@ test('serpiente: embriones casi listos escapan; muy pequeños no', () => {
   const listo = con(['dias', FIN_HUEVO * .8]); assert.equal(atacar(listo), 'escape'); const s = estado(listo); assert.equal(s.escape, true); assert.equal(s.etapa, 'renacuajo'); assert.ok(s.dias < 7); assert.ok(s.vivos > .6);
   assert.equal(atacar(listo), null);
   ajustar(listo, 'T', 27); assert.equal(estado(listo).escape, false); assert.equal(estado(listo).etapa, 'renacuajo');
-  ajustar(listo, 'dias', .05); assert.equal(estado(listo).etapa, 'huevo');
+  ajustar(listo, 'dias', .05); assert.equal(estado(listo).etapa, 'huevo'); assert.equal(estado(listo).ataque, ''); assert.equal(atacar(listo), 'pequeños');
+  ajustar(listo, 'dias', .12); assert.equal(atacar(listo), 'escape'); assert.ok(estado(listo).vivos < .35);
 });
 test('solo la rana en huevo puede ser atacada', () => { assert.equal(atacar(con(['dias', .5])), null); assert.equal(atacar(con(['animal', 'mariposa'], ['dias', .05])), null); });
 test('agua sucia baja la supervivencia del renacuajo, no la de los huevos ni de la mariposa', () => {
