@@ -3,6 +3,8 @@ import { createRequire } from 'node:module'; import { execSync } from 'node:chil
 const { chromium } = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright');
 const AV = Array(5).fill(['avanzar']);
 const SOL = {
+  'hormonas-premedia-1': [['comer'], 38], 'hormonas-premedia-2': [['edad', 12], 1], 'hormonas-media-0': [['comer'], 9], 'hormonas-media-1': [['susto'], .6], 'hormonas-media-2': [['dormir', true], 10],
+  'ciclo-premedia-1': [['dia', 14], 1], 'ciclo-media-0': [['dia', 13], 1], 'ciclo-media-1': [['vih', 'condon'], 1], 'ciclo-media-2': [['vih', 'tratamiento'], 1],
   'tejidos-premedia-1': [['enfoque', .5], 2], 'tejidos-premedia-2': [['tejido', 'muscular'], 2], 'tejidos-media-0': [['tincion', false], 1], 'tejidos-media-1': [['aumento', 100], ['enfoque', .5], 2, ['tejido', 'epitelial'], 2, ['tejido', 'conectivo'], 2, ['tejido', 'nervioso'], 2], 'tejidos-media-2': [['aumento', 400], ['enfoque', .58], 2],
   'cariotipo-media-0': [['ordenar'], 8], 'cariotipo-media-1': [['ordenar'], 8], 'cariotipo-media-2': [['separar'], 2], 'cariotipo-media-3': [['caso', '45X'], ['ordenar'], 8, ['caso', '47XXY'], ['ordenar'], 8],
   'sopa-premedia-1': [['dias', 6], 1], 'sopa-premedia-2': [['grasas', .6], 2], 'sopa-media-0': [['dias', 7], 1], 'sopa-media-1': [['grasas', .9], 12],

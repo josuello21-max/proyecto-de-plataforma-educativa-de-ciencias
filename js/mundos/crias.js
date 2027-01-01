@@ -726,7 +726,7 @@ function dioramaMono({ THREE }) {
   colaPrensil(madre, 70);
   const vientre = malla(THREE, new THREE.SphereGeometry(.27, 32, 24), new THREE.MeshStandardMaterial({ color: 0x21170f, roughness: .85 }), madre); vientre.position.set(0, .55, .13);
   vientre.add(pelos(THREE, vientre.geometry, 900, { largo: .08, grosor: .006, color: 0x2a1c12, semilla: 91 }));
-  const latido = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaPunto(), color: 0xffb0a0, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); latido.position.set(0, .55, .45); madre.add(latido);
+  const latido = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaPunto(), color: 0xffb0a0, transparent: true, opacity: .2, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); latido.position.set(0, .55, .45); madre.add(latido);
   const bebe = aullador(THREE, { cria: true, pelo: 2600, semilla: 9 }); bebe.scale.setScalar(.43); grupo.add(bebe);
   const joven = aullador(THREE, { pelo: 6000, semilla: 13 }); joven.scale.setScalar(.86); grupo.add(joven); colaPrensil(joven, 80);
 
@@ -759,7 +759,7 @@ function dioramaMono({ THREE }) {
     tocar: ray => buscarToque(ray, toques),
     tick(dt, t) {
       polv.userData.u.t.value = t;
-      const r = 1 + Math.sin(t * 1.7) * .008; madre.scale.set(r, 1 + Math.sin(t * 1.7) * .004, r); latido.scale.setScalar(.55 + Math.max(0, Math.sin(t * 5)) ** 4 * .12);
+      const r = 1 + Math.sin(t * 1.7) * .008; madre.scale.set(r, 1 + Math.sin(t * 1.7) * .004, r); latido.scale.setScalar(.4 + Math.max(0, Math.sin(t * 5)) ** 4 * .12);
       madre.userData.cab.rotation.z = Math.sin(t * .6) * .05; bebe.userData.cab.rotation.z = (e.i === 1 ? .18 : 0) + Math.sin(t * 1.1) * .08;
     }
   };
